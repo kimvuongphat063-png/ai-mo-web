@@ -125,7 +125,8 @@ export function BuyAction({ product }: { product: Product }) {
     return (
       <div className="space-y-2">
         <a
-          className="inline-flex w-full items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white text-slate-950 font-bold text-sm hover:bg-slate-200 transition-colors"
+          style={{ color: "#020617" }}
+          className="inline-flex w-full items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white border border-slate-300 text-slate-950 font-bold text-sm hover:bg-slate-200 transition-colors"
           href={`/api/affiliate/click?slug=${product.slug}`}
           target="_blank"
           rel="sponsored noopener"
@@ -142,11 +143,12 @@ export function BuyAction({ product }: { product: Product }) {
   }
   return (
     <button
+      style={{ color: "#020617" }}
       className="inline-flex w-full items-center justify-center gap-2 px-5 py-3 rounded-xl bg-emerald-400 text-slate-950 font-bold text-sm hover:bg-emerald-300 transition-colors cursor-pointer"
       onClick={() => add(product.slug)}
     >
       <ShoppingBag className="w-4 h-4" />
-      {product.price === 0 ? "Thêm vào thư viện" : "Thêm vào giỏ — " + money(product.price)}
+      {product.price === 0 ? "Tải về máy" : "Thêm vào giỏ — " + money(product.price)}
     </button>
   );
 }

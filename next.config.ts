@@ -40,6 +40,9 @@ const HTML_APP_CSP = [
 const nextConfig: NextConfig = {
   allowedDevOrigins: ["127.0.0.1", "localhost"],
   poweredByHeader: false,
+  outputFileTracingIncludes: {
+    "/api/free-resources/[slug]/download": ["./private-downloads/*.zip"],
+  },
   images: {
     formats: ["image/avif", "image/webp"],
     deviceSizes: [640, 750, 828, 1080, 1200, 1920],

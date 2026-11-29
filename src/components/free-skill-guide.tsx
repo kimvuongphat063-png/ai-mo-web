@@ -15,6 +15,7 @@ export interface SkillPackConfig {
   heading: string;
   description: string;
   skills: string[];
+  usageExamples: string[];
 }
 
 export const SKILL_PACK_CONFIGS: Record<string, SkillPackConfig> = {
@@ -44,6 +45,11 @@ export const SKILL_PACK_CONFIGS: Record<string, SkillPackConfig> = {
       "youtube-thumbnail",
       "analytics-dashboard",
     ],
+    usageExamples: [
+      "Dùng hook-generator viết 10 câu mở đầu 3 giây cho video bán áo thun local brand.",
+      "Dùng content-matrix lập lịch nội dung 7 ngày trên Facebook + TikTok cho shop mỹ phẩm.",
+      "Dùng post-scorer chấm điểm bài viết bán hàng này và gợi ý sửa cho tăng tỷ lệ inbox.",
+    ],
   },
   "aimo-y-tuong-thoi-trang": {
     slug: "aimo-y-tuong-thoi-trang",
@@ -52,6 +58,10 @@ export const SKILL_PACK_CONFIGS: Record<string, SkillPackConfig> = {
     description:
       "Tìm cách kể chuyện, góc quay, bối cảnh và concept video bán hàng chuyên biệt cho shop thời trang, phụ kiện & lookbook. Kèm file mẫu brief.json và hướng dẫn kết quả mong đợi.",
     skills: ["y-tuong-thoi-trang", "brief-thoi-trang", "ket-qua-mong-doi"],
+    usageExamples: [
+      "Lên 5 ý tưởng quay video TikTok cho mẫu váy công sở giá 390k, đối tượng nữ 25-35 tuổi.",
+      "Gợi ý góc quay cận cảnh chất vải và 3 bối cảnh quay lookbook bằng điện thoại tại shop.",
+    ],
   },
   "aimo-viet-cau-mo-dau": {
     slug: "aimo-viet-cau-mo-dau",
@@ -60,6 +70,10 @@ export const SKILL_PACK_CONFIGS: Record<string, SkillPackConfig> = {
     description:
       "Viết câu mở đầu (Hook 3 giây đầu) thu hút, đúng tệp khách và đúng sản phẩm cho video ngắn, bài viết bán hàng và quảng cáo. Kèm thư viện mẫu & tài liệu thực hành.",
     skills: ["hook-writer", "02-hook-writer.docx", "brief-hook-mau"],
+    usageExamples: [
+      "Viết 10 câu mở đầu đánh thẳng nỗi đau khách hàng hay mua nhầm hàng kém chất lượng.",
+      "Đề xuất 5 hook kiểu đặt câu hỏi tò mò cho video review serum dưỡng da 30 giây.",
+    ],
   },
   "aimo-phan-tich-video": {
     slug: "aimo-phan-tich-video",
@@ -68,6 +82,10 @@ export const SKILL_PACK_CONFIGS: Record<string, SkillPackConfig> = {
     description:
       "Phân tích video mẫu TikTok/Reels/Shorts: bóc tách hook, nhịp dựng, chuyển cảnh, góc máy, âm thanh và công thức nhân bản lại cho sản phẩm của bạn.",
     skills: ["rea-video", "video-structure-analyzer", "shot-breakdown"],
+    usageExamples: [
+      "Phân tích cấu trúc giữ chân người xem của video mẫu này theo từng mốc 0-3s, 3-15s, 15-30s.",
+      "Chuyển công thức nhịp dựng của video mẫu sang kịch bản quay sản phẩm đồ gia dụng nhà mình.",
+    ],
   },
   "aimo-ffmpeg-skill": {
     slug: "aimo-ffmpeg-skill",
@@ -76,6 +94,10 @@ export const SKILL_PACK_CONFIGS: Record<string, SkillPackConfig> = {
     description:
       "Bộ skill điều khiển FFmpeg bằng câu lệnh tự nhiên cho Claude Code & Codex: cắt ghép video, chèn phụ đề, đổi tỷ lệ 9:16, nén nhẹ file, tách âm thanh và render hàng loạt.",
     skills: ["ffmpeg-skill", "video-cut-merge", "subtitle-burn", "aspect-ratio-9-16", "audio-extract"],
+    usageExamples: [
+      "Cắt bỏ đoạn im lặng đầu cuối của video raw.mp4 và xuất ra tỷ lệ 9:16 cho TikTok.",
+      "Gộp 3 clip sản phẩm lại với nhau, nén dung lượng dưới 15MB nhưng giữ độ nét 1080p.",
+    ],
   },
 };
 
@@ -238,23 +260,43 @@ export function FreeSkillDownloadPanel({
         </div>
       </div>
 
-      {/* Skills / Components List */}
-      <div className="rounded-3xl bg-[#101420] border border-white/10 p-6 sm:p-7 space-y-4">
-        <div className="flex items-center justify-between flex-wrap gap-2">
-          <h3 className="text-lg font-black text-white">Thành phần có trong gói Skill</h3>
-          <span className="text-xs font-mono text-emerald-400 font-bold">
-            {config.skills.length} modules · AI Mở Studio
-          </span>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {config.skills.map((skill) => (
-            <span
-              key={skill}
-              className="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs font-mono text-slate-200"
-            >
-              {skill}
+      {/* Skills / Components List & Usage Examples */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="rounded-3xl bg-[#101420] border border-white/10 p-6 sm:p-7 space-y-4">
+          <div className="flex items-center justify-between flex-wrap gap-2">
+            <h3 className="text-lg font-black text-white">Thành phần có trong gói Skill</h3>
+            <span className="text-xs font-mono text-emerald-400 font-bold">
+              {config.skills.length} modules · AI Mở Studio
             </span>
-          ))}
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {config.skills.map((skill) => (
+              <span
+                key={skill}
+                className="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs font-mono text-slate-200"
+              >
+                {skill}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        <div className="rounded-3xl bg-[#101420] border border-white/10 p-6 sm:p-7 space-y-4">
+          <div className="flex items-center justify-between flex-wrap gap-2">
+            <h3 className="text-lg font-black text-white">Cách sử dụng sau khi cài xong</h3>
+            <span className="text-xs font-mono text-sky-400 font-bold">Ví dụ gọi Skill</span>
+          </div>
+          <div className="space-y-2.5">
+            {config.usageExamples.map((example, idx) => (
+              <div
+                key={idx}
+                className="rounded-xl bg-[#090c14] border border-white/10 p-3 flex items-center justify-between gap-3"
+              >
+                <p className="text-xs text-slate-300 leading-relaxed">&ldquo;{example}&rdquo;</p>
+                <CopyPromptButton text={example} />
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </section>

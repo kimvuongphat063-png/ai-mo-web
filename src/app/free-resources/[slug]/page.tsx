@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { Download, LogIn } from "lucide-react";
 import { notFound } from "next/navigation";
 import { DetailPage } from "@/components/detail-page";
 import { FreeSkillDownloadPanel, SKILL_PACK_CONFIGS } from "@/components/free-skill-guide";
@@ -39,6 +41,28 @@ export default async function Page({
   const hasSkillPanel = Boolean(SKILL_PACK_CONFIGS[slug]);
   const session = hasSkillPanel ? await getSession() : null;
 
+  const skillActionSlot = hasSkillPanel ? (
+    session ? (
+      <a
+        href={`/api/free-resources/${slug}/download`}
+        style={{ color: "#020617" }}
+        className="inline-flex w-full items-center justify-center gap-2 px-5 py-3 rounded-xl bg-emerald-400 text-slate-950 font-black text-sm hover:bg-emerald-300 transition-colors"
+      >
+        <Download className="w-4 h-4" />
+        <span>Tải về máy</span>
+      </a>
+    ) : (
+      <Link
+        href={`/login?next=/free-resources/${slug}`}
+        style={{ color: "#020617" }}
+        className="inline-flex w-full items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#d4ff00] text-black font-black text-sm hover:brightness-95 transition-all"
+      >
+        <LogIn className="w-4 h-4" />
+        <span>Đăng nhập để tải về máy</span>
+      </Link>
+    )
+  ) : undefined;
+
   return (
     <div>
       {hasSkillPanel && (
@@ -50,7 +74,7 @@ export default async function Page({
           />
         </div>
       )}
-      <DetailPage product={product} />
+      <DetailPage product={product} actionSlot={skillActionSlot} />
     </div>
   );
 }

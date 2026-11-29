@@ -3,7 +3,13 @@ import { ArrowLeft, CheckCircle2, Clock, Monitor, ShieldCheck, Star } from "luci
 import { Product, money } from "@/lib/store";
 import { BuyAction, CheckList, ProductArt } from "./product-ui";
 
-export function DetailPage({ product }: { product: Product }) {
+export function DetailPage({
+  product,
+  actionSlot,
+}: {
+  product: Product;
+  actionSlot?: React.ReactNode;
+}) {
   const backHref =
     product.ownership === "affiliate"
       ? "/affiliate"
@@ -169,7 +175,7 @@ export function DetailPage({ product }: { product: Product }) {
             <b className="text-white block">{product.pricingModel}</b>
             <span className="text-xs text-slate-400">Cập nhật gần nhất: {product.updated}</span>
           </div>
-          <BuyAction product={product} />
+          {actionSlot ?? <BuyAction product={product} />}
         </aside>
       </section>
     </main>
