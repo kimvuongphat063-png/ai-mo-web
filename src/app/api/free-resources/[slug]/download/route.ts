@@ -3,10 +3,25 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { getSession } from "@/lib/auth";
 
-const DOWNLOADABLE_FILES: Record<string, { fileName: string; filePath: string; contentType: string }> = {
+const DOWNLOADABLE_FILES: Record<string, { fileName: string; contentType: string }> = {
   "social-media-content": {
     fileName: "social-media-content.zip",
-    filePath: path.join(process.cwd(), "private-downloads", "social-media-content.zip"),
+    contentType: "application/zip",
+  },
+  "aimo-y-tuong-thoi-trang": {
+    fileName: "aimo-y-tuong-thoi-trang.zip",
+    contentType: "application/zip",
+  },
+  "aimo-viet-cau-mo-dau": {
+    fileName: "aimo-viet-cau-mo-dau.zip",
+    contentType: "application/zip",
+  },
+  "aimo-phan-tich-video": {
+    fileName: "aimo-phan-tich-video.zip",
+    contentType: "application/zip",
+  },
+  "aimo-ffmpeg-skill": {
+    fileName: "aimo-ffmpeg-skill.zip",
     contentType: "application/zip",
   },
 };
@@ -30,7 +45,8 @@ export async function GET(
   }
 
   try {
-    const buffer = await readFile(entry.filePath);
+    const filePath = path.join(process.cwd(), "private-downloads", entry.fileName);
+    const buffer = await readFile(filePath);
     return new NextResponse(buffer, {
       status: 200,
       headers: {

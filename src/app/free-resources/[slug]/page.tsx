@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { DetailPage } from "@/components/detail-page";
-import { FreeSkillDownloadPanel } from "@/components/free-skill-guide";
+import { FreeSkillDownloadPanel, SKILL_PACK_CONFIGS } from "@/components/free-skill-guide";
 import { getSession } from "@/lib/auth";
 import { findCmsProduct, toStoreProduct } from "@/lib/cms";
 import type { Product } from "@/lib/store";
@@ -36,13 +36,15 @@ export default async function Page({
   if (!item || item.kind !== "resource") notFound();
 
   const product = toStoreProduct(item) as Product;
-  const session = slug === "social-media-content" ? await getSession() : null;
+  const hasSkillPanel = Boolean(SKILL_PACK_CONFIGS[slug]);
+  const session = hasSkillPanel ? await getSession() : null;
 
   return (
     <div>
-      {slug === "social-media-content" && (
+      {hasSkillPanel && (
         <div className="pt-8">
           <FreeSkillDownloadPanel
+            slug={slug}
             isLoggedIn={Boolean(session)}
             userEmail={session?.email}
           />

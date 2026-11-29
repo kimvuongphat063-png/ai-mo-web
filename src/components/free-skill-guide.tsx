@@ -9,26 +9,75 @@ const CLAUDE_PROMPT =
 const CODEX_PROMPT =
   "Giải nén file này, rồi chép từng thư mục trong skills/ vào .agents/skills/ của dự án này. Thư mục nào đã có thì giữ nguyên.";
 
-const SKILL_LIST = [
-  "hook-generator",
-  "post-writer",
-  "post-formatter",
-  "post-scorer",
-  "reels-scripting",
-  "content-matrix",
-  "competitor-analysis",
-  "niche-research",
-  "voice-builder",
-  "newsletter-voice",
-  "pinned-comment",
-  "profile-optimizer",
-  "quote-post",
-  "gemini-carousel",
-  "gemini-infographic",
-  "graphic-designer",
-  "youtube-thumbnail",
-  "analytics-dashboard",
-];
+export interface SkillPackConfig {
+  slug: string;
+  fileName: string;
+  heading: string;
+  description: string;
+  skills: string[];
+}
+
+export const SKILL_PACK_CONFIGS: Record<string, SkillPackConfig> = {
+  "social-media-content": {
+    slug: "social-media-content",
+    fileName: "social-media-content.zip",
+    heading: "Tải trọn bộ 18 Skill Content Mạng Xã Hội (social-media-content.zip)",
+    description:
+      "Bộ plugin & skill chuẩn hóa bởi AI Mở Studio dành cho Claude Code và Codex: nghiên cứu ngách, phân tích đối thủ, tạo hook, viết bài, lên kịch bản Reels, làm Carousel/Infographic và chấm điểm bài viết.",
+    skills: [
+      "hook-generator",
+      "post-writer",
+      "post-formatter",
+      "post-scorer",
+      "reels-scripting",
+      "content-matrix",
+      "competitor-analysis",
+      "niche-research",
+      "voice-builder",
+      "newsletter-voice",
+      "pinned-comment",
+      "profile-optimizer",
+      "quote-post",
+      "gemini-carousel",
+      "gemini-infographic",
+      "graphic-designer",
+      "youtube-thumbnail",
+      "analytics-dashboard",
+    ],
+  },
+  "aimo-y-tuong-thoi-trang": {
+    slug: "aimo-y-tuong-thoi-trang",
+    fileName: "aimo-y-tuong-thoi-trang.zip",
+    heading: "Tải Skill Ý Tưởng Video Thời Trang — AI Mở Studio (aimo-y-tuong-thoi-trang.zip)",
+    description:
+      "Tìm cách kể chuyện, góc quay, bối cảnh và concept video bán hàng chuyên biệt cho shop thời trang, phụ kiện & lookbook. Kèm file mẫu brief.json và hướng dẫn kết quả mong đợi.",
+    skills: ["y-tuong-thoi-trang", "brief-thoi-trang", "ket-qua-mong-doi"],
+  },
+  "aimo-viet-cau-mo-dau": {
+    slug: "aimo-viet-cau-mo-dau",
+    fileName: "aimo-viet-cau-mo-dau.zip",
+    heading: "Tải Skill Viết Câu Mở Đầu / Hook Bán Hàng — AI Mở Studio (aimo-viet-cau-mo-dau.zip)",
+    description:
+      "Viết câu mở đầu (Hook 3 giây đầu) thu hút, đúng tệp khách và đúng sản phẩm cho video ngắn, bài viết bán hàng và quảng cáo. Kèm thư viện mẫu & tài liệu thực hành.",
+    skills: ["hook-writer", "02-hook-writer.docx", "brief-hook-mau"],
+  },
+  "aimo-phan-tich-video": {
+    slug: "aimo-phan-tich-video",
+    fileName: "aimo-phan-tich-video.zip",
+    heading: "Tải Skill Phân Tích Video Mẫu & Tách Cấu Trúc — AI Mở Studio (aimo-phan-tich-video.zip)",
+    description:
+      "Phân tích video mẫu TikTok/Reels/Shorts: bóc tách hook, nhịp dựng, chuyển cảnh, góc máy, âm thanh và công thức nhân bản lại cho sản phẩm của bạn.",
+    skills: ["rea-video", "video-structure-analyzer", "shot-breakdown"],
+  },
+  "aimo-ffmpeg-skill": {
+    slug: "aimo-ffmpeg-skill",
+    fileName: "aimo-ffmpeg-skill.zip",
+    heading: "Tải Bộ Skill Xử Lý Video FFmpeg Tự Động — AI Mở Studio (aimo-ffmpeg-skill.zip)",
+    description:
+      "Bộ skill điều khiển FFmpeg bằng câu lệnh tự nhiên cho Claude Code & Codex: cắt ghép video, chèn phụ đề, đổi tỷ lệ 9:16, nén nhẹ file, tách âm thanh và render hàng loạt.",
+    skills: ["ffmpeg-skill", "video-cut-merge", "subtitle-burn", "aspect-ratio-9-16", "audio-extract"],
+  },
+};
 
 function CopyPromptButton({ text }: { text: string }) {
   const [copied, setCopied] = useState(false);
@@ -56,12 +105,17 @@ function CopyPromptButton({ text }: { text: string }) {
 }
 
 export function FreeSkillDownloadPanel({
+  slug,
   isLoggedIn,
   userEmail,
 }: {
+  slug: string;
   isLoggedIn: boolean;
   userEmail?: string;
 }) {
+  const config = SKILL_PACK_CONFIGS[slug];
+  if (!config) return null;
+
   return (
     <section className="max-w-7xl mx-auto px-4 sm:px-6 pb-16 space-y-8">
       {/* Download Gate Box */}
@@ -70,27 +124,21 @@ export function FreeSkillDownloadPanel({
           <div className="space-y-2 max-w-2xl">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-mono font-bold uppercase tracking-wider">
               <Sparkles className="w-3.5 h-3.5" />
-              <span>Skill Miễn Phí · Chỉ Cần Đăng Nhập Để Nhận</span>
+              <span>AI Mở Studio · Skill Miễn Phí · Đăng Nhập Để Nhận</span>
             </div>
-            <h2 className="text-2xl font-black text-white">
-              Tải trọn bộ 18 Skill Content Mạng Xã Hội (social-media-content.zip)
-            </h2>
-            <p className="text-sm text-slate-300 leading-relaxed">
-              Bộ plugin &amp; skill chuẩn hóa dành cho <strong className="text-white">Claude Code</strong> và{" "}
-              <strong className="text-white">Codex</strong>: nghiên cứu ngách, phân tích đối thủ, tạo hook, viết bài,
-              lên kịch bản Reels, làm Carousel/Infographic và chấm điểm bài viết.
-            </p>
+            <h2 className="text-2xl font-black text-white">{config.heading}</h2>
+            <p className="text-sm text-slate-300 leading-relaxed">{config.description}</p>
           </div>
 
           <div className="shrink-0 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
             {isLoggedIn ? (
               <div className="space-y-2 text-left sm:text-right">
                 <a
-                  href="/api/free-resources/social-media-content/download"
+                  href={`/api/free-resources/${config.slug}/download`}
                   className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black text-sm shadow-lg transition-all"
                 >
                   <Download className="w-4 h-4" />
-                  <span>Tải social-media-content.zip (Miễn phí)</span>
+                  <span>Tải {config.fileName} (Miễn phí)</span>
                 </a>
                 {userEmail && (
                   <p className="text-[11px] text-emerald-400 font-medium">
@@ -101,14 +149,14 @@ export function FreeSkillDownloadPanel({
             ) : (
               <div className="flex flex-col sm:flex-row gap-2.5">
                 <Link
-                  href="/login?next=/free-resources/social-media-content"
+                  href={`/login?next=/free-resources/${config.slug}`}
                   className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#d4ff00] hover:brightness-95 text-black font-black text-sm transition-all"
                 >
                   <LogIn className="w-4 h-4" />
                   <span>Đăng nhập để tải miễn phí</span>
                 </Link>
                 <Link
-                  href="/register?next=/free-resources/social-media-content"
+                  href={`/register?next=/free-resources/${config.slug}`}
                   className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-white font-bold text-sm transition-all"
                 >
                   <UserPlus className="w-4 h-4 text-sky-400" />
@@ -144,7 +192,7 @@ export function FreeSkillDownloadPanel({
 
           <ol className="space-y-3 text-sm text-slate-300 list-decimal pl-5 leading-relaxed">
             <li>
-              Tải file <code className="px-1.5 py-0.5 rounded bg-white/10 text-white text-xs">social-media-content.zip</code> ở trên về máy.
+              Tải file <code className="px-1.5 py-0.5 rounded bg-white/10 text-white text-xs">{config.fileName}</code> ở trên về máy.
             </li>
             <li>Kéo thả file zip vào khung chat Claude Code và gõ nguyên văn câu lệnh sau:</li>
           </ol>
@@ -174,7 +222,7 @@ export function FreeSkillDownloadPanel({
 
           <ol className="space-y-3 text-sm text-slate-300 list-decimal pl-5 leading-relaxed">
             <li>Mở Codex trong thư mục dự án làm content của bạn.</li>
-            <li>Kéo thả file <code className="px-1.5 py-0.5 rounded bg-white/10 text-white text-xs">social-media-content.zip</code> vào khung chat và gõ:</li>
+            <li>Kéo thả file <code className="px-1.5 py-0.5 rounded bg-white/10 text-white text-xs">{config.fileName}</code> vào khung chat và gõ:</li>
           </ol>
 
           <div className="rounded-2xl bg-[#090c14] border border-white/10 p-4 space-y-3">
@@ -190,14 +238,16 @@ export function FreeSkillDownloadPanel({
         </div>
       </div>
 
-      {/* 18 Skills List */}
+      {/* Skills / Components List */}
       <div className="rounded-3xl bg-[#101420] border border-white/10 p-6 sm:p-7 space-y-4">
         <div className="flex items-center justify-between flex-wrap gap-2">
-          <h3 className="text-lg font-black text-white">Danh sách 18 Skill có trong gói</h3>
-          <span className="text-xs font-mono text-emerald-400 font-bold">18 Skills · Ready to use</span>
+          <h3 className="text-lg font-black text-white">Thành phần có trong gói Skill</h3>
+          <span className="text-xs font-mono text-emerald-400 font-bold">
+            {config.skills.length} modules · AI Mở Studio
+          </span>
         </div>
         <div className="flex flex-wrap gap-2">
-          {SKILL_LIST.map((skill) => (
+          {config.skills.map((skill) => (
             <span
               key={skill}
               className="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs font-mono text-slate-200"
