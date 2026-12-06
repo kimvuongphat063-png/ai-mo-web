@@ -62,9 +62,12 @@ export default async function GamesPage() {
           {/* Left Column: Slogan, Value Prop & Direct Action */}
           <div className="lg:col-span-7 space-y-5">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-[#d946ef]/25 to-[#d4ff00]/25 border border-[#d4ff00]/60 text-[#d4ff00] text-xs font-mono font-bold tracking-wide shadow-[0_0_15px_rgba(212,255,0,0.25)] animate-pulse">
-                <Flame className="w-4 h-4 text-amber-400" />
-                <span>HOT LEAD MAGNET · TÂM ĐIỂM LUYỆN NÃO 2026</span>
+              <span
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-[#d946ef]/25 to-[#d4ff00]/25 border border-[#d4ff00]/60 text-[#d4ff00] text-xs font-mono font-bold tracking-wide shadow-[0_0_15px_rgba(212,255,0,0.25)] animate-pulse"
+                style={{ color: "#d4ff00" }}
+              >
+                <Flame className="w-4 h-4 text-amber-400" style={{ color: "#fbbf24" }} />
+                HOT LEAD MAGNET · TÂM ĐIỂM LUYỆN NÃO 2026
               </span>
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/5 border border-white/10 text-slate-300 text-[11px] font-mono">
                 <Brain className="w-3.5 h-3.5 text-[#d946ef]" />
@@ -105,9 +108,10 @@ export default async function GamesPage() {
               <Link
                 href="/games/schulte"
                 className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-[#d946ef] via-purple-600 to-[#d946ef] hover:brightness-110 text-white text-xs sm:text-sm font-black shadow-[0_0_25px_rgba(217,70,239,0.5)] transition-all hover:scale-105 active:scale-95"
+                style={{ color: "#ffffff" }}
               >
-                <Play className="w-4 h-4 fill-current text-[#d4ff00]" />
-                <span>Chơi Schulte Focus Ngay ⚡</span>
+                <Play className="w-4 h-4 fill-current text-[#d4ff00]" style={{ color: "#d4ff00" }} />
+                Chơi Schulte Focus Ngay ⚡
               </Link>
 
               <a
@@ -115,17 +119,19 @@ export default async function GamesPage() {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-4 py-3 rounded-full bg-white/10 hover:bg-white/15 text-white text-xs sm:text-sm font-bold transition-all border border-white/15"
+                style={{ color: "#ffffff" }}
                 title="Mở toàn màn hình độc lập"
               >
                 <Maximize2 className="w-3.5 h-3.5" />
-                <span>Toàn màn hình</span>
+                Toàn màn hình
               </a>
 
               <a
                 href="#danh-sach-game"
-                className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-white transition-colors px-3 py-2 font-mono"
+                className="inline-flex items-center gap-1.5 text-xs text-slate-300 hover:text-white transition-colors px-3 py-2 font-mono"
+                style={{ color: "#cbd5e1" }}
               >
-                <span>Kho 65+ game bên dưới</span>
+                Kho 65+ game bên dưới
                 <ArrowRight className="w-3.5 h-3.5" />
               </a>
             </div>
@@ -189,8 +195,9 @@ export default async function GamesPage() {
               <Link
                 href="/games/schulte"
                 className="mt-3 w-full py-2.5 rounded-xl bg-gradient-to-r from-[#d946ef] to-[#a21caf] hover:brightness-110 text-white text-xs font-black flex items-center justify-center gap-2 shadow-lg transition-all"
+                style={{ color: "#ffffff" }}
               >
-                <span>Vào Phòng Game Schulte Focus</span>
+                Vào Phòng Game Schulte Focus
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>
