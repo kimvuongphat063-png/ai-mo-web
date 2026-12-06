@@ -74,8 +74,8 @@ export default async function GamesPage() {
 
             <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-white leading-[1.12]">
               Vòng Số Schulte Focus <br />
-              <span className="bg-gradient-to-r from-[#d946ef] via-pink-400 to-[#d4ff00] bg-clip-text text-transparent drop-shadow-[0_0_25px_rgba(217,70,239,0.4)]">
-                Luyện Não & Tăng Tốc Đọc 300%
+              <span className="text-[#f0abfc] drop-shadow-[0_0_25px_rgba(217,70,239,0.4)]">
+                Luyện Não &amp; Tăng Tốc Đọc 300%
               </span>
             </h1>
 
