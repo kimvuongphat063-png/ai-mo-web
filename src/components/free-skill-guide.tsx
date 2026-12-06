@@ -48,7 +48,14 @@ export function FreeSkillDownloadPanel({
   if (!config) return null;
 
   return (
-    <section className="max-w-7xl mx-auto px-4 sm:px-6 pb-16 space-y-8">
+    <section className="max-w-7xl mx-auto px-4 sm:px-6 pb-16 space-y-6 sm:space-y-8">
+      <div className="flex items-center gap-2 text-xs font-bold text-slate-400">
+        <Link href="/products" className="hover:text-emerald-400 transition-colors">
+          ← Quay lại Sản phẩm số
+        </Link>
+        <span>/</span>
+        <span className="text-white truncate">{config.fileName}</span>
+      </div>
       {/* Download Gate Box */}
       <div className="rounded-3xl bg-[#101420] border border-emerald-500/30 p-6 sm:p-8 shadow-2xl">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">

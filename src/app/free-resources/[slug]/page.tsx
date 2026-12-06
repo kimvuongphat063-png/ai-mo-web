@@ -65,17 +65,18 @@ export default async function Page({
   ) : undefined;
 
   return (
-    <div>
-      {hasSkillPanel && (
-        <div className="pt-8">
+    <div className="space-y-4">
+      {hasSkillPanel ? (
+        <div className="pt-6 sm:pt-8">
           <FreeSkillDownloadPanel
             slug={slug}
             isLoggedIn={Boolean(session)}
             userEmail={session?.email}
           />
         </div>
+      ) : (
+        <DetailPage product={product} actionSlot={skillActionSlot} />
       )}
-      <DetailPage product={product} actionSlot={skillActionSlot} />
     </div>
   );
 }

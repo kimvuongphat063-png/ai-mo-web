@@ -353,7 +353,7 @@ export function HeroSection() {
 
                     {/* Floating Holographic HUD Screen (Counter-parallax depth layer) */}
                     <div 
-                      className="absolute top-3 -right-1 bg-black/85 backdrop-blur-md border border-[#d4ff00]/60 px-2.5 py-1 rounded-lg text-[9.5px] font-mono text-[#d4ff00] shadow-[0_4px_16px_rgba(212,255,0,0.25)] flex items-center gap-1.5 z-20 pointer-events-none"
+                      className="hidden sm:flex absolute top-3 -right-1 bg-black/85 backdrop-blur-md border border-[#d4ff00]/60 px-2.5 py-1 rounded-lg text-[9.5px] font-mono text-[#d4ff00] shadow-[0_4px_16px_rgba(212,255,0,0.25)] items-center gap-1.5 z-20 pointer-events-none"
                       style={{
                         transform: `rotateX(${rotateX * 1.3}deg) rotateY(${rotateY * 1.3}deg) translate3d(${-translateX * 1.4}px, ${-translateY * 1.4}px, 40px)`,
                         transition: mascotHovered ? "transform 0.08s ease-out" : "transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1)"
@@ -364,7 +364,7 @@ export function HeroSection() {
                     </div>
 
                     <div 
-                      className="absolute bottom-4 -left-2 bg-black/85 backdrop-blur-md border border-[#00e5ff]/50 px-2 py-0.5 rounded-md text-[9px] font-mono text-[#00e5ff] shadow-md z-20 pointer-events-none"
+                      className="hidden sm:block absolute bottom-4 -left-2 bg-black/85 backdrop-blur-md border border-[#00e5ff]/50 px-2 py-0.5 rounded-md text-[9px] font-mono text-[#00e5ff] shadow-md z-20 pointer-events-none"
                       style={{
                         transform: `rotateX(${rotateX * 1.2}deg) rotateY(${rotateY * 1.2}deg) translate3d(${-translateX * 1.1}px, ${-translateY * 1.1}px, 30px)`,
                         transition: mascotHovered ? "transform 0.08s ease-out" : "transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1)"
@@ -396,12 +396,12 @@ export function HeroSection() {
               </div>
 
               {/* 5 Full-Body 3D Mascot Cards */}
-              <div className="grid grid-cols-2 sm:grid-cols-5 gap-3.5 sm:gap-4">
+              <div className="flex overflow-x-auto snap-x snap-mandatory gap-3 pb-2 -mx-1 px-1 sm:mx-0 sm:px-0 sm:pb-0 sm:grid sm:grid-cols-5 sm:gap-4 sm:overflow-visible">
                 {MODULES.map((m, idx) => (
                   <Link
                     key={m.href}
                     href={m.href}
-                    className="group relative p-2 sm:p-3 rounded-2xl bg-transparent hover:bg-white/[0.04] active:bg-white/[0.08] border-0 transition-all duration-300 hover:-translate-y-3 active:scale-95 flex flex-col items-center text-center overflow-visible select-none"
+                    className="group relative min-w-[142px] snap-start shrink-0 sm:min-w-0 p-2 sm:p-3 rounded-2xl bg-transparent hover:bg-white/[0.04] active:bg-white/[0.08] border-0 transition-all duration-300 hover:-translate-y-3 active:scale-95 flex flex-col items-center text-center overflow-visible select-none"
                     title={`Khám phá ${m.label}`}
                   >
                     {/* Ambient Aura Glow (Active breathing on mobile, intensifies on hover) */}
@@ -411,7 +411,7 @@ export function HeroSection() {
                     />
                     
                     {/* Full-Body 3D Mascot Hologram Stage */}
-                    <div className="relative w-full h-[200px] sm:h-[235px] xl:h-[255px] flex items-end justify-center z-10 pb-2">
+                    <div className="relative w-full h-[145px] sm:h-[235px] xl:h-[255px] flex items-end justify-center z-10 pb-2">
                       {/* Holographic Glowing Platform Ring at feet (Pulsing light effect) */}
                       <div 
                         className="absolute bottom-1 w-24 h-6 rounded-[100%] border border-current opacity-60 sm:opacity-40 group-hover:opacity-100 blur-[1px] transition-all group-hover:scale-125 animate-mascot-ring pointer-events-none"

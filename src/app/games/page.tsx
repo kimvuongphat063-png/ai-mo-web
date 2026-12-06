@@ -45,7 +45,7 @@ export default async function GamesPage() {
       </div>
 
       {/* ── TOP HERO SPOTLIGHT: SCHULTE FOCUS LEAD MAGNET ──────────────── */}
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#12162a]/95 via-[#0d1222]/95 to-[#15102a]/95 backdrop-blur-2xl border-2 border-[#d946ef]/40 p-6 sm:p-10 shadow-[0_20px_60px_rgba(217,70,239,0.22)]">
+      <section className="dark-surface-preserve relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#12162a]/95 via-[#0d1222]/95 to-[#15102a]/95 backdrop-blur-2xl border-2 border-[#d946ef]/40 p-5 sm:p-10 shadow-[0_20px_60px_rgba(217,70,239,0.22)]">
         {/* Cyber Grid Lines & Neon Glows */}
         <div
           className="absolute inset-0 opacity-15 pointer-events-none"
