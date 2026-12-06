@@ -24,14 +24,11 @@ export function ProductArt({ product, className = "" }: { product: Product; clas
       }}
     >
       <div className="flex items-center justify-between gap-2 text-[10.5px] font-mono font-bold tracking-wider uppercase text-slate-300">
-        <span
-          className="px-2 py-0.5 rounded-md border"
-          style={{
-            backgroundColor: `${accent}1a`,
-            borderColor: `${accent}45`,
-            color: accent,
-          }}
-        >
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md border border-white/20 bg-white/10 text-white">
+          <span
+            className="w-1.5 h-1.5 rounded-full shrink-0"
+            style={{ backgroundColor: accent }}
+          />
           {KIND_LABELS[product.kind] || product.kind.toUpperCase()}
         </span>
         <span className="text-slate-400">AI MỞ — 2026</span>
