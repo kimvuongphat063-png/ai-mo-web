@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#301b20">
+  <title>Bầu Cua Tôm Cá - Game xu ảo</title>
+  <style>
+    :root{font-family:Arial,Helvetica,sans-serif;color:#30251b;background:#fff5dd;letter-spacing:0}
+    *{box-sizing:border-box}button{font:inherit;cursor:pointer}button:disabled{cursor:not-allowed;opacity:.55}
+    button:focus-visible{outline:3px solid #126b68;outline-offset:3px}
+    body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% -10%,#ffe2a1,#fff5dd 60%)}
+    .shell{max-width:1080px;margin:auto;padding:16px;display:grid;grid-template-columns:minmax(0,650px) minmax(250px,1fr);gap:18px;align-items:start}
+    .board{position:relative;overflow:hidden;min-width:0;border:5px solid #9b3025;border-radius:22px;background:radial-gradient(circle at 50% 35%,#ffdb63 0,#ffad4e 38%,#ed6537 72%,#bb3928 100%);box-shadow:0 12px 0 #8b2926,0 22px 38px #6426174d;padding:18px 18px 22px}
+    .board:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.28;background:repeating-conic-gradient(from 0deg at 50% 36%,transparent 0deg 12deg,#fff9c0 13deg 16deg)}
+    .content{position:relative;z-index:1}.topline{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#fff8de;font-size:13px;font-weight:800;text-transform:uppercase}
+    .brand{background:#1e6651;border:2px solid #ffdc76;border-radius:6px;padding:7px 9px;box-shadow:3px 3px 0 #173929}
+    .round{background:#a22d25;border:1px solid #f2bb6a;border-radius:5px;padding:8px}
+    h1{margin:16px 0 3px;text-align:center;color:#fff4c8;text-shadow:0 3px #8d2724,2px 4px #8d2724,-2px 4px #8d2724;font-size:47px;line-height:1.05;font-weight:1000}
+    .subtitle{text-align:center;color:#61251f;font-weight:800;margin:3px 0 12px;font-size:14px}
+    .bowl-zone{height:195px;position:relative;display:grid;place-items:center}
+    .bowl{width:190px;height:168px;position:absolute;top:9px;border-radius:50%;border:11px solid #b1b1b1;box-shadow:inset 8px 13px 15px #5558,inset -8px -7px 18px #fff,0 14px 0 #8d3830,0 20px 18px #50231e80;background:radial-gradient(circle at 38% 30%,#f9f9f6,#d3d5d4 53%,#9b9d9d 85%);z-index:3;display:grid;place-items:center;transition:transform .48s ease,opacity .35s ease;transform-origin:50% 85%}
+    .bowl:before{content:"";position:absolute;inset:11px;border-radius:50%;border:2px solid #fff9}.bowl span{font-size:48px;color:#a2a9a8;text-shadow:1px 1px #fff;transform:rotate(-12deg)}
+    .bowl.open{transform:translateY(-100px) rotate(18deg) scale(.55);opacity:0;visibility:hidden;transition:transform .48s ease,opacity .35s ease,visibility 0s linear .48s}.bowl.shaking{animation:shake .12s ease-in-out infinite alternate}
+    @keyframes shake{from{transform:translate(-6px,2px) rotate(-5deg)}to{transform:translate(6px,-2px) rotate(5deg)}}
+    .dice{position:absolute;top:47px;display:flex;gap:8px;justify-content:center;width:100%;z-index:2}
+    .die{width:68px;height:68px;border:3px solid #b1a69a;border-radius:9px;background:#fffdfa;box-shadow:3px 6px 0 #a64632,0 9px 9px #5b241e70;display:grid;place-items:center;transform:rotate(-9deg)}.die:nth-child(2){transform:translateY(-12px) rotate(7deg)}.die:nth-child(3){transform:rotate(11deg)}
+    .die svg{width:56px;height:56px}.die.question{font-size:40px;font-weight:900;color:#bd3c2b}
+    .result-line{position:absolute;bottom:3px;left:0;right:0;min-height:24px;text-align:center;color:#50231d;font-size:15px;font-weight:800}
+    .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:500px;margin:2px auto 0}
+    .tile{position:relative;min-width:0;min-height:140px;padding:7px 5px 9px;border:3px solid #92312a;border-radius:9px;background:#fffcf1;box-shadow:0 6px 0 #81302a,0 9px 10px #662f2955;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;transition:transform .14s,box-shadow .14s,background .14s;touch-action:manipulation}
+    .tile:hover:not(:disabled){transform:translateY(-3px);box-shadow:0 9px 0 #81302a,0 12px 13px #662f2955}.tile:active:not(:disabled){transform:translateY(4px);box-shadow:0 2px 0 #81302a}
+    .tile svg{height:75px;width:84px;filter:drop-shadow(1px 3px 0 #0002)}.tile b{font-size:18px;text-transform:uppercase;color:#533122}.tile .stake{position:absolute;top:5px;right:5px;min-width:29px;height:29px;border-radius:50%;background:#e9a824;color:#432414;border:2px solid #8e5a1c;display:grid;place-items:center;font-size:12px;font-weight:900;box-shadow:0 2px 2px #0004}.tile .stake[hidden]{display:none}
+    .tile.winner{background:#e8ffe2;border-color:#227c50}.tile.loser{filter:saturate(.65)}
+    .hint{text-align:center;margin:15px 0 0;color:#fff8df;font-size:13px;font-weight:800;text-shadow:0 1px #713122}
+    .panel{background:#fffdf6;border:2px solid #a75637;border-radius:8px;box-shadow:0 7px 0 #a75637;padding:15px;min-width:0}
+    .panel h2{font-size:17px;margin:0 0 10px;color:#60341f}.balance{display:flex;align-items:baseline;justify-content:space-between;gap:8px;border-bottom:1px solid #ead5b1;padding-bottom:10px}.balance strong{font-size:31px;color:#126c58;font-variant-numeric:tabular-nums}.balance span{font-size:13px;font-weight:700}
+    .label{display:block;margin:15px 0 9px;font-weight:800;font-size:13px;color:#60442c}.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.chip{min-height:46px;border:2px solid #a1652f;border-radius:50px;background:#fff3ce;color:#5c381d;font-weight:900;box-shadow:0 3px 0 #a1652f}.chip.selected{background:#1d8169;color:white;border-color:#125642;box-shadow:0 3px 0 #125642}
+    .totals{margin:16px 0;padding:11px 0;border-top:1px solid #ead5b1;border-bottom:1px solid #ead5b1;display:flex;justify-content:space-between;font-weight:800}.totals strong{color:#bd3c2b}
+    .actions{display:grid;gap:8px}.primary,.secondary{min-height:48px;border-radius:6px;font-weight:900;border:2px solid #743225}.primary{background:#ffce57;color:#502413;box-shadow:0 4px 0 #743225;font-size:17px}.secondary{background:#fff8ec;color:#603722;box-shadow:0 3px 0 #a87954}.primary:active,.secondary:active{transform:translateY(3px);box-shadow:none}
+    .row-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.status{min-height:43px;margin:13px 0 0;line-height:1.35;color:#5a3527;font-weight:700;font-size:14px}.history{margin-top:14px}.history h2{margin-bottom:7px}.history ol{margin:0;padding-left:22px;max-height:152px;overflow:auto;font-size:13px}.history li{margin:5px 0;line-height:1.3}.rules{font-size:12px;line-height:1.5;color:#64442e;margin:13px 1px 0}.rules summary{cursor:pointer;font-weight:800}
+    .foot{text-align:center;font-size:12px;color:#6d5540;margin:15px auto 10px;max-width:900px}
+    @media(max-width:790px){.shell{grid-template-columns:1fr;max-width:650px;gap:13px}.panel{order:2}.board{order:1}.panel .chips{grid-template-columns:repeat(4,1fr)}}
+    @media(max-width:430px){.shell{padding:7px}.board{padding:12px 9px 16px;border-width:4px;border-radius:15px}.tile{min-height:112px}.tile svg{height:61px;width:65px}.tile b{font-size:15px}.tiles{gap:6px}.bowl-zone{height:180px}.bowl{width:170px;height:150px}.die{width:60px;height:60px}.die svg{width:49px;height:49px}.topline{font-size:11px}}
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+    /* The supplied 3-by-2 artwork is shown as six consistently cropped game pieces. */
+    body{background:#f7f0e3}
+    .board{border-color:#67402c;background:radial-gradient(circle at 50% 32%,#885032 0,#682f2c 45%,#301b20 100%);box-shadow:0 10px 0 #3d2224,0 18px 32px #28161635}
+    .board:before{opacity:.14;background:repeating-conic-gradient(from 0deg at 50% 36%,transparent 0deg 16deg,#f6c271 17deg 20deg)}
+    .brand{background:#f2c36a;border-color:#8f6234;color:#321d19;box-shadow:none}.round{background:#321e20;border-color:#bd8b52}
+    h1{color:#fce1a1;text-shadow:0 2px #3b1c1a}.subtitle{color:#f7d6a8}.result-line{color:#ffe7b8}.hint{color:#f7d6a8}
+    .tile{background:#27181c;border-color:#b68a55;box-shadow:0 5px 0 #623d2b,0 9px 15px #120d0d66;min-height:160px;overflow:hidden;gap:3px}
+    .tile:hover:not(:disabled){box-shadow:0 8px 0 #623d2b,0 12px 15px #120d0d66}.tile:active:not(:disabled){box-shadow:0 2px 0 #623d2b}
+    .tile b{color:#ffe2a1;font-size:17px}.tile.winner{background:#214a3d;border-color:#81c59a}.tile.loser{filter:saturate(.5);opacity:.8}
+    .art{display:block;width:min(100%,106px);aspect-ratio:1;background-image:url('assets/linh-vat.png');background-size:300% 200%;background-repeat:no-repeat;border-radius:5px}
+    .art.nai{background-position:0 0}.art.bau{background-position:50% 0}.art.ga{background-position:100% 0}.art.ca{background-position:0 100%}.art.cua{background-position:50% 100%}.art.tom{background-position:100% 100%}
+    .die .art{width:100%;height:100%;border-radius:4px}
+    .panel{background:#fffdf7;border-color:#9e7952;box-shadow:0 6px 0 #9e7952}.panel h2{color:#3e2b24}
+    .setup{border-bottom:1px solid #ead5b1;padding-bottom:14px;margin-bottom:14px}.setup h2{margin-bottom:6px}.setup-note{font-size:12px;color:#6b5544;margin:0 0 10px;line-height:1.35}
+    .count-row{display:flex;align-items:center;justify-content:space-between;gap:10px}.count-row label{font-size:13px;font-weight:800}.count-row select{min-width:78px;min-height:38px;border:2px solid #a87954;border-radius:5px;background:white;padding:4px 7px;font:inherit}
+    .name-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:9px 0}.name-fields label{font-size:11px;font-weight:800;color:#65503e}.name-fields input{display:block;width:100%;height:38px;margin-top:3px;border:1px solid #bca48a;border-radius:5px;padding:6px;font:inherit;font-size:13px}
+    .setup-button{width:100%;min-height:39px;border:1px solid #78523b;border-radius:5px;background:#f7ebd6;color:#513923;font-weight:800}
+    .quick-players{display:block;margin:0 auto 10px;padding:6px 10px;border:1px solid #d6ac68;border-radius:4px;background:#3a2525;color:#ffdea4;font-size:12px;font-weight:800}
+    .turn-label{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#234c42;color:white;padding:10px;border-radius:5px;margin-bottom:10px;font-weight:800;font-size:14px}.turn-label span:last-child{white-space:nowrap}
+    .roster{display:grid;gap:6px;margin:10px 0}.player{display:grid;grid-template-columns:1fr auto;gap:2px 8px;border:1px solid #dbc4a3;border-radius:5px;padding:8px;background:#fffaf0;font-size:13px}.player.current{border:2px solid #207b62;background:#e9f7ee}.player strong{overflow-wrap:anywhere}.player .meta{grid-column:1/-1;color:#745b45;font-size:11px}.player .score{font-weight:900;color:#176d56;white-space:nowrap}.player .score.low{color:#a74333}
+    .actions{margin-top:8px}.primary{background:#e4b456}.secondary{font-size:13px}.status{margin-top:12px}
+    @media(max-width:430px){h1{font-size:32px}.tile{min-height:124px}.art{width:min(100%,75px)}.tile b{font-size:14px}.die .art{width:100%}}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="board" aria-label="Bàn Bầu Cua Tôm Cá">
+      <div class="content">
+        <div class="topline"><span class="brand">BẦU CUA TÔM CÁ</span><span class="round" id="round">VÁN 1</span></div>
+        <h1>Bầu Cua Tôm Cá</h1><p class="subtitle">Chọn hình, lắc bát, mở kết quả!</p><button class="quick-players" id="players-shortcut">1 người · Đổi số người</button>
+        <div class="bowl-zone" aria-label="Bát lắc ba viên xúc xắc">
+          <div class="dice" id="dice"><div class="die question">?</div><div class="die question">?</div><div class="die question">?</div></div>
+          <div class="bowl" id="bowl" aria-hidden="true"><span>✿</span></div>
+          <div class="result-line" id="result-line">Đặt xu lên ô anh chọn</div>
+        </div>
+        <div class="tiles" id="tiles"></div>
+        <p class="hint" id="board-hint">Chạm vào hình để đặt xu ảo</p>
+      </div>
+    </section>
+    <aside class="panel">
+      <div class="setup" id="setup"><h2>Người chơi</h2><p class="setup-note">Chơi luân phiên trên cùng một máy. Mỗi người bắt đầu với 100 xu ảo. Đổi số người sẽ bắt đầu ván mới.</p><div class="count-row"><label for="player-count">Số người</label><select id="player-count"><option value="1">1 người</option><option value="2">2 người</option><option value="3">3 người</option><option value="4">4 người</option><option value="5">5 người</option><option value="6">6 người</option></select></div><div class="name-fields" id="name-fields"></div><button class="setup-button" id="apply-players">Lưu tên người chơi</button></div>
+      <div class="turn-label"><span id="turn-name">Lượt của Người chơi 1</span><span id="turn-progress">1 / 1</span></div>
+      <div class="roster" id="roster"></div>
+      <h2>Điều khiển ván chơi</h2>
+      <div class="balance"><span>Xu còn đặt được</span><strong id="balance">100</strong></div>
+      <span class="label">Chọn mức xu mỗi lần chạm</span>
+      <div class="chips" id="chips"><button class="chip selected" data-value="1" aria-pressed="true">1</button><button class="chip" data-value="5" aria-pressed="false">5</button><button class="chip" data-value="10" aria-pressed="false">10</button><button class="chip" data-value="20" aria-pressed="false">20</button></div>
+      <div class="totals"><span>Đã đặt ván này</span><strong id="total">0 xu</strong></div>
+      <div class="actions"><button class="primary" id="roll">Lắc bát</button><button class="secondary" id="edit-last" hidden>Sửa lượt cuối trước khi lắc</button><div class="row-actions"><button class="secondary" id="clear">Xóa xu đã đặt</button><button class="secondary" id="new-game">Chơi lại</button></div><button class="secondary" id="sound" aria-pressed="false">Âm thanh: Tắt</button></div>
+      <p class="status" id="status" role="status" aria-live="polite">Chọn mức xu rồi chạm một hoặc nhiều hình trên bàn.</p>
+      <div class="history"><h2>Ván gần đây</h2><ol id="history"><li>Chưa có ván nào.</li></ol></div>
+      <details class="rules"><summary>Cách chơi và tính xu</summary><p>Mỗi người tự chọn hình và mức xu trong lượt của mình, rồi chốt. Khi tất cả đã chốt, bấm Lắc bát một lần để mở kết quả chung của ván. Thắng thua và số dư được tính riêng cho từng người. Hình không xuất hiện sẽ mất xu; hình xuất hiện 1, 2 hoặc 3 lần được hoàn xu đã đặt và nhận thêm 1, 2 hoặc 3 lần số xu đó. Đây chỉ là trò chơi giải trí với xu ảo, không có tiền thật hay đổi thưởng.</p></details>
+    </aside>
+  </main>
+  <p class="foot">Game HTML chơi offline trên điện thoại và máy tính. Xu ảo chỉ dùng trong trang này.</p>
+  <script>
+    const art = {
+      nai: '<svg viewBox="0 0 100 90" aria-hidden="true"><path d="M34 21 24 5m10 16L12 14m53 7L75 5M65 21l23-7" fill="none" stroke="#875025" stroke-width="6" stroke-linecap="round"/><path d="M26 26Q50 10 74 26L69 62Q50 83 31 62Z" fill="#dba44b" stroke="#774521" stroke-width="3"/><path d="M24 36 5 24l9 31 17-4m45-15 19-12-9 31-17-4" fill="#c88339" stroke="#774521" stroke-width="3"/><ellipse cx="38" cy="45" rx="4" ry="5"/><ellipse cx="62" cy="45" rx="4" ry="5"/><ellipse cx="50" cy="61" rx="7" ry="5" fill="#483025"/></svg>',
+      bau: '<svg viewBox="0 0 100 90" aria-hidden="true"><path d="M50 24c-6-10-5-16 2-19m0 13c9-10 23-11 28-8" fill="none" stroke="#367443" stroke-width="6" stroke-linecap="round"/><path d="M40 23c-17-11-27 7-20 18 7 9 13 9 10 22-3 12 9 22 20 22s23-10 20-22c-3-13 3-13 10-22 7-11-3-29-20-18-6 4-14 4-20 0Z" fill="#d44f33" stroke="#7a2824" stroke-width="3"/><path d="M31 41q19 12 38 0" fill="none" stroke="#ee9a63" stroke-width="4"/><path d="M29 61q21 11 42 0" fill="none" stroke="#a4342b" stroke-width="3"/></svg>',
+      ga: '<svg viewBox="0 0 100 90" aria-hidden="true"><path d="M66 58Q93 17 80 13 70 38 62 41 85 19 70 10 54 29 53 42" fill="#e6b735" stroke="#a35a23" stroke-width="3"/><path d="M30 42Q20 29 30 24q-4-15 5-12 4-11 10-3l4 15Q68 28 68 53 65 73 42 73 19 72 20 54Z" fill="#e9c148" stroke="#8a4524" stroke-width="3"/><circle cx="38" cy="32" r="3"/><path d="m25 36-16 5 17 5" fill="#e9772c" stroke="#8a4524" stroke-width="2"/><path d="m41 72-3 12m17-13 2 13m-22 0h10m8 0h10" stroke="#8a4524" stroke-width="3" stroke-linecap="round"/></svg>',
+      ca: '<svg viewBox="0 0 100 90" aria-hidden="true"><path d="M68 36 95 16 92 70 68 56" fill="#e8b647" stroke="#87542d" stroke-width="3"/><path d="M8 45Q30 7 72 29q16 16 0 32Q30 82 8 45Z" fill="#4caea8" stroke="#2b6971" stroke-width="3"/><path d="M37 30 48 12 59 27M38 60 49 77 59 62" fill="#79c9bd" stroke="#2b6971" stroke-width="2"/><circle cx="27" cy="41" r="4" fill="#193e4b"/><path d="M15 53q14 5 23-2m14-21q-10 15 0 30m10-34q-11 17 0 39" fill="none" stroke="#2b6971" stroke-width="2"/></svg>',
+      cua: '<svg viewBox="0 0 100 90" aria-hidden="true"><path d="M25 48 7 37l-1-18 12 6 5 13m52 10 18-11 1-18-12 6-5 13" fill="#df5c3e" stroke="#803025" stroke-width="4" stroke-linejoin="round"/><path d="M28 60 12 70m21-6L24 82m48-22 16 10m-21-6 9 18" stroke="#9d3c2c" stroke-width="5" stroke-linecap="round"/><path d="M18 50Q25 35 50 36q25-1 32 14 2 25-32 27Q16 75 18 50Z" fill="#da563d" stroke="#833124" stroke-width="3"/><path d="M38 37 35 25m27 12 3-12" stroke="#833124" stroke-width="3"/><circle cx="35" cy="23" r="6" fill="#fff" stroke="#833124" stroke-width="2"/><circle cx="65" cy="23" r="6" fill="#fff" stroke="#833124" stroke-width="2"/><circle cx="36" cy="23" r="2.5"/><circle cx="64" cy="23" r="2.5"/><path d="M39 57q11 10 22 0" fill="none" stroke="#fff3d6" stroke-width="3"/></svg>',
+      tom: '<svg viewBox="0 0 100 90" aria-hidden="true"><path d="M71 17Q88 28 82 48 76 73 42 71 23 69 16 56q18 12 38 3 19-8 12-28Z" fill="#e78a5b" stroke="#a83f31" stroke-width="3"/><path d="M46 70 22 84l8-22M58 66l-7 18M37 69l-18 8" fill="#e77c56" stroke="#a83f31" stroke-width="3"/><path d="M70 21q-12 28-4 43M60 32q-12 24-3 35M49 43q-5 12 0 22M38 53q-1 8 4 14" fill="none" stroke="#ad4b34" stroke-width="3"/><circle cx="78" cy="31" r="3"/><path d="M80 22Q89 8 95 7M81 23Q90 16 99 17" fill="none" stroke="#a83f31" stroke-width="2"/></svg>'
+    };
+    const faces = [{id:'nai',name:'Nai'},{id:'bau',name:'Bầu'},{id:'ga',name:'Gà'},{id:'ca',name:'Cá'},{id:'cua',name:'Cua'},{id:'tom',name:'Tôm'}];
+    const $ = id => document.getElementById(id);
+    const tiles = $('tiles');
+    const blankStakes = () => Object.fromEntries(faces.map(face => [face.id,0]));
+    const makePlayer = name => ({name,balance:100,stakes:blankStakes(),lastNet:null});
+    faces.forEach(face => {
+      const button=document.createElement('button');
+      button.className='tile';button.type='button';button.dataset.face=face.id;
+      button.setAttribute('aria-label',`Đặt xu vào ${face.name}`);
+      button.innerHTML=`<span class="art ${face.id}" aria-hidden="true"></span><b>${face.name}</b><span class="stake" hidden></span>`;
+      tiles.append(button);
+    });
+    let players=[makePlayer('Người chơi 1')],active=0,chip=1,round=1,phase='betting',sound=false,audio;
+    const current = () => players[active];
+    const total = player => Object.values(player.stakes).reduce((sum,value)=>sum+value,0);
+    const allStakes = () => players.reduce((sum,player)=>sum+total(player),0);
+    function say(message){$('status').textContent=message}
+    function beep(frequency,duration=.1){if(!sound)return;try{audio??=new (window.AudioContext||window.webkitAudioContext)();const osc=audio.createOscillator(),gain=audio.createGain();osc.type='sine';osc.frequency.value=frequency;gain.gain.setValueAtTime(.07,audio.currentTime);gain.gain.exponentialRampToValueAtTime(.001,audio.currentTime+duration);osc.connect(gain).connect(audio.destination);osc.start();osc.stop(audio.currentTime+duration)}catch{}}
+    function randomFace(){const bytes=new Uint8Array(1);do{crypto.getRandomValues(bytes)}while(bytes[0]>=252);return faces[bytes[0]%6]}
+    function renderNameFields(){
+      const existing=Array.from($('name-fields').querySelectorAll('input')).map(input=>input.value);
+      const count=Number($('player-count').value);
+      $('name-fields').replaceChildren();
+      for(let index=0;index<count;index++){
+        const label=document.createElement('label');label.textContent=`Người ${index+1}`;
+        const input=document.createElement('input');input.type='text';input.maxLength=20;
+        input.value=existing[index]??players[index]?.name??`Người chơi ${index+1}`;
+        input.setAttribute('aria-label',`Tên người chơi ${index+1}`);
+        label.append(input);$('name-fields').append(label);
+      }
+    }
+    function renderRoster(){
+      const list=$('roster');list.replaceChildren();
+      players.forEach((player,index)=>{
+        const row=document.createElement('div');row.className='player'+(phase==='betting'&&index===active?' current':'');
+        const name=document.createElement('strong');name.textContent=`${index+1}. ${player.name}`;
+        const score=document.createElement('span');score.className='score'+(player.balance===0?' low':'');score.textContent=`${player.balance} xu`;
+        const meta=document.createElement('span');meta.className='meta';
+        const picks=faces.filter(face=>player.stakes[face.id]).map(face=>`${face.name} ${player.stakes[face.id]}`).join(' · ');
+        meta.textContent=phase==='revealed'&&player.lastNet!==null
+          ?(player.lastNet>0?`Ván này +${player.lastNet} xu`:player.lastNet<0?`Ván này ${player.lastNet} xu`:'Ván này hòa vốn')
+          :(total(player)?`Đã đặt ${total(player)} xu: ${picks}`:(phase==='ready'||phase==='betting'&&index<active)?'Bỏ lượt':'Chưa đặt xu');
+        row.append(name,score,meta);list.append(row);
+      });
+    }
+    function render(){
+      const player=current(),betting=phase==='betting',last=active===players.length-1;
+      $('balance').textContent=player.balance;$('total').textContent=total(player)+' xu';$('round').textContent='VÁN '+round;
+      $('players-shortcut').textContent=`${players.length} người · Đổi số người`;
+      $('turn-name').textContent=phase==='revealed'?`Kết quả ván ${round}`:phase==='rolling'?'Đang lắc bát':phase==='ready'?'Tất cả đã chốt':`Lượt của ${player.name}`;
+      $('turn-progress').textContent=phase==='betting'?`${active+1} / ${players.length}`:`${players.length} người`;
+      $('board-hint').textContent=betting?`${player.name}: chạm hình để đặt xu ảo`:phase==='ready'?'Cả nhóm đã chốt. Bấm Lắc bát để mở kết quả.':'Ba viên xúc xắc là kết quả chung của cả nhóm';
+      for(const tile of tiles.children){const amount=betting?player.stakes[tile.dataset.face]:0,badge=tile.querySelector('.stake');badge.textContent=amount;badge.hidden=!amount;tile.disabled=!betting;}
+      $('roll').textContent=phase==='revealed'?'Chơi ván tiếp':phase==='ready'?'Lắc bát · Mở kết quả':!last?(total(player)?'Chốt lượt · Người tiếp':'Bỏ lượt · Người tiếp'):players.length>1?(total(player)?'Chốt lượt cuối':'Bỏ lượt cuối'):'Lắc & mở bát';
+      $('roll').disabled=phase==='rolling'||(betting&&last&&allStakes()===0);
+      $('edit-last').hidden=phase!=='ready';
+      $('clear').disabled=!betting||total(player)===0;
+      $('new-game').disabled=phase==='rolling';$('apply-players').disabled=phase==='rolling';$('player-count').disabled=phase==='rolling';
+      for(const input of $('name-fields').querySelectorAll('input'))input.disabled=phase==='rolling';
+      for(const button of $('chips').children){const selected=Number(button.dataset.value)===chip;button.classList.toggle('selected',selected);button.setAttribute('aria-pressed',String(selected));button.disabled=!betting;}
+      renderRoster();
+    }
+    function resetBoard(){
+      $('bowl').classList.remove('open','shaking');
+      $('dice').innerHTML='<div class="die question">?</div><div class="die question">?</div><div class="die question">?</div>';
+      $('result-line').textContent='Đặt xu lên ô anh chọn';
+      for(const tile of tiles.children)tile.classList.remove('winner','loser');
+    }
+    function startGame(names){
+      players=names.map(makePlayer);active=0;chip=1;round=1;phase='betting';resetBoard();
+      $('history').innerHTML='<li>Chưa có ván nào.</li>';
+      say(`Đã bắt đầu với ${players.length} người. ${current().name} đặt xu trước.`);render();
+    }
+    tiles.addEventListener('click',event=>{
+      const tile=event.target.closest('.tile');if(!tile||phase!=='betting')return;
+      if(current().balance<chip){say(`${current().name} không đủ xu. Chọn mức thấp hơn hoặc bỏ lượt.`);return}
+      current().stakes[tile.dataset.face]+=chip;current().balance-=chip;beep(440,.06);
+      say(`${current().name} đặt ${chip} xu vào ${faces.find(face=>face.id===tile.dataset.face).name}.`);render();
+    });
+    $('chips').addEventListener('click',event=>{const button=event.target.closest('.chip');if(!button||phase!=='betting')return;chip=Number(button.dataset.value);render()});
+    $('clear').addEventListener('click',()=>{if(phase!=='betting')return;current().balance+=total(current());current().stakes=blankStakes();say(`Đã trả lại xu đặt cho ${current().name}.`);render()});
+    $('roll').addEventListener('click',()=>{
+      if(phase==='rolling')return;
+      if(phase==='revealed'){
+        round++;active=0;phase='betting';players.forEach(player=>{player.stakes=blankStakes();player.lastNet=null});
+        resetBoard();say(`Ván ${round}: ${current().name} đặt xu trước.`);render();return;
+      }
+      if(active<players.length-1){active++;say(`Đến lượt ${current().name}. Xu đặt của những người trước đã được giữ riêng.`);render();return}
+      if(allStakes()===0){say('Cần ít nhất một người đặt xu trước khi lắc.');return}
+      if(players.length>1&&phase==='betting'){phase='ready';say('Tất cả đã chốt. Kiểm tra lựa chọn từng người rồi bấm Lắc bát.');render();return}
+      phase='rolling';render();$('bowl').classList.remove('open');$('bowl').classList.add('shaking');
+      $('result-line').textContent='Đang lắc...';say('Bát đang lắc. Chờ kết quả chung!');beep(330,.12);
+      const result=Array.from({length:3},randomFace);
+      setTimeout(()=>{
+        const counts=blankStakes();result.forEach(face=>counts[face.id]++);
+        players.forEach(player=>{
+          const spent=total(player);
+          const returned=faces.reduce((sum,face)=>sum+(counts[face.id]?player.stakes[face.id]*(counts[face.id]+1):0),0);
+          player.balance+=returned;player.lastNet=returned-spent;player.stakes=blankStakes();
+        });
+        $('dice').innerHTML=result.map(face=>`<div class="die" role="img" aria-label="${face.name}"><span class="art ${face.id}" aria-hidden="true"></span></div>`).join('');
+        $('bowl').classList.remove('shaking');$('bowl').classList.add('open');
+        $('result-line').textContent=result.map(face=>face.name).join(' · ');
+        for(const tile of tiles.children){tile.classList.toggle('winner',counts[tile.dataset.face]>0);tile.classList.toggle('loser',counts[tile.dataset.face]===0)}
+        const summary=players.map(player=>`${player.name} ${player.lastNet>0?'+':''}${player.lastNet}`).join(' · ');
+        say(`${result.map(face=>face.name).join(' - ')}. ${summary} xu. Xem bảng xu của từng người bên dưới.`);
+        const history=$('history');if(history.firstElementChild?.textContent==='Chưa có ván nào.')history.replaceChildren();
+        const entry=document.createElement('li');entry.textContent=`Ván ${round}: ${result.map(face=>face.name).join(' / ')} · ${summary}`;
+        history.prepend(entry);while(history.children.length>8)history.lastElementChild.remove();
+        phase='revealed';beep(players.some(player=>player.lastNet>0)?660:250,.18);render();
+      },1400);
+    });
+    $('player-count').addEventListener('change',()=>{
+      if(phase==='rolling'){$('player-count').value=String(players.length);return}
+      const changed=Number($('player-count').value)!==players.length;
+      if(!changed)return;
+      const inProgress=round>1||phase!=='betting'||active>0||players.some(player=>player.balance!==100||total(player)>0);
+      if(inProgress&&!window.confirm('Đổi số người sẽ bắt đầu ván mới, đặt lại xu và xóa lịch sử. Anh có muốn tiếp tục?')){
+        $('player-count').value=String(players.length);renderNameFields();return;
+      }
+      renderNameFields();
+      const names=Array.from($('name-fields').querySelectorAll('input'),(input,index)=>input.value.trim().slice(0,20)||`Người chơi ${index+1}`);
+      startGame(names);
+    });
+    $('edit-last').addEventListener('click',()=>{if(phase!=='ready')return;phase='betting';say(`${current().name} có thể sửa lượt cuối trước khi lắc.`);render()});
+    $('players-shortcut').addEventListener('click',()=>$('setup').scrollIntoView({behavior:'smooth',block:'start'}));
+    $('apply-players').addEventListener('click',()=>{
+      if(phase==='rolling')return;
+      const names=Array.from($('name-fields').querySelectorAll('input'),(input,index)=>input.value.trim().slice(0,20)||`Người chơi ${index+1}`);
+      players.forEach((player,index)=>{player.name=names[index]});
+      say('Đã lưu tên người chơi. Xu và lượt hiện tại được giữ nguyên.');render();
+    });
+    $('new-game').addEventListener('click',()=>{if(phase!=='rolling')startGame(players.map(player=>player.name))});
+    $('sound').addEventListener('click',()=>{sound=!sound;$('sound').textContent='Âm thanh: '+(sound?'Bật':'Tắt');$('sound').setAttribute('aria-pressed',String(sound));beep(540,.1)});
+    renderNameFields();render();
+  </script>
+</body>
+</html>

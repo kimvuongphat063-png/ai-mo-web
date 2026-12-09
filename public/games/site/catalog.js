@@ -151,6 +151,20 @@ window.KGP = {
    "zipBytes": 469575
   },
   {
+   "slug": "bau-cua-tom-ca",
+   "dir": "games/bau-cua-tom-ca",
+   "title": "Bầu Cua Tôm Cá — Lắc Bát Xu Ảo",
+   "blurb": "Trò chơi Bầu Cua Tôm Cá dân gian ngày Tết với linh vật sắc nét: đặt xu ảo vào 6 cửa và lắc bát hồi hộp.",
+   "collection": "them",
+   "ages": "Mọi lứa tuổi",
+   "voice": true,
+   "android8": true,
+   "template": false,
+   "icon": "games/bau-cua-tom-ca/icon.svg",
+   "zip": "",
+   "zipBytes": 1870785
+  },
+  {
    "slug": "lat-the-tri-nho",
    "dir": "games/Lat The Tri Nho",
    "title": "Lật Thẻ Trí Nhớ",
