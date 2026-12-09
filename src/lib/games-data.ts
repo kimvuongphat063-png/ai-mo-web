@@ -147,6 +147,22 @@ export const GAMES_DATA: GameItem[] = [
     "featured": true
   },
   {
+    "slug": "kham-rang-ca-sau",
+    "dir": "games/kham-rang-ca-sau",
+    "title": "Khám Răng Cá Sấu — Bấm Răng Theo Lượt",
+    "blurb": "Trò chơi Khám Răng Cá Sấu hồi hộp vui nhộn: lần lượt bấm răng cá sấu cùng bạn bè, né chiếc răng bẫy bất ngờ khiến hàm sập!",
+    "collection": "them",
+    "ages": "Mọi lứa tuổi",
+    "voice": true,
+    "android8": true,
+    "template": false,
+    "icon": "games/kham-rang-ca-sau/icon.svg",
+    "zip": "",
+    "zipBytes": 469575,
+    "badge": "MỚI · VUI NHỘN",
+    "featured": true
+  },
+  {
     "slug": "lat-the-tri-nho",
     "dir": "games/Lat The Tri Nho",
     "title": "Lật Thẻ Trí Nhớ",
