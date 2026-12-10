@@ -8,6 +8,7 @@ export interface HtmlAppWithManifest extends HtmlAppItem {
   isOfflineReady: boolean;
   zeroTelemetry: boolean;
   standaloneSingleFile: boolean;
+  previewImage?: string;
 }
 
 export function getAppManifest(app: HtmlAppItem): HtmlAppWithManifest {
@@ -24,6 +25,14 @@ export function getAppManifest(app: HtmlAppItem): HtmlAppWithManifest {
   const fileSizeKb = Math.round(fileSizeBytes / 1024);
   const fileSizeFormatted = `${fileSizeKb} KB`;
 
+  const previewDir = path.join(process.cwd(), "public", "images", "apps-preview");
+  let previewImage: string | undefined;
+  if (fs.existsSync(path.join(previewDir, `${app.slug}.png`))) {
+    previewImage = `/images/apps-preview/${app.slug}.png`;
+  } else if (fs.existsSync(path.join(previewDir, `${app.slug}.jpg`))) {
+    previewImage = `/images/apps-preview/${app.slug}.jpg`;
+  }
+
   return {
     ...app,
     fileSizeBytes,
@@ -31,6 +40,7 @@ export function getAppManifest(app: HtmlAppItem): HtmlAppWithManifest {
     isOfflineReady: true,
     zeroTelemetry: true,
     standaloneSingleFile: true,
+    previewImage,
   };
 }
 

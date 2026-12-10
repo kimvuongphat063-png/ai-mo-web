@@ -230,7 +230,7 @@ export function AppCard({
 }) {
   const visual = SUITE_VISUALS[app.suite] || SUITE_VISUALS.commercial;
   const Icon = getAppSpecificIcon(app);
-  const realPreviewSrc = REAL_APP_PREVIEWS[app.slug];
+  const realPreviewSrc = app.previewImage || REAL_APP_PREVIEWS[app.slug];
 
   if (variant === "spotlight") {
     return (
