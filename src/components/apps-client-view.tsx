@@ -1,30 +1,20 @@
 "use client";
 
 import { useState, useMemo, useEffect, useRef } from "react";
-import Link from "next/link";
-import Image from "next/image";
 import {
   Search,
   X,
-  Play,
-  Download,
-  Lock,
   Calculator,
   Briefcase,
   GraduationCap,
   Keyboard,
   Sparkles,
   ShieldCheck,
-  CheckCircle2,
   Cpu,
   Layers,
-  ArrowRight,
   FileCode2,
-  ExternalLink,
   LayoutGrid,
   List,
-  Flame,
-  Zap,
   Receipt,
   Factory,
   Megaphone,
@@ -32,202 +22,11 @@ import {
 import type { HtmlAppWithManifest } from "@/lib/apps-manifest";
 import type { AppSuiteKey } from "@/lib/apps-data";
 import { SUITE_DEFINITIONS } from "@/lib/apps-data";
-import { triggerCoffeePopup } from "./donate-coffee";
+import { AppCard } from "./app-card";
 
 interface Props {
   apps: HtmlAppWithManifest[];
   isLoggedIn?: boolean;
-}
-
-// Map specialized visual imagery or mockup styles to apps for maximum visual punch
-const APP_MOCKUP_METAS: Record<
-  string,
-  {
-    image?: string;
-    gradient: string;
-    pillBg: string;
-    pillText: string;
-    tagline: string;
-  }
-> = {
-  "lai-that-tung-don": {
-    image: "/images/home/bento-profit-calc.jpg",
-    gradient: "from-slate-900 to-[#0d1627]",
-    pillBg: "bg-[#d4ff00]/10 text-[#d4ff00] border-[#d4ff00]/30/80",
-    pillText: "Chuẩn Sàn 2026",
-    tagline: "Biểu phí Shopee/TikTok/Lazada 2026 · Thuế 1.5% · Lãi ròng 3s",
-  },
-  "nhip-marketing-2027": {
-    gradient: "from-[#062c24] via-emerald-800 to-amber-700",
-    pillBg: "bg-amber-400/15 text-amber-200 border-amber-300/35",
-    pillText: "Kế hoạch 2027",
-    tagline: "35 mốc lễ & Mega Sale · Xuất lịch iPhone/Google",
-  },
-  "gia-ban-khuyen-mai": {
-    image: "/images/home/bento-pricing-tool.jpg",
-    gradient: "from-indigo-600 to-purple-700",
-    pillBg: "bg-indigo-50 text-indigo-700 border-indigo-200/80",
-    pillText: "Điểm hòa vốn",
-    tagline: "Mô phỏng 3 kịch bản Flash Sale không lỗ",
-  },
-  "bang-bao-gia-a4": {
-    image: "/images/home/article-apps-offline.jpg",
-    gradient: "from-sky-600 to-blue-700",
-    pillBg: "bg-sky-50 text-sky-700 border-sky-200/80",
-    pillText: "B2B Pro",
-    tagline: "Xuất file PDF & Excel báo giá khách hàng 2 phút",
-  },
-  "ctv-affiliate": {
-    gradient: "from-blue-500 via-indigo-600 to-blue-700",
-    pillBg: "bg-[#d4ff00]/10 text-[#d4ff00] border-[#d4ff00]/30/80",
-    pillText: "Sổ hoa hồng",
-    tagline: "Đối soát hoa hồng CTV và thanh toán minh bạch",
-  },
-  "quan-ly-dai-ly": {
-    gradient: "from-indigo-600 via-blue-600 to-slate-800",
-    pillBg: "bg-indigo-50 text-indigo-700 border-indigo-200/80",
-    pillText: "Chiết khấu",
-    tagline: "Quản lý công nợ, hạn mức và volume thưởng quý",
-  },
-  "ngan-sach-gia-dinh": {
-    gradient: "from-emerald-600 to-teal-700",
-    pillBg: "bg-emerald-50 text-emerald-700 border-emerald-200/80",
-    pillText: "6 phong bì",
-    tagline: "Theo dõi thu chi 12 tháng, bảo mật cục bộ",
-  },
-  "cham-soc-khach-hang": {
-    gradient: "from-teal-600 to-emerald-700",
-    pillBg: "bg-teal-50 text-teal-700 border-teal-200/80",
-    pillText: "Tái mua hàng",
-    tagline: "Nhắc lịch bảo dưỡng, nhật ký tương tác khách",
-  },
-  "sop-checklist": {
-    gradient: "from-green-600 to-teal-700",
-    pillBg: "bg-green-50 text-green-700 border-green-200/80",
-    pillText: "Quy trình SOP",
-    tagline: "Checklist kiểm soát chất lượng không bỏ sót bước",
-  },
-  "ke-hoach-tuan": {
-    gradient: "from-slate-900 to-[#0a1e24]",
-    pillBg: "bg-teal-50 text-teal-700 border-teal-200/80",
-    pillText: "Timeboxing",
-    tagline: "Phân bổ ưu tiên và đo lường tỷ lệ hoàn thành",
-  },
-  "may-ra-de-toan-cap-1": {
-    image: "/images/home/action-apps-free.jpg",
-    gradient: "from-slate-900 to-[#220d24]",
-    pillBg: "bg-purple-50 text-purple-700 border-purple-200/80",
-    pillText: "GDPT 2018",
-    tagline: "Sinh đề thi Toán Lớp 1 - 5 kèm ma trận đáp án A4",
-  },
-  "giai-toan-cap-2": {
-    gradient: "from-slate-900 to-[#170e28]",
-    pillBg: "bg-violet-50 text-violet-700 border-violet-200/80",
-    pillText: "Động cơ BigInt",
-    tagline: "Giải chi tiết từng bước, chấm điểm tương tác",
-  },
-  "toan-lop-4-hk1": {
-    gradient: "from-slate-900 to-[#200c25]",
-    pillBg: "bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200/80",
-    pillText: "Ôn tập HK1",
-    tagline: "Bộ đề ôn tập phân số, 4 phép tính có lời văn",
-  },
-  "luyen-go-10-ngon": {
-    gradient: "from-slate-900 to-[#0b1c2b]",
-    pillBg: "bg-cyan-50 text-cyan-700 border-cyan-200/80",
-    pillText: "Đo WPM chuẩn",
-    tagline: "Luyện công thái học bàn phím, phản xạ gõ nhanh",
-  },
-};
-
-// Modern category themes for App Icons (Apple / Game Hub style)
-const SUITE_THEMES: Record<
-  string,
-  {
-    gradient: string;
-    shadow: string;
-    glow: string;
-    pillBg: string;
-    pillText: string;
-    pillBorder: string;
-    icon: typeof Calculator;
-  }
-> = {
-  commercial: {
-    gradient: "from-emerald-400 via-emerald-500 to-teal-700",
-    shadow: "shadow-[0_8px_24px_rgba(16,185,129,0.35)]",
-    glow: "bg-emerald-500",
-    pillBg: "bg-emerald-500/15",
-    pillText: "text-emerald-300",
-    pillBorder: "border-emerald-500/30",
-    icon: Calculator,
-  },
-  finance: {
-    gradient: "from-cyan-400 via-sky-500 to-blue-600",
-    shadow: "shadow-[0_8px_24px_rgba(6,182,212,0.35)]",
-    glow: "bg-cyan-500",
-    pillBg: "bg-cyan-500/15",
-    pillText: "text-cyan-300",
-    pillBorder: "border-cyan-500/30",
-    icon: Receipt,
-  },
-  production: {
-    gradient: "from-amber-400 via-orange-500 to-red-600",
-    shadow: "shadow-[0_8px_24px_rgba(249,115,22,0.35)]",
-    glow: "bg-orange-500",
-    pillBg: "bg-orange-500/15",
-    pillText: "text-orange-300",
-    pillBorder: "border-orange-500/30",
-    icon: Factory,
-  },
-  marketing: {
-    gradient: "from-pink-500 via-rose-500 to-purple-600",
-    shadow: "shadow-[0_8px_24px_rgba(236,72,153,0.35)]",
-    glow: "bg-pink-500",
-    pillBg: "bg-pink-500/15",
-    pillText: "text-pink-300",
-    pillBorder: "border-pink-500/30",
-    icon: Megaphone,
-  },
-  governance: {
-    gradient: "from-purple-500 via-indigo-600 to-violet-700",
-    shadow: "shadow-[0_8px_24px_rgba(168,85,247,0.35)]",
-    glow: "bg-purple-500",
-    pillBg: "bg-purple-500/15",
-    pillText: "text-purple-300",
-    pillBorder: "border-purple-500/30",
-    icon: Briefcase,
-  },
-  education: {
-    gradient: "from-blue-500 via-indigo-500 to-sky-600",
-    shadow: "shadow-[0_8px_24px_rgba(59,130,246,0.35)]",
-    glow: "bg-blue-500",
-    pillBg: "bg-blue-500/15",
-    pillText: "text-blue-300",
-    pillBorder: "border-blue-500/30",
-    icon: GraduationCap,
-  },
-  cognitive: {
-    gradient: "from-violet-500 via-purple-600 to-cyan-500",
-    shadow: "shadow-[0_8px_24px_rgba(139,92,246,0.35)]",
-    glow: "bg-violet-500",
-    pillBg: "bg-violet-500/15",
-    pillText: "text-violet-300",
-    pillBorder: "border-violet-500/30",
-    icon: Keyboard,
-  },
-};
-
-function getAppSpecificIcon(app: HtmlAppWithManifest) {
-  const slug = app.slug.toLowerCase();
-  if (slug.includes("toan") || slug.includes("math")) return GraduationCap;
-  if (slug.includes("go-10-ngon") || slug.includes("typing") || slug.includes("keyboard")) return Keyboard;
-  if (slug.includes("lai-that") || slug.includes("gia-ban") || slug.includes("calc")) return Calculator;
-  if (slug.includes("bao-gia") || slug.includes("hoa-don") || slug.includes("invoice") || slug.includes("sao-ke")) return Receipt;
-  if (slug.includes("kho") || slug.includes("san-xuat") || slug.includes("bom") || slug.includes("fefo")) return Factory;
-  if (slug.includes("quang-cao") || slug.includes("marketing") || slug.includes("content") || slug.includes("roas")) return Megaphone;
-  if (slug.includes("hop-dong") || slug.includes("quan-tri") || slug.includes("sop") || slug.includes("dai-ly")) return Briefcase;
-  return SUITE_THEMES[app.suite]?.icon || Cpu;
 }
 
 export function AppsClientView({ apps, isLoggedIn = false }: Props) {
@@ -572,150 +371,15 @@ export function AppsClientView({ apps, isLoggedIn = false }: Props) {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {featuredApps.slice(0, 3).map((app) => {
-              const SuiteIcon = getSuiteIcon(app.suite);
-              const meta = APP_MOCKUP_METAS[app.slug];
-              return (
-                <div
-                  key={app.slug}
-                  className="group relative bg-[#101420] rounded-3xl border border-white/10/90 overflow-hidden flex flex-col justify-between hover:shadow-xl hover:border-[#d4ff00]/50 hover:-translate-y-1 transition-all duration-300"
-                >
-                  {/* Thumbnail Banner */}
-                  <div className="dark-surface-preserve relative h-44 w-full bg-gradient-to-tr from-neutral-900 via-neutral-800 to-blue-950 overflow-hidden">
-                    {meta?.image ? (
-                      <Image
-                        src={meta.image}
-                        alt={app.title}
-                        fill
-                        className="object-cover group-hover:scale-105 transition-transform duration-500 opacity-90"
-                      />
-                    ) : (
-                      <div className={`absolute inset-0 bg-gradient-to-tr ${meta?.gradient || "from-slate-900 to-[#0d1627]"} flex items-center justify-center p-6 text-white`}>
-                        <div className="text-center space-y-1.5">
-                          <SuiteIcon className="w-12 h-12 mx-auto text-amber-300 drop-shadow-md" />
-                          {meta?.pillText && (
-                            <span className={`inline-block text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border uppercase tracking-wider ${meta.pillBg}`}>
-                              {meta.pillText}
-                            </span>
-                          )}
-                          <span className="text-xs font-bold text-white/85 block uppercase tracking-wider">{app.suiteLabel}</span>
-                        </div>
-                      </div>
-                    )}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
-                    
-                    <div className="absolute top-3 left-3 flex items-center gap-2">
-                      <span className="bg-slate-950/90 text-white font-mono text-[11px] font-bold px-2.5 py-1 rounded-full shadow-xs">
-                        ⚡ {app.fileSizeFormatted}
-                      </span>
-                      {app.badge && (
-                        <span className="bg-[#d4ff00] text-black text-[10px] font-black px-2.5 py-1 rounded-full shadow-[0_0_10px_rgba(212,255,0,0.3)] uppercase tracking-wide">
-                          {app.badge}
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="absolute bottom-3 left-3 right-3 text-white">
-                      <span className="text-[11px] font-medium text-blue-200 block truncate">
-                        {meta?.tagline || app.suiteLabel}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="p-6 space-y-4 flex-1 flex flex-col justify-between">
-                    <div>
-                      <h3 className="text-base sm:text-lg font-extrabold text-white group-hover:text-[#00e5ff] transition-colors leading-snug">
-                        <Link href={`/apps/${app.slug}`}>{app.title}</Link>
-                      </h3>
-                      <p className="mt-1.5 text-xs text-slate-400 line-clamp-2 leading-relaxed">
-                        {app.summary}
-                      </p>
-
-                      <div className="space-y-1.5 pt-3 border-t border-white/8 mt-3">
-                        {app.highlights.slice(0, 2).map((item, idx) => (
-                          <div key={idx} className="flex items-center gap-2 text-xs text-slate-400">
-                            <CheckCircle2 className="w-3.5 h-3.5 text-[#00e5ff] shrink-0" />
-                            <span className="truncate">{item}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* Action Strip */}
-                    <div className="pt-4 mt-2 border-t border-white/8 flex items-center gap-2">
-                      <Link
-                        href={`/apps/${app.slug}`}
-                        className="flex-1 py-2.5 px-3.5 rounded-xl bg-[#00e5ff]/15 hover:bg-[#00e5ff] text-[#00e5ff] hover:text-black border border-[#00e5ff]/40 text-xs font-black transition-all flex items-center justify-center gap-2 shadow-[0_0_15px_rgba(0,229,255,0.15)] hover:shadow-[0_0_20px_rgba(0,229,255,0.4)] cursor-pointer"
-                      >
-                        <Play className="w-3.5 h-3.5 fill-current" />
-                        <span>Khởi chạy app</span>
-                      </Link>
-
-                      {app.coffeePrice && app.coffeePrice > 0 ? (
-                        unlockedOrderIds[app.slug] ? (
-                          <a
-                            href={`/api/apps/${app.slug}/download?orderId=${encodeURIComponent(unlockedOrderIds[app.slug])}`}
-                            download={app.fileName}
-                            data-skip-coffee-popup="true"
-                            className="py-2.5 px-3.5 rounded-xl border text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-xs bg-emerald-100 hover:bg-emerald-200 !text-neutral-900 border-emerald-300"
-                            style={{ color: "#171717" }}
-                            title={`Tải lại file ${app.fileName} về máy`}
-                          >
-                            <span className="text-neutral-900 font-bold" style={{ color: "#171717" }}>
-                              ✓ Tải lại file
-                            </span>
-                          </a>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              triggerCoffeePopup({
-                                reason: "coffee-unlock",
-                                appSlug: app.slug,
-                                appTitle: app.title,
-                                amount: app.coffeePrice,
-                              })
-                            }
-                            className="py-2.5 px-3.5 rounded-xl border text-xs font-black transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-xs bg-gradient-to-r from-amber-300 via-amber-400 to-yellow-400 hover:from-amber-400 hover:to-yellow-500 !text-neutral-950 border-amber-500/80"
-                            style={{ color: "#171717" }}
-                            title={`Mời ly cà phê ${Math.round(app.coffeePrice / 1000)}k để tải file Offline`}
-                          >
-                            <span className="text-neutral-950 font-black" style={{ color: "#171717" }}>
-                              ☕ Tải về · {Math.round(app.coffeePrice / 1000)}k
-                            </span>
-                          </button>
-                        )
-                      ) : (
-                        <a
-                          href={isLoggedIn ? `/api/apps/${app.slug}/download` : `/login?next=/apps/${app.slug}`}
-                          onClick={() => {
-                            if (isLoggedIn) {
-                              triggerCoffeePopup("download");
-                            }
-                          }}
-                          className={`py-2.5 px-3.5 rounded-xl border text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-xs ${
-                            isLoggedIn
-                              ? "bg-emerald-100 hover:bg-emerald-200 !text-neutral-900 border-emerald-300"
-                              : "bg-[#fef9c3] hover:bg-[#fef08a] !text-neutral-900 border-amber-300"
-                          }`}
-                          style={{ color: "#171717" }}
-                          title={isLoggedIn ? `Tải file ${app.fileName} về máy` : "Đăng nhập để tải file"}
-                        >
-                          {isLoggedIn ? (
-                            <Download className="w-3.5 h-3.5 text-neutral-900 shrink-0" />
-                          ) : (
-                            <Lock className="w-3.5 h-3.5 text-neutral-900 shrink-0" />
-                          )}
-                          <span className="text-neutral-900 font-bold" style={{ color: "#171717" }}>
-                            {isLoggedIn ? "Tải file" : "Đăng nhập tải"}
-                          </span>
-                        </a>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
+            {featuredApps.slice(0, 3).map((app) => (
+              <AppCard
+                key={app.slug}
+                app={app}
+                variant="spotlight"
+                isLoggedIn={isLoggedIn}
+                unlockedOrderId={unlockedOrderIds[app.slug]}
+              />
+            ))}
           </div>
         </section>
       )}
@@ -798,284 +462,28 @@ export function AppsClientView({ apps, isLoggedIn = false }: Props) {
 
                   {/* DISPLAY MODE: GRID VIEW */}
                   {viewMode === "grid" ? (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                      {group.apps.map((app) => {
-                        const meta = APP_MOCKUP_METAS[app.slug];
-                        const suiteTheme = SUITE_THEMES[app.suite] || SUITE_THEMES.commercial;
-                        const AppIcon = getAppSpecificIcon(app);
-                        return (
-                          <div
-                            key={app.slug}
-                            className="group bg-[#101420] rounded-3xl border border-white/10 hover:border-[#d4ff00]/50 hover:shadow-[0_8px_30px_rgba(212,255,0,0.12)] overflow-hidden flex flex-col justify-between hover:-translate-y-1 transition-all duration-300"
-                          >
-                            {/* Card Visual Header: Modern Apple/Game Hub App Icon Header */}
-                            <div className="relative p-5 pb-4 bg-gradient-to-b from-white/[0.06] via-white/[0.02] to-transparent border-b border-white/8 overflow-hidden">
-                              {/* Ambient glowing orb for category vibe */}
-                              <div
-                                className={`absolute -top-6 -left-6 w-32 h-32 rounded-full ${suiteTheme.glow} blur-2xl opacity-35 pointer-events-none`}
-                              />
-
-                              <div className="relative z-10 flex items-start justify-between gap-3">
-                                {/* Modern App Icon (Apple/Game Hub style) */}
-                                <div
-                                  className={`relative w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-tr ${suiteTheme.gradient} p-0.5 shadow-lg ${suiteTheme.shadow} ring-1 ring-white/30 group-hover:scale-105 group-hover:rotate-1 transition-all duration-300 shrink-0 flex items-center justify-center`}
-                                >
-                                  <AppIcon className="w-7 h-7 sm:w-8 sm:h-8 text-white drop-shadow-md" />
-                                </div>
-
-                                {/* Top Right Badges */}
-                                <div className="flex flex-col items-end gap-1.5">
-                                  <div className="flex items-center gap-1.5 flex-wrap justify-end">
-                                    {app.badge && (
-                                      <span className="bg-[#d4ff00] text-black text-[10px] font-black px-2 py-0.5 rounded-full shadow-[0_0_10px_rgba(212,255,0,0.3)] uppercase tracking-wide">
-                                        {app.badge}
-                                      </span>
-                                    )}
-                                    <span
-                                      className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${suiteTheme.pillBg} ${suiteTheme.pillText} border ${suiteTheme.pillBorder}`}
-                                    >
-                                      {app.suiteLabel}
-                                    </span>
-                                  </div>
-                                  <div className="flex items-center gap-1.5">
-                                    <span className="font-mono text-[10px] font-bold text-slate-400 bg-white/5 px-2 py-0.5 rounded-md border border-white/10">
-                                      ⚡ {app.fileSizeFormatted}
-                                    </span>
-                                    <span className="text-[10px] font-bold text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded-md border border-emerald-500/20">
-                                      Offline
-                                    </span>
-                                  </div>
-                                </div>
-                              </div>
-
-                              {/* Tagline / Engine spec strip */}
-                              <div className="mt-3.5 pt-2.5 border-t border-white/5 flex items-center justify-between text-[11px]">
-                                <span className="text-slate-400 font-medium truncate max-w-[210px]">
-                                  {meta?.tagline || app.engineSpec || "Thuật toán xử lý cục bộ 100%"}
-                                </span>
-                                <span className="text-[#00e5ff] font-semibold text-[10.5px] group-hover:underline flex items-center gap-0.5 shrink-0">
-                                  Khám phá →
-                                </span>
-                              </div>
-                            </div>
-
-                            {/* Card Body */}
-                            <div className="p-5 sm:p-6 space-y-3.5 flex-1 flex flex-col justify-between">
-                              <div className="space-y-2">
-                                <h4 className="text-base font-extrabold text-white group-hover:text-[#00e5ff] transition-colors leading-snug">
-                                  <Link href={`/apps/${app.slug}`}>{app.title}</Link>
-                                </h4>
-
-                                <p className="text-xs text-slate-400 line-clamp-2 leading-relaxed">
-                                  {app.summary}
-                                </p>
-
-                                <div className="space-y-1.5 pt-2 border-t border-white/8">
-                                  {app.highlights.slice(0, 2).map((item, idx) => (
-                                    <div key={idx} className="flex items-center gap-2 text-[11.5px] text-slate-400">
-                                      <CheckCircle2 className="w-3.5 h-3.5 text-[#00e5ff] shrink-0" />
-                                      <span className="truncate">{item}</span>
-                                    </div>
-                                  ))}
-                                </div>
-                              </div>
-
-                              {/* Card Actions */}
-                              <div className="pt-4 border-t border-white/8 flex items-center gap-2">
-                                <Link
-                                  href={`/apps/${app.slug}`}
-                                  className="flex-1 py-2 px-3 rounded-xl bg-[#00e5ff]/15 hover:bg-[#00e5ff] text-[#00e5ff] hover:text-black border border-[#00e5ff]/40 text-xs font-black transition-all flex items-center justify-center gap-1.5 shadow-[0_0_12px_rgba(0,229,255,0.12)] hover:shadow-[0_0_18px_rgba(0,229,255,0.35)] cursor-pointer"
-                                >
-                                  <Play className="w-3.5 h-3.5 fill-current" />
-                                  <span>Khởi chạy</span>
-                                </Link>
-
-                                {app.coffeePrice && app.coffeePrice > 0 ? (
-                                  unlockedOrderIds[app.slug] ? (
-                                    <a
-                                      href={`/api/apps/${app.slug}/download?orderId=${encodeURIComponent(unlockedOrderIds[app.slug])}`}
-                                      download={app.fileName}
-                                      data-skip-coffee-popup="true"
-                                      className="py-2 px-3 rounded-xl border text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-xs bg-emerald-100 hover:bg-emerald-200 !text-neutral-900 border-emerald-300"
-                                      style={{ color: "#171717" }}
-                                      title={`Tải lại file ${app.fileName} về máy`}
-                                    >
-                                      <span className="text-neutral-900 font-bold" style={{ color: "#171717" }}>
-                                        ✓ Tải lại file
-                                      </span>
-                                    </a>
-                                  ) : (
-                                    <button
-                                      type="button"
-                                      onClick={() =>
-                                        triggerCoffeePopup({
-                                          reason: "coffee-unlock",
-                                          appSlug: app.slug,
-                                          appTitle: app.title,
-                                          amount: app.coffeePrice,
-                                        })
-                                      }
-                                      className="py-2 px-3 rounded-xl border text-xs font-black transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-xs bg-gradient-to-r from-amber-300 via-amber-400 to-yellow-400 hover:from-amber-400 hover:to-yellow-500 !text-neutral-950 border-amber-500/80"
-                                      style={{ color: "#171717" }}
-                                      title={`Mời ly cà phê ${Math.round(app.coffeePrice / 1000)}k để tải file Offline`}
-                                    >
-                                      <span className="text-neutral-950 font-black" style={{ color: "#171717" }}>
-                                        ☕ Tải về · {Math.round(app.coffeePrice / 1000)}k
-                                      </span>
-                                    </button>
-                                  )
-                                ) : (
-                                  <a
-                                    href={isLoggedIn ? `/api/apps/${app.slug}/download` : `/login?next=/apps/${app.slug}`}
-                                    onClick={() => {
-                                      if (isLoggedIn) {
-                                        triggerCoffeePopup("download");
-                                      }
-                                    }}
-                                    className={`py-2 px-3 rounded-xl border text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-xs ${
-                                      isLoggedIn
-                                        ? "bg-emerald-100 hover:bg-emerald-200 !text-neutral-900 border-emerald-300"
-                                        : "bg-[#fef9c3] hover:bg-[#fef08a] !text-neutral-900 border-amber-300"
-                                    }`}
-                                    style={{ color: "#171717" }}
-                                    title={isLoggedIn ? `Tải file ${app.fileName} về máy` : "Đăng nhập để tải file"}
-                                  >
-                                    {isLoggedIn ? (
-                                      <Download className="w-3.5 h-3.5 text-neutral-900 shrink-0" />
-                                    ) : (
-                                      <Lock className="w-3.5 h-3.5 text-neutral-900 shrink-0" />
-                                    )}
-                                    <span className="text-neutral-900 font-bold" style={{ color: "#171717" }}>
-                                      Tải file
-                                    </span>
-                                  </a>
-                                )}
-                              </div>
-                            </div>
-                          </div>
-                        );
-                      })}
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                      {group.apps.map((app) => (
+                        <AppCard
+                          key={app.slug}
+                          app={app}
+                          variant="grid"
+                          isLoggedIn={isLoggedIn}
+                          unlockedOrderId={unlockedOrderIds[app.slug]}
+                        />
+                      ))}
                     </div>
                   ) : (
                     /* DISPLAY MODE: MATRIX LIST VIEW */
-                    <div className="bg-[#101420] rounded-3xl border border-white/10/90 divide-y divide-neutral-100 overflow-hidden shadow-sm">
+                    <div className="space-y-3">
                       {group.apps.map((app) => (
-                        <div
+                        <AppCard
                           key={app.slug}
-                          className="group p-4 sm:p-5 hover:bg-[#0d1420]/70 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-                        >
-                          {/* Left: Icon & Info */}
-                          <div className="flex items-start gap-4 flex-1 min-w-0">
-                            <div className="w-11 h-11 rounded-2xl bg-white/5 text-slate-300 flex items-center justify-center shrink-0 border border-white/10/70 group-hover:bg-[#d4ff00]/10 group-hover:text-[#00e5ff] group-hover:border-[#d4ff00]/20 transition-all">
-                              <GroupIcon className="w-5 h-5" />
-                            </div>
-
-                            <div className="space-y-1 min-w-0 flex-1">
-                              <div className="flex flex-wrap items-center gap-2">
-                                <Link
-                                  href={`/apps/${app.slug}`}
-                                  className="text-sm sm:text-base font-extrabold text-white hover:text-[#00e5ff] transition-colors truncate"
-                                >
-                                  {app.title}
-                                </Link>
-
-                                {app.badge && (
-                                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#d4ff00]/10 text-[#00e5ff] border border-[#d4ff00]/20">
-                                    {app.badge}
-                                  </span>
-                                )}
-
-                                <span className="text-[11px] font-mono font-medium text-slate-500 bg-white/5 px-2 py-0.5 rounded-md">
-                                  ⚡ {app.fileSizeFormatted}
-                                </span>
-                              </div>
-
-                              <p className="text-xs text-slate-400 line-clamp-1">
-                                {app.summary}
-                              </p>
-
-                              <div className="flex flex-wrap items-center gap-3 text-[11px] text-neutral-400 pt-0.5">
-                                <span className="text-slate-500 font-medium">
-                                  {app.suiteLabel}
-                                </span>
-                                <span>•</span>
-                                <span>{app.engineSpec || "Thuật toán offline độc lập"}</span>
-                                <span>•</span>
-                                <span className="text-emerald-700 font-medium">Bảo mật thiết bị</span>
-                              </div>
-                            </div>
-                          </div>
-
-                          {/* Right: Actions */}
-                          <div className="flex items-center gap-2 shrink-0 sm:self-center pl-15 sm:pl-0">
-                            <Link
-                              href={`/apps/${app.slug}`}
-                              className="py-2 px-3.5 rounded-xl bg-white/5 hover:bg-[#d4ff00]/10 hover:text-[#00e5ff] text-slate-300 text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
-                            >
-                              <Play className="w-3.5 h-3.5 fill-current" />
-                              <span>Mở app</span>
-                            </Link>
-
-                            {app.coffeePrice && app.coffeePrice > 0 ? (
-                              unlockedOrderIds[app.slug] ? (
-                                <a
-                                  href={`/api/apps/${app.slug}/download?orderId=${encodeURIComponent(unlockedOrderIds[app.slug])}`}
-                                  download={app.fileName}
-                                  data-skip-coffee-popup="true"
-                                  className="py-2 px-3 rounded-xl border text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-xs bg-emerald-100 hover:bg-emerald-200 !text-neutral-900 border-emerald-300"
-                                  style={{ color: "#171717" }}
-                                  title={`Tải lại file ${app.fileName}`}
-                                >
-                                  <span className="text-neutral-900 font-bold" style={{ color: "#171717" }}>
-                                    ✓ Tải lại file
-                                  </span>
-                                </a>
-                              ) : (
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    triggerCoffeePopup({
-                                      reason: "coffee-unlock",
-                                      appSlug: app.slug,
-                                      appTitle: app.title,
-                                      amount: app.coffeePrice,
-                                    })
-                                  }
-                                  className="py-2 px-3 rounded-xl border text-xs font-black transition-all flex items-center gap-1.5 cursor-pointer shadow-xs bg-gradient-to-r from-amber-300 via-amber-400 to-yellow-400 hover:from-amber-400 hover:to-yellow-500 !text-neutral-950 border-amber-500/80"
-                                  style={{ color: "#171717" }}
-                                  title={`Mời ly cà phê ${Math.round(app.coffeePrice / 1000)}k để tải file Offline`}
-                                >
-                                  <span className="text-neutral-950 font-black" style={{ color: "#171717" }}>
-                                    ☕ Tải về · {Math.round(app.coffeePrice / 1000)}k
-                                  </span>
-                                </button>
-                              )
-                            ) : (
-                              <a
-                                href={isLoggedIn ? `/api/apps/${app.slug}/download` : `/login?next=/apps/${app.slug}`}
-                                onClick={() => {
-                                  if (isLoggedIn) {
-                                    triggerCoffeePopup("download");
-                                  }
-                                }}
-                                className={`py-2 px-3 rounded-xl border text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-xs ${
-                                  isLoggedIn
-                                    ? "bg-emerald-100 hover:bg-emerald-200 !text-neutral-900 border-emerald-300"
-                                    : "bg-[#fef9c3] hover:bg-[#fef08a] !text-neutral-900 border-amber-300"
-                                }`}
-                                style={{ color: "#171717" }}
-                                title={isLoggedIn ? `Tải file ${app.fileName}` : "Đăng nhập để tải file"}
-                              >
-                                {isLoggedIn ? (
-                                  <Download className="w-3.5 h-3.5 text-neutral-900 shrink-0" />
-                                ) : (
-                                  <Lock className="w-3.5 h-3.5 text-neutral-900 shrink-0" />
-                                )}
-                                <span className="hidden sm:inline text-neutral-900 font-bold" style={{ color: "#171717" }}>{isLoggedIn ? "Tải về" : "Đăng nhập"}</span>
-                              </a>
-                            )}
-                          </div>
-                        </div>
+                          app={app}
+                          variant="list"
+                          isLoggedIn={isLoggedIn}
+                          unlockedOrderId={unlockedOrderIds[app.slug]}
+                        />
                       ))}
                     </div>
                   )}
