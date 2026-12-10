@@ -15,6 +15,19 @@ import {
 } from "lucide-react";
 import type { GameItem, CollectionItem } from "@/lib/games-data";
 import { triggerCoffeePopup } from "./donate-coffee";
+import { useLocale } from "./locale-provider";
+import { GAME_EN_MAP } from "@/lib/i18n";
+
+const COLLECTION_EN: Record<string, string> = {
+  bo1: "Pack 1",
+  bo2: "Pack 2",
+  bo3: "Pack 3",
+  bo4: "Pack 4",
+  bo5: "Pack 5",
+  them: "Featured",
+  sdk: "10 SDK Games",
+  mau: "Templates",
+};
 
 const GAME_CARD_THEMES: Record<
   string,
@@ -77,6 +90,7 @@ interface Props {
 }
 
 export function GamesClientView({ games, collections, isLoggedIn }: Props) {
+  const { isEn } = useLocale();
   const [search, setSearch] = useState("");
   const [activeCollection, setActiveCollection] = useState<string>("all");
   const [activeModalGame, setActiveModalGame] = useState<GameItem | null>(null);
@@ -127,8 +141,12 @@ export function GamesClientView({ games, collections, isLoggedIn }: Props) {
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Tìm theo tên trò chơi, kỹ năng (ví dụ: cờ, toán, từ vựng)..."
-              aria-label="Tìm kiếm trò chơi"
+              placeholder={
+                isEn
+                  ? "Search by game name or skill (e.g. ludo, math, typing)..."
+                  : "Tìm theo tên trò chơi, kỹ năng (ví dụ: cờ, toán, từ vựng)..."
+              }
+              aria-label={isEn ? "Search games" : "Tìm kiếm trò chơi"}
               className="w-full pl-10 pr-9 py-2.5 text-xs sm:text-sm bg-[#0d1420] hover:bg-white/10/5/70 focus:bg-[#101420] text-white placeholder:text-slate-500 rounded-2xl border border-white/10 focus:border-[#d4ff00] focus:ring-2 focus:ring-[#d4ff00]/15 outline-none transition-all"
             />
             {search && (
@@ -146,7 +164,9 @@ export function GamesClientView({ games, collections, isLoggedIn }: Props) {
           <div className="flex items-center gap-2 text-xs font-bold text-slate-500 shrink-0 self-end sm:self-center">
             <Gamepad2 className="w-4 h-4 text-[#d4ff00]" />
             <span>
-              Hiển thị <strong className="text-white">{filteredGames.length}</strong> / {games.length} game
+              {isEn ? "Showing " : "Hiển thị "}
+              <strong className="text-white">{filteredGames.length}</strong> / {games.length}{" "}
+              {isEn ? "games" : "game"}
             </span>
           </div>
         </div>
@@ -161,7 +181,7 @@ export function GamesClientView({ games, collections, isLoggedIn }: Props) {
                 : "bg-white/5 text-slate-400 hover:bg-white/10/8/80 hover:text-white"
             }`}
           >
-            <span>Tất cả</span>
+            <span>{isEn ? "All" : "Tất cả"}</span>
             <span
               className={`px-1.5 py-0.2 rounded-full text-[10px] ${
                 activeCollection === "all" ? "bg-[#101420]/20 text-white" : "bg-white/8 text-slate-300"
@@ -186,7 +206,7 @@ export function GamesClientView({ games, collections, isLoggedIn }: Props) {
                     : "bg-white/5 text-slate-400 hover:bg-white/10/8/80 hover:text-white"
                 }`}
               >
-                <span>{col.name}</span>
+                <span>{isEn ? COLLECTION_EN[col.id] || col.name : col.name}</span>
                 <span
                   className={`px-1.5 py-0.2 rounded-full text-[10px] ${
                     isSelected ? "bg-[#101420]/20 text-white" : "bg-white/8 text-slate-300"
@@ -230,12 +250,18 @@ export function GamesClientView({ games, collections, isLoggedIn }: Props) {
             const iconUrl = `/games/${game.icon}`;
             const collectionName =
               collections.find((c) => c.id === game.collection)?.name || "Mini Game";
-            const theme = GAME_CARD_THEMES[game.slug] || {
-              eyebrow: `${collectionName.toUpperCase()} · TRÍ TUỆ`,
-              rightMeta: game.ages ? `Độ tuổi: ${game.ages}` : "Mọi lứa tuổi",
+            const enGame = isEn ? GAME_EN_MAP[game.slug] : undefined;
+            const displayTitle = enGame?.title || game.title;
+            const displayBlurb = enGame?.blurb || game.blurb;
+            const baseTheme = GAME_CARD_THEMES[game.slug] || {
+              eyebrow: `${(isEn ? COLLECTION_EN[game.collection] || collectionName : collectionName).toUpperCase()} · ${isEn ? "BRAIN" : "TRÍ TUỆ"}`,
+              rightMeta: isEn ? `Ages: ${game.ages || "All"}` : game.ages ? `Độ tuổi: ${game.ages}` : "Mọi lứa tuổi",
               labelColor: "#c084fc",
               btnBg: "#e9d5ff",
             };
+            const theme = enGame
+              ? { ...baseTheme, eyebrow: enGame.eyebrow, rightMeta: enGame.rightMeta }
+              : baseTheme;
 
             return (
               <div
@@ -277,10 +303,10 @@ export function GamesClientView({ games, collections, isLoggedIn }: Props) {
 
                     <div className="space-y-1">
                       <h3 className="text-base sm:text-[17px] font-black text-white leading-snug truncate">
-                        {game.title}
+                        {displayTitle}
                       </h3>
                       <p className="text-xs text-slate-400 leading-relaxed line-clamp-2 min-h-[32px]">
-                        {game.blurb}
+                        {displayBlurb}
                       </p>
                     </div>
 
@@ -293,7 +319,7 @@ export function GamesClientView({ games, collections, isLoggedIn }: Props) {
                           style={{ backgroundColor: theme.btnBg, color: "#0f172a" }}
                         >
                           <Play className="w-3.5 h-3.5 fill-current" />
-                          <span style={{ color: "#0f172a" }}>Chơi ngay</span>
+                          <span style={{ color: "#0f172a" }}>{isEn ? "Play now" : "Chơi ngay"}</span>
                         </Link>
                       ) : (
                         <button
@@ -303,7 +329,7 @@ export function GamesClientView({ games, collections, isLoggedIn }: Props) {
                           style={{ backgroundColor: theme.btnBg, color: "#0f172a" }}
                         >
                           <Play className="w-3.5 h-3.5 fill-current" />
-                          <span style={{ color: "#0f172a" }}>Chơi ngay</span>
+                          <span style={{ color: "#0f172a" }}>{isEn ? "Play now" : "Chơi ngay"}</span>
                         </button>
                       )}
 
@@ -345,15 +371,24 @@ export function GamesClientView({ games, collections, isLoggedIn }: Props) {
                           <Lock className="w-3 h-3 text-slate-400 shrink-0" />
                         )}
                         <span>
-                          {isLoggedIn ? "Tải game (.zip)" : "Có thể tải game"} ·{" "}
-                          <strong className="text-emerald-400 font-bold">Miễn phí</strong>
+                          {isLoggedIn
+                            ? isEn
+                              ? "Download (.zip)"
+                              : "Tải game (.zip)"
+                            : isEn
+                              ? "Downloadable"
+                              : "Có thể tải game"}{" "}
+                          ·{" "}
+                          <strong className="text-emerald-400 font-bold">
+                            {isEn ? "Free" : "Miễn phí"}
+                          </strong>
                         </span>
                       </a>
 
                       {game.voice && (
                         <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-400">
                           <Volume2 className="w-3 h-3" />
-                          Giọng nói AI
+                          {isEn ? "AI Voice" : "Giọng nói AI"}
                         </span>
                       )}
                     </div>

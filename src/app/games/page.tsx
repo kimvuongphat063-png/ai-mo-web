@@ -19,6 +19,7 @@ import type { Metadata } from "next";
 import { GAMES_DATA, GAME_COLLECTIONS } from "@/lib/games-data";
 import { GamesClientView } from "@/components/games-client-view";
 import { getSession } from "@/lib/auth";
+import { getServerLocale } from "@/lib/i18n-server";
 
 export const metadata: Metadata = {
   title: "Kho 65+ Mini Game Web Trí Tuệ & Bảng Số Schulte Focus — AI Mở Studio",
@@ -30,7 +31,8 @@ export const metadata: Metadata = {
 };
 
 export default async function GamesPage() {
-  const session = await getSession();
+  const [session, locale] = await Promise.all([getSession(), getServerLocale()]);
+  const isEn = locale === "en";
   const isLoggedIn = Boolean(session);
 
   return (
@@ -76,16 +78,16 @@ export default async function GamesPage() {
             </div>
 
             <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-white leading-[1.12]">
-              Vòng Số Schulte Focus <br />
+              {isEn ? "Schulte Focus Wheel" : "Vòng Số Schulte Focus"} <br />
               <span className="text-[#f0abfc] drop-shadow-[0_0_25px_rgba(217,70,239,0.4)]">
-                Luyện Não &amp; Tăng Tốc Đọc 300%
+                {isEn ? "Brain Training & +300% Reading Speed" : "Luyện Não & Tăng Tốc Đọc 300%"}
               </span>
             </h1>
 
             <p className="text-sm sm:text-base text-slate-200 leading-relaxed max-w-2xl">
-              Thử thách 60 giây kích hoạt toàn bộ thị giác ngoại vi và thùy trán. 
-              Công cụ rèn luyện phản xạ đỉnh cao của các phi hành gia và kỷ lục gia thế giới — 
-              chơi ngay trực tiếp trên trình duyệt, không cần cài đặt!
+              {isEn
+                ? "A 60-second challenge that activates peripheral vision and focus. Built for speed-reading and reflex training — play directly in your browser with zero install!"
+                : "Thử thách 60 giây kích hoạt toàn bộ thị giác ngoại vi và thùy trán. Công cụ rèn luyện phản xạ đỉnh cao của các phi hành gia và kỷ lục gia thế giới — chơi ngay trực tiếp trên trình duyệt, không cần cài đặt!"}
             </p>
 
             <div className="flex flex-wrap gap-2.5 text-xs font-semibold">
@@ -111,7 +113,7 @@ export default async function GamesPage() {
                 style={{ color: "#ffffff" }}
               >
                 <Play className="w-4 h-4 fill-current text-[#d4ff00]" style={{ color: "#d4ff00" }} />
-                Chơi Schulte Focus Ngay ⚡
+                {isEn ? "Play Schulte Focus Now ⚡" : "Chơi Schulte Focus Ngay ⚡"}
               </Link>
 
               <a
@@ -120,10 +122,10 @@ export default async function GamesPage() {
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-4 py-3 rounded-full bg-white/10 hover:bg-white/15 text-white text-xs sm:text-sm font-bold transition-all border border-white/15"
                 style={{ color: "#ffffff" }}
-                title="Mở toàn màn hình độc lập"
+                title={isEn ? "Open standalone fullscreen" : "Mở toàn màn hình độc lập"}
               >
                 <Maximize2 className="w-3.5 h-3.5" />
-                Toàn màn hình
+                {isEn ? "Fullscreen" : "Toàn màn hình"}
               </a>
 
               <a
@@ -131,7 +133,7 @@ export default async function GamesPage() {
                 className="inline-flex items-center gap-1.5 text-xs text-slate-300 hover:text-white transition-colors px-3 py-2 font-mono"
                 style={{ color: "#cbd5e1" }}
               >
-                Kho 65+ game bên dưới
+                {isEn ? "65+ games below" : "Kho 65+ game bên dưới"}
                 <ArrowRight className="w-3.5 h-3.5" />
               </a>
             </div>

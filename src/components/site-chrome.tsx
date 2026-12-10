@@ -5,6 +5,7 @@ import { Footer, Header } from "./site-shell";
 import { DonateCoffeeWidget } from "./donate-coffee";
 import { SearchProvider } from "./home-search-context";
 import { FloatingMascotCompanion } from "./mascot/floating-companion";
+import { LocaleProvider } from "./locale-provider";
 
 /**
  * Renders the public marketing chrome (Header/Footer) for every route
@@ -21,23 +22,27 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
 
   if (isStudio) {
     return (
-      <SearchProvider>
-        {children}
-        <DonateCoffeeWidget />
-        <FloatingMascotCompanion />
-      </SearchProvider>
+      <LocaleProvider>
+        <SearchProvider>
+          {children}
+          <DonateCoffeeWidget />
+          <FloatingMascotCompanion />
+        </SearchProvider>
+      </LocaleProvider>
     );
   }
 
   return (
-    <SearchProvider>
-      <div className="min-h-screen flex flex-col">
-        <Header />
-        <div className="flex-1 flex flex-col">{children}</div>
-        <Footer />
-        <DonateCoffeeWidget />
-        <FloatingMascotCompanion />
-      </div>
-    </SearchProvider>
+    <LocaleProvider>
+      <SearchProvider>
+        <div className="min-h-screen flex flex-col">
+          <Header />
+          <div className="flex-1 flex flex-col">{children}</div>
+          <Footer />
+          <DonateCoffeeWidget />
+          <FloatingMascotCompanion />
+        </div>
+      </SearchProvider>
+    </LocaleProvider>
   );
 }

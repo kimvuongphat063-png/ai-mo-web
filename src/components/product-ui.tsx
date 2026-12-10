@@ -4,6 +4,8 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Check, ExternalLink, ShoppingBag } from "lucide-react";
 import { Product, money } from "@/lib/store";
 import { useCart } from "./cart-provider";
+import { useLocale } from "./locale-provider";
+import { PRODUCT_EN_MAP, PRODUCT_KIND_EN } from "@/lib/i18n";
 
 const KIND_LABELS: Record<string, string> = {
   course: "KHÓA HỌC",
@@ -15,7 +17,14 @@ const KIND_LABELS: Record<string, string> = {
 };
 
 export function ProductArt({ product, className = "" }: { product: Product; className?: string }) {
+  const { isEn } = useLocale();
   const accent = product.color || "#10b981";
+  const enMeta = isEn ? PRODUCT_EN_MAP[product.slug] : undefined;
+  const kindLabel = isEn
+    ? PRODUCT_KIND_EN[product.kind] || product.kind.toUpperCase()
+    : KIND_LABELS[product.kind] || product.kind.toUpperCase();
+  const displayName = enMeta?.name || product.imageLabel || product.name;
+  const barName = enMeta?.name || product.name;
   return (
     <div
       className={`dark-surface-preserve relative overflow-hidden p-5 min-h-[156px] flex flex-col justify-between border-b border-white/10 ${className}`}
@@ -29,14 +38,14 @@ export function ProductArt({ product, className = "" }: { product: Product; clas
             className="w-1.5 h-1.5 rounded-full shrink-0"
             style={{ backgroundColor: accent }}
           />
-          {KIND_LABELS[product.kind] || product.kind.toUpperCase()}
+          {kindLabel}
         </span>
-        <span className="text-slate-400">AI MỞ — 2026</span>
+        <span className="text-slate-400">{isEn ? "AI MO — 2026" : "AI MỞ — 2026"}</span>
       </div>
 
       <div className="my-3">
         <strong className="block text-lg font-black tracking-tight text-white/95 truncate">
-          {product.imageLabel || product.name}
+          {displayName}
         </strong>
       </div>
 
@@ -44,13 +53,15 @@ export function ProductArt({ product, className = "" }: { product: Product; clas
         <span className="tracking-widest text-[9px]" style={{ color: accent }}>
           ● ● ●
         </span>
-        <span className="truncate font-medium text-slate-300">{product.name}</span>
+        <span className="truncate font-medium text-slate-300">{barName}</span>
       </div>
     </div>
   );
 }
 
 export function ProductCard({ product, index = 0 }: { product: Product; index?: number }) {
+  const { isEn } = useLocale();
+  const enMeta = isEn ? PRODUCT_EN_MAP[product.slug] : undefined;
   const href =
     product.ownership === "affiliate"
       ? `/affiliate/${product.slug}`
@@ -73,13 +84,13 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
         <div className="p-5 flex-1 flex flex-col justify-between gap-4">
           <div className="space-y-2">
             <span className="inline-block text-[11px] font-mono font-bold uppercase tracking-wider text-emerald-400">
-              {product.badge || product.category}
+              {enMeta?.badge || product.badge || product.category}
             </span>
             <h3 className="text-lg font-bold text-white group-hover:text-emerald-300 transition-colors leading-snug">
-              {product.name}
+              {enMeta?.name || product.name}
             </h3>
             <p className="text-sm text-slate-400 line-clamp-2 leading-relaxed">
-              {product.description}
+              {enMeta?.tagline || product.description}
             </p>
             {product.formats && product.formats.length > 0 && (
               <div className="flex flex-wrap gap-1.5 pt-1">
@@ -98,7 +109,11 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
           <div className="pt-3 border-t border-white/10 flex items-center justify-between gap-3">
             <div>
               <b className="text-base font-extrabold text-white">
-                {product.ownership === "affiliate" ? product.pricingModel : money(product.price)}
+                {product.ownership === "affiliate"
+                  ? product.pricingModel
+                  : product.price === 0 && isEn
+                    ? "Free"
+                    : money(product.price)}
               </b>
               {product.compareAt && product.compareAt > product.price ? (
                 <span className="ml-2 text-xs text-slate-500 line-through">

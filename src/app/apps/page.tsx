@@ -4,6 +4,7 @@ import { Laptop, ArrowRight, ShieldCheck, Download, CheckCircle2, Cpu, Sparkles,
 import { getAllAppsWithManifest } from "@/lib/apps-manifest";
 import { AppsClientView } from "@/components/apps-client-view";
 import { getSession } from "@/lib/auth";
+import { getServerLocale } from "@/lib/i18n-server";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -16,7 +17,8 @@ export const metadata: Metadata = {
 };
 
 export default async function AppsPage() {
-  const session = await getSession();
+  const [session, locale] = await Promise.all([getSession(), getServerLocale()]);
+  const isEn = locale === "en";
   const appsWithManifest = getAllAppsWithManifest();
 
   return (
@@ -30,30 +32,38 @@ export default async function AppsPage() {
           <div className="lg:col-span-8 space-y-5">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#00e5ff]/10 border border-[#00e5ff]/30 text-[#00e5ff] text-xs font-bold tracking-wide shadow-[0_0_15px_rgba(0,229,255,0.15)]">
               <span className="w-2 h-2 rounded-full bg-[#00e5ff] animate-mascot-ring" />
-              <span>Kho 95+ App Quản Trị, Giáo Dục & Công Cụ Số Độc Lập</span>
+              <span>
+                {isEn
+                  ? "95+ Independent Business, Education & Utility Apps"
+                  : "Kho 95+ App Quản Trị, Giáo Dục & Công Cụ Số Độc Lập"}
+              </span>
             </div>
 
             <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-white leading-[1.15]">
-              95+ Ứng dụng độc lập{" "}
-              <span className="text-[#00e5ff] drop-shadow-[0_0_20px_rgba(0,229,255,0.4)]">chạy 100% offline</span>
+              {isEn ? "95+ Standalone Apps " : "95+ Ứng dụng độc lập "}
+              <span className="text-[#00e5ff] drop-shadow-[0_0_20px_rgba(0,229,255,0.4)]">
+                {isEn ? "running 100% offline" : "chạy 100% offline"}
+              </span>
             </h1>
 
             <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl">
-              Các công cụ giải quyết bài toán thật: kế toán quản trị, dự báo dòng tiền 13 tuần, định mức sản xuất BOM, kho bãi FEFO, tính lãi TMĐT, máy ra đề Toán GDPT 2018 và luyện gõ 10 ngón. Chạy trực tiếp trên trình duyệt, không gửi dữ liệu ra ngoài.
+              {isEn
+                ? "Practical tools built for real work: management accounting, 13-week cashflow forecasting, BOM manufacturing, FEFO warehouse, e-commerce profit calculators, math exam generators, and 10-finger typing. Runs locally in your browser with zero data sent out."
+                : "Các công cụ giải quyết bài toán thật: kế toán quản trị, dự báo dòng tiền 13 tuần, định mức sản xuất BOM, kho bãi FEFO, tính lãi TMĐT, máy ra đề Toán GDPT 2018 và luyện gõ 10 ngón. Chạy trực tiếp trên trình duyệt, không gửi dữ liệu ra ngoài."}
             </p>
 
             <div className="flex flex-wrap gap-3 pt-2 text-xs font-semibold">
               <span className="flex items-center gap-1.5 text-emerald-300 bg-emerald-500/10 px-3.5 py-1.5 rounded-xl border border-emerald-500/30">
                 <ShieldCheck className="w-4 h-4 text-emerald-400" />
-                100% Cục bộ · Zero Telemetry
+                {isEn ? "100% Local · Zero Telemetry" : "100% Cục bộ · Zero Telemetry"}
               </span>
               <span className="flex items-center gap-1.5 text-[#00e5ff] bg-[#00e5ff]/10 px-3.5 py-1.5 rounded-xl border border-[#00e5ff]/30">
                 <CheckCircle2 className="w-4 h-4 text-[#00e5ff]" />
-                Không quảng cáo · Không server ngoài
+                {isEn ? "No Ads · No External Server" : "Không quảng cáo · Không server ngoài"}
               </span>
               <span className="flex items-center gap-1.5 text-slate-300 bg-white/5 px-3.5 py-1.5 rounded-xl border border-white/10">
                 <Download className="w-4 h-4 text-slate-400" />
-                Tải file về máy dùng vĩnh viễn
+                {isEn ? "Download & keep forever" : "Tải file về máy dùng vĩnh viễn"}
               </span>
             </div>
           </div>

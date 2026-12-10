@@ -4,12 +4,14 @@ import { useState, useMemo } from "react";
 import { Search, X, Filter } from "lucide-react";
 import type { Product } from "@/lib/store";
 import { ProductCard } from "./product-ui";
+import { useLocale } from "./locale-provider";
 
 interface Props {
   initialProducts: Product[];
 }
 
 export function CatalogClientView({ initialProducts }: Props) {
+  const { isEn } = useLocale();
   const [query, setQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
 
@@ -51,7 +53,7 @@ export function CatalogClientView({ initialProducts }: Props) {
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Tìm theo tên, kỹ năng hoặc nội dung..."
+            placeholder={isEn ? "Search by name, skill, or topic..." : "Tìm theo tên, kỹ năng hoặc nội dung..."}
             className="w-full pl-10 pr-9 py-2.5 rounded-xl border border-white/10 text-sm text-white placeholder:text-slate-500 focus:outline-hidden focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition-all bg-[#0d1420]/50"
           />
           {query && (
@@ -76,7 +78,7 @@ export function CatalogClientView({ initialProducts }: Props) {
                   : "bg-white/5 text-slate-400 hover:bg-white/10/8/80"
               }`}
             >
-              Tất cả ({initialProducts.length})
+              {isEn ? `All (${initialProducts.length})` : `Tất cả (${initialProducts.length})`}
             </button>
             {categories.map((cat) => {
               const count = initialProducts.filter((p) => p.category === cat).length;

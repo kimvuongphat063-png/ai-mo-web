@@ -23,6 +23,8 @@ import type { HtmlAppWithManifest } from "@/lib/apps-manifest";
 import type { AppSuiteKey } from "@/lib/apps-data";
 import { SUITE_DEFINITIONS } from "@/lib/apps-data";
 import { AppCard } from "./app-card";
+import { useLocale } from "./locale-provider";
+import { APP_SUITE_EN } from "@/lib/i18n";
 
 interface Props {
   apps: HtmlAppWithManifest[];
@@ -30,6 +32,7 @@ interface Props {
 }
 
 export function AppsClientView({ apps, isLoggedIn = false }: Props) {
+  const { isEn } = useLocale();
   const [query, setQuery] = useState("");
   const [selectedSuite, setSelectedSuite] = useState<string>("all");
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
@@ -256,7 +259,11 @@ export function AppsClientView({ apps, isLoggedIn = false }: Props) {
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Tìm kiếm công cụ theo tên, chức năng hoặc môn học (vd: Tính lãi đơn, Shopee, Báo giá, Toán cấp 1, BigInt...)..."
+            placeholder={
+              isEn
+                ? "Search tools by name, function, or subject (e.g. Profit, Cashflow, BOM, Math)..."
+                : "Tìm kiếm công cụ theo tên, chức năng hoặc môn học (vd: Tính lãi đơn, Shopee, Báo giá, Toán cấp 1, BigInt...)..."
+            }
             className="w-full pl-11 pr-32 sm:pr-36 py-3 rounded-2xl border border-white/10/90 text-sm text-white placeholder:text-slate-500 focus:outline-hidden focus:border-[#d4ff00] focus:ring-3 focus:ring-[#155EEF]/10 transition-all bg-[#101420] shadow-2xs"
           />
           <div className="absolute right-3.5 top-1/2 -translate-y-1/2 flex items-center gap-2">
@@ -284,11 +291,17 @@ export function AppsClientView({ apps, isLoggedIn = false }: Props) {
           <div className="flex items-center justify-between text-xs flex-wrap gap-2">
             <span className="font-extrabold text-slate-200 text-xs sm:text-sm flex items-center gap-1.5">
               <Layers className="w-4 h-4 text-[#00e5ff]" />
-              <span>Khám phá trọn bộ {apps.length} công cụ theo chuyên ngành:</span>
+              <span>
+                {isEn
+                  ? `Explore all ${apps.length} tools by category:`
+                  : `Khám phá trọn bộ ${apps.length} công cụ theo chuyên ngành:`}
+              </span>
             </span>
             <div className="flex items-center gap-2.5 text-xs text-slate-500">
               <span>
-                Tìm thấy <strong className="text-white font-bold">{filteredApps.length}</strong> / {apps.length} công cụ
+                {isEn ? "Found " : "Tìm thấy "}
+                <strong className="text-white font-bold">{filteredApps.length}</strong> / {apps.length}{" "}
+                {isEn ? "tools" : "công cụ"}
               </span>
               {(query || selectedSuite !== "all") && (
                 <button
@@ -299,7 +312,7 @@ export function AppsClientView({ apps, isLoggedIn = false }: Props) {
                   }}
                   className="text-[#00e5ff] hover:underline font-bold cursor-pointer"
                 >
-                  Đặt lại
+                  {isEn ? "Reset" : "Đặt lại"}
                 </button>
               )}
             </div>
@@ -318,7 +331,7 @@ export function AppsClientView({ apps, isLoggedIn = false }: Props) {
                   : "bg-white/5 hover:bg-white/10/8/80 text-slate-300 border border-white/10/70"
               }`}
             >
-              <span>⚡ Tất cả công cụ</span>
+              <span>{isEn ? "⚡ All tools" : "⚡ Tất cả công cụ"}</span>
               <span className={`px-1.5 py-0.2 rounded-full text-[10px] ${selectedSuite === "all" && !query ? "bg-[#101420]/20 text-white" : "bg-white/8 text-slate-300"}`}>
                 {apps.length}
               </span>
@@ -344,7 +357,7 @@ export function AppsClientView({ apps, isLoggedIn = false }: Props) {
                   }`}
                 >
                   <SuiteIcon className="w-3.5 h-3.5" />
-                  <span>{tab.label}</span>
+                  <span>{isEn ? APP_SUITE_EN[tab.key]?.label || tab.label : tab.label}</span>
                   <span className={`px-1.5 py-0.2 rounded-full text-[10px] ${isSelected ? "bg-[#101420]/20 text-white" : "bg-white/8 text-slate-300"}`}>
                     {count}
                   </span>
@@ -362,11 +375,11 @@ export function AppsClientView({ apps, isLoggedIn = false }: Props) {
             <div className="flex items-center gap-2">
               <span className="flex h-2.5 w-2.5 rounded-full bg-[#d4ff00] animate-pulse" />
               <h2 className="text-sm font-extrabold tracking-wider text-white uppercase">
-                Spotlight · Công cụ trọng điểm nổi bật
+                {isEn ? "Spotlight · Featured Offline Tools" : "Spotlight · Công cụ trọng điểm nổi bật"}
               </h2>
             </div>
             <span className="text-xs text-slate-500 font-mono">
-              Offline 100% · Không Server
+              {isEn ? "100% Offline · No Server" : "Offline 100% · Không Server"}
             </span>
           </div>
 
@@ -393,14 +406,22 @@ export function AppsClientView({ apps, isLoggedIn = false }: Props) {
               <span className="flex h-2.5 w-2.5 rounded-full bg-emerald-500" />
               <h2 className="text-base sm:text-lg font-black tracking-tight text-white">
                 {query
-                  ? `Kết quả tìm kiếm cho: "${query}"`
+                  ? isEn
+                    ? `Search results for: "${query}"`
+                    : `Kết quả tìm kiếm cho: "${query}"`
                   : selectedSuite === "all"
-                  ? `Danh mục toàn bộ ${apps.length} công cụ & ứng dụng theo chủ đề`
+                  ? isEn
+                    ? `All ${apps.length} Tools & Apps by Topic`
+                    : `Danh mục toàn bộ ${apps.length} công cụ & ứng dụng theo chủ đề`
+                  : isEn
+                  ? `Topic: ${APP_SUITE_EN[selectedSuite]?.label ?? SUITE_DEFINITIONS[selectedSuite as AppSuiteKey]?.label ?? selectedSuite}`
                   : `Chủ đề: ${SUITE_DEFINITIONS[selectedSuite as AppSuiteKey]?.label ?? selectedSuite}`}
               </h2>
             </div>
             <p className="text-xs text-slate-500 mt-0.5">
-              Tất cả đều chạy độc lập 100% trong trình duyệt, không cài đặt, không gửi dữ liệu ra máy chủ ngoài.
+              {isEn
+                ? "Every app runs 100% locally in your browser — no install, no external server tracking."
+                : "Tất cả đều chạy độc lập 100% trong trình duyệt, không cài đặt, không gửi dữ liệu ra máy chủ ngoài."}
             </p>
           </div>
 
@@ -416,7 +437,7 @@ export function AppsClientView({ apps, isLoggedIn = false }: Props) {
               }`}
             >
               <LayoutGrid className="w-3.5 h-3.5 shrink-0" />
-              <span>Lưới thẻ</span>
+              <span>{isEn ? "Grid" : "Lưới thẻ"}</span>
             </button>
             <button
               type="button"
@@ -428,7 +449,7 @@ export function AppsClientView({ apps, isLoggedIn = false }: Props) {
               }`}
             >
               <List className="w-3.5 h-3.5 shrink-0" />
-              <span>Danh sách</span>
+              <span>{isEn ? "List" : "Danh sách"}</span>
             </button>
           </div>
         </div>
@@ -448,15 +469,15 @@ export function AppsClientView({ apps, isLoggedIn = false }: Props) {
                       </div>
                       <div>
                         <h3 className="text-sm sm:text-base font-extrabold text-white">
-                          {group.title}
+                          {isEn ? APP_SUITE_EN[group.suite]?.title || group.title : group.title}
                         </h3>
                         <p className="text-xs text-slate-500 line-clamp-1">
-                          {group.desc}
+                          {isEn ? APP_SUITE_EN[group.suite]?.desc || group.desc : group.desc}
                         </p>
                       </div>
                     </div>
                     <span className="text-xs font-bold text-slate-500 bg-[#101420] px-3 py-1 rounded-full border border-white/10 shrink-0 self-start sm:self-auto">
-                      {group.apps.length} ứng dụng
+                      {group.apps.length} {isEn ? "apps" : "ứng dụng"}
                     </span>
                   </div>
 

@@ -2,8 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { Sun, Moon } from "lucide-react";
+import { useLocale } from "./locale-provider";
 
 export function ThemeToggle() {
+  const { isEn } = useLocale();
   const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [mounted, setMounted] = useState(false);
 
@@ -70,12 +72,12 @@ export function ThemeToggle() {
       {theme === "dark" ? (
         <>
           <Sun className="w-3.5 h-3.5 text-[#d4ff00] animate-spin-slow" />
-          <span className="hidden md:inline text-[11px] font-mono text-[#d4ff00]">Tối</span>
+          <span className="hidden md:inline text-[11px] font-mono text-[#d4ff00]">{isEn ? "Dark" : "Tối"}</span>
         </>
       ) : (
         <>
           <Moon className="w-3.5 h-3.5 text-blue-600" />
-          <span className="hidden md:inline text-[11px] font-mono text-blue-700">Sáng</span>
+          <span className="hidden md:inline text-[11px] font-mono text-blue-700">{isEn ? "Light" : "Sáng"}</span>
         </>
       )}
     </button>

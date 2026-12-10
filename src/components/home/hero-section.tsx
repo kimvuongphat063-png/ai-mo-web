@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Sparkles, Copy, Download, Play, Pause, Check, ArrowRight, Bot, Smartphone, Gamepad2, BookOpen, Package, Layers } from "lucide-react";
 import { useHomeImages, CardImageEditor } from "./home-images-context";
+import { useLocale } from "../locale-provider";
 
 /* ── Template generator (client-side, no API) ── */
 function generateScript(idea: string, model: string) {
@@ -67,6 +68,7 @@ function useToast() {
 }
 
 export function HeroSection() {
+  const { isEn } = useLocale();
   const [idea, setIdea] = useState("");
   const [model, setModel] = useState("Veo 3");
   const [result, setResult] = useState<ReturnType<typeof generateScript> | null>(null);
@@ -265,7 +267,11 @@ export function HeroSection() {
               {/* Category Signature Pill */}
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#d4ff00]/12 border border-[#d4ff00]/35 text-[#d4ff00] text-[11px] sm:text-[12px] font-mono font-bold mb-4 tracking-wide shadow-[0_0_15px_rgba(212,255,0,0.15)]">
                 <span className="w-2 h-2 rounded-full bg-[#d4ff00] animate-pulse"></span>
-                <span>AI MỞ STUDIO // HỆ SINH THÁI SÁNG TẠO & THỰC CHIẾN</span>
+                <span>
+                  {isEn
+                    ? "AI MO STUDIO // PRACTICAL CREATIVE ECOSYSTEM"
+                    : "AI MỞ STUDIO // HỆ SINH THÁI SÁNG TẠO & THỰC CHIẾN"}
+                </span>
               </div>
 
               {/* ── TOP HERO ROW: PUNCHY SLOGAN (LEFT) + 3D INTERACTIVE MASCOT HOST (RIGHT) ── */}
@@ -274,9 +280,11 @@ export function HeroSection() {
                 {/* Left: Punchy Slogan alone (paragraph and 2 buttons removed as requested) */}
                 <div className="md:col-span-7">
                   <h1 className="text-[clamp(22px,3.3vw,42px)] xl:text-[44px] leading-[1.18] font-black tracking-tight text-white m-0">
-                    <span className="block whitespace-nowrap">Học AI Bằng Cách</span>
+                    <span className="block whitespace-nowrap">
+                      {isEn ? "Learn AI by" : "Học AI Bằng Cách"}
+                    </span>
                     <span className="block whitespace-nowrap text-[#d4ff00] drop-shadow-[0_0_25px_rgba(212,255,0,0.4)]">
-                      Tạo&nbsp;Ra&nbsp;Thứ&nbsp;Dùng&nbsp;Được.
+                      {isEn ? "Building Real Tools." : "Tạo\u00a0Ra\u00a0Thứ\u00a0Dùng\u00a0Được."}
                     </span>
                   </h1>
 
@@ -284,15 +292,15 @@ export function HeroSection() {
                   <div className="flex flex-wrap items-center gap-2 mt-4 text-[11px] font-mono text-slate-300">
                     <span className="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 flex items-center gap-1.5">
                       <span className="w-1.5 h-1.5 rounded-full bg-[#d4ff00]"></span>
-                      Không cần code
+                      {isEn ? "No code required" : "Không cần code"}
                     </span>
                     <span className="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 flex items-center gap-1.5">
                       <span className="w-1.5 h-1.5 rounded-full bg-[#00e5ff]"></span>
-                      Chạy trực tiếp Web
+                      {isEn ? "Runs in browser" : "Chạy trực tiếp Web"}
                     </span>
                     <span className="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 flex items-center gap-1.5">
                       <span className="w-1.5 h-1.5 rounded-full bg-[#d946ef]"></span>
-                      Tiếng Việt 100%
+                      {isEn ? "Bilingual VI / EN" : "Tiếng Việt 100%"}
                     </span>
                   </div>
                 </div>

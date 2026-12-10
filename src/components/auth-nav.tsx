@@ -13,6 +13,7 @@ import {
   Sparkles,
   ShoppingBag,
 } from "lucide-react";
+import { useLocale } from "./locale-provider";
 
 interface User {
   userId?: string;
@@ -27,6 +28,7 @@ interface AuthNavProps {
 }
 
 export function AuthNav({ isMobile, onNavigate }: AuthNavProps) {
+  const { isEn } = useLocale();
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -135,7 +137,7 @@ export function AuthNav({ isMobile, onNavigate }: AuthNavProps) {
             onClick={onNavigate}
             className="font-semibold text-neutral-800 hover:text-blue-600 transition-colors"
           >
-            Đăng nhập
+            {isEn ? "Sign in" : "Đăng nhập"}
           </Link>
           <span className="text-neutral-300">•</span>
           <Link
@@ -143,7 +145,7 @@ export function AuthNav({ isMobile, onNavigate }: AuthNavProps) {
             onClick={onNavigate}
             className="font-bold text-[#155EEF] hover:underline"
           >
-            Đăng ký miễn phí
+            {isEn ? "Sign up free" : "Đăng ký miễn phí"}
           </Link>
         </div>
       );
@@ -233,14 +235,14 @@ export function AuthNav({ isMobile, onNavigate }: AuthNavProps) {
           href="/login"
           className="inline-flex items-center justify-center px-3.5 py-2 text-sm font-semibold text-neutral-300 hover:text-white transition-colors"
         >
-          Đăng nhập
+          {isEn ? "Sign in" : "Đăng nhập"}
         </Link>
         <Link
           href="/register"
           className="inline-flex items-center justify-center px-3.5 py-2 text-sm font-black !text-black bg-white hover:bg-neutral-100 border border-neutral-200 rounded-xl transition-colors shadow-sm"
           style={{ color: "#000000", fontWeight: 800 }}
         >
-          <span style={{ color: "#000000", fontWeight: 800 }}>Đăng ký</span>
+          <span style={{ color: "#000000", fontWeight: 800 }}>{isEn ? "Sign up" : "Đăng ký"}</span>
         </Link>
       </div>
     );
@@ -321,7 +323,7 @@ export function AuthNav({ isMobile, onNavigate }: AuthNavProps) {
               className="flex items-center gap-2.5 px-4 py-2 hover:bg-neutral-50 hover:text-blue-600 transition-colors"
             >
               <BookOpen className="w-4 h-4 text-blue-500" />
-              <span>Góc học tập & Khóa học</span>
+              <span>{isEn ? "Learning & Courses" : "Góc học tập & Khóa học"}</span>
             </Link>
 
             <Link
@@ -330,7 +332,7 @@ export function AuthNav({ isMobile, onNavigate }: AuthNavProps) {
               className="flex items-center gap-2.5 px-4 py-2 hover:bg-neutral-50 hover:text-blue-600 transition-colors"
             >
               <Library className="w-4 h-4 text-emerald-500" />
-              <span>Kho App & Tài nguyên của tôi</span>
+              <span>{isEn ? "My Apps & Resources" : "Kho App & Tài nguyên của tôi"}</span>
             </Link>
 
             <Link
@@ -339,7 +341,7 @@ export function AuthNav({ isMobile, onNavigate }: AuthNavProps) {
               className="flex items-center gap-2.5 px-4 py-2 hover:bg-neutral-50 hover:text-blue-600 transition-colors"
             >
               <ShoppingBag className="w-4 h-4 text-purple-500" />
-              <span>Đơn hàng & Sản phẩm số</span>
+              <span>{isEn ? "Orders & Digital Products" : "Đơn hàng & Sản phẩm số"}</span>
             </Link>
 
             <Link
@@ -401,7 +403,7 @@ export function AuthNav({ isMobile, onNavigate }: AuthNavProps) {
               className="w-full flex items-center gap-2.5 px-4 py-2.5 text-xs font-bold text-red-600 hover:bg-red-50 hover:text-red-700 transition-colors cursor-pointer text-left"
             >
               <LogOut className="w-4 h-4" />
-              <span>Đăng xuất tài khoản</span>
+              <span>{isEn ? "Sign out" : "Đăng xuất tài khoản"}</span>
             </button>
           </div>
         </div>

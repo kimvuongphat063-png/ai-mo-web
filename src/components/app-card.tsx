@@ -20,6 +20,8 @@ import {
 import type { AppSuiteKey } from "@/lib/apps-data";
 import type { HtmlAppWithManifest } from "@/lib/apps-manifest";
 import { triggerCoffeePopup } from "./donate-coffee";
+import { useLocale } from "./locale-provider";
+import { APP_SUITE_EN } from "@/lib/i18n";
 
 export interface AppSuiteVisual {
   accentHex: string;
@@ -146,11 +148,13 @@ function AppDownloadAction({
   isLoggedIn,
   unlockedOrderId,
   compact = false,
+  isEn = false,
 }: {
   app: HtmlAppWithManifest;
   isLoggedIn: boolean;
   unlockedOrderId?: string;
   compact?: boolean;
+  isEn?: boolean;
 }) {
   if (app.coffeePrice && app.coffeePrice > 0) {
     if (unlockedOrderId) {
@@ -164,7 +168,7 @@ function AppDownloadAction({
           title={`Tải lại file ${app.fileName} về máy`}
         >
           <Download className="w-3.5 h-3.5 shrink-0" style={{ color: "#0f172a" }} />
-          <span style={{ color: "#0f172a" }}>Tải lại</span>
+          <span style={{ color: "#0f172a" }}>{isEn ? "Re-download" : "Tải lại"}</span>
         </a>
       );
     }
@@ -212,7 +216,7 @@ function AppDownloadAction({
       ) : (
         <Lock className="w-3.5 h-3.5 shrink-0" style={{ color: "#0f172a" }} />
       )}
-      <span style={{ color: "#0f172a" }}>Tải file</span>
+      <span style={{ color: "#0f172a" }}>{isEn ? "Download" : "Tải file"}</span>
     </a>
   );
 }
@@ -228,9 +232,11 @@ export function AppCard({
   isLoggedIn?: boolean;
   unlockedOrderId?: string;
 }) {
+  const { isEn } = useLocale();
   const visual = SUITE_VISUALS[app.suite] || SUITE_VISUALS.commercial;
   const Icon = getAppSpecificIcon(app);
   const realPreviewSrc = app.previewImage || REAL_APP_PREVIEWS[app.slug];
+  const suiteLabel = isEn ? APP_SUITE_EN[app.suite]?.label || app.suiteLabel : app.suiteLabel;
 
   if (variant === "spotlight") {
     return (
@@ -278,7 +284,7 @@ export function AppCard({
                 className="font-extrabold uppercase tracking-wider truncate"
                 style={{ color: visual.accentHex }}
               >
-                {app.suiteLabel}
+                {suiteLabel}
               </span>
               <span className="font-mono text-slate-400 shrink-0">
                 Offline · {app.fileSizeFormatted}
@@ -303,7 +309,7 @@ export function AppCard({
               style={{ backgroundColor: visual.btnBg, color: "#0f172a" }}
             >
               <Play className="w-3.5 h-3.5 fill-current" style={{ color: "#0f172a" }} />
-              <span style={{ color: "#0f172a" }}>Mở app</span>
+              <span style={{ color: "#0f172a" }}>{isEn ? "Open app" : "Mở app"}</span>
               <ArrowUpRight className="w-3.5 h-3.5" style={{ color: "#0f172a" }} />
             </Link>
 
@@ -311,6 +317,7 @@ export function AppCard({
               app={app}
               isLoggedIn={isLoggedIn}
               unlockedOrderId={unlockedOrderId}
+              isEn={isEn}
             />
           </div>
         </div>
@@ -334,7 +341,7 @@ export function AppCard({
                 className="font-extrabold uppercase tracking-wider"
                 style={{ color: visual.accentHex }}
               >
-                {app.suiteLabel}
+                {suiteLabel}
               </span>
               <span className="text-slate-500">·</span>
               <span className="font-mono text-slate-400">{app.fileSizeFormatted}</span>
@@ -362,6 +369,7 @@ export function AppCard({
             isLoggedIn={isLoggedIn}
             unlockedOrderId={unlockedOrderId}
             compact
+            isEn={isEn}
           />
         </div>
       </article>
@@ -398,7 +406,7 @@ export function AppCard({
               className="font-extrabold uppercase tracking-wider truncate"
               style={{ color: visual.accentHex }}
             >
-              {app.suiteLabel}
+              {suiteLabel}
             </span>
           </div>
 
@@ -443,13 +451,14 @@ export function AppCard({
           style={{ backgroundColor: visual.btnBg, color: "#0f172a" }}
         >
           <Play className="w-3.5 h-3.5 fill-current" style={{ color: "#0f172a" }} />
-          <span style={{ color: "#0f172a" }}>Mở app</span>
+          <span style={{ color: "#0f172a" }}>{isEn ? "Open app" : "Mở app"}</span>
         </Link>
 
         <AppDownloadAction
           app={app}
           isLoggedIn={isLoggedIn}
           unlockedOrderId={unlockedOrderId}
+          isEn={isEn}
         />
       </div>
     </article>

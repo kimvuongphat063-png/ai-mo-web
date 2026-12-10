@@ -1,5 +1,7 @@
 "use client";
 import { ThemeToggle } from "./theme-toggle";
+import { LanguageToggle } from "./language-toggle";
+import { useLocale } from "./locale-provider";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { CONTACT_INFO } from "@/lib/organization";
@@ -182,7 +184,103 @@ const navItems: NavItem[] = [
   },
 ];
 
+const navItemsEn: NavItem[] = [
+  {
+    key: "tools",
+    label: "AI Tools",
+    href: "/tools",
+    children: [
+      {
+        href: "/promptkichban",
+        label: "PromptKichBan Studio",
+        desc: "Generate AI video prompts & 3-scene storyboards",
+        badge: "HOT",
+        highlight: true,
+      },
+      {
+        href: "/tools",
+        label: "AI Mo Tool Hub",
+        desc: "Practical AI utilities for everyday workflows",
+      },
+      {
+        href: "/apps",
+        label: "E-Com Profit Calculator",
+        desc: "Calculate real net profit after all marketplace fees",
+      },
+      {
+        href: "/apps",
+        label: "Product Pricing & Promo",
+        desc: "Find breakeven points & optimize profit margins",
+      },
+    ],
+  },
+  {
+    key: "apps",
+    label: "Free Apps",
+    href: "/apps",
+  },
+  {
+    key: "games",
+    label: "Games",
+    href: "/games",
+    badge: "65+",
+  },
+  {
+    key: "learn",
+    label: "Learn AI",
+    href: "/guides",
+    children: [
+      {
+        href: "/guides",
+        label: "AI Guides & Blog",
+        desc: "Hands-on articles & 12 Claude Code Vibe Coding skills",
+        badge: "Blog",
+        highlight: true,
+      },
+      {
+        href: "/learning-paths/bat-dau-voi-ai",
+        label: "AI Learning Path (3 Stages)",
+        desc: "From zero to building your own personal AI assistant",
+      },
+      {
+        href: "/courses",
+        label: "Practical AI Courses",
+        desc: "Learn by shipping real tools you can use right away",
+      },
+      {
+        href: "/free-resources",
+        label: "Free Prompts & Resources",
+        desc: "Curated starter kits and free downloadable packs",
+      },
+    ],
+  },
+  {
+    key: "products",
+    label: "Digital Products",
+    href: "/products",
+    children: [
+      {
+        href: "/products",
+        label: "Digital Store",
+        desc: "Prompt templates, toolkits, and practical resources",
+      },
+      {
+        href: "/bundles",
+        label: "Solution Bundles",
+        desc: "Value-packed tool and course bundles",
+      },
+      {
+        href: "/free-resources",
+        label: "Free Downloads",
+        desc: "Download files and templates ready for work",
+      },
+    ],
+  },
+];
+
 export function Header() {
+  const { isEn } = useLocale();
+  const activeNavItems = isEn ? navItemsEn : navItems;
   const [open, setOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const [mobileExpanded, setMobileExpanded] = useState<Record<string, boolean>>({
@@ -242,7 +340,7 @@ export function Header() {
           aria-label="Điều hướng chính"
           className="hidden lg:flex items-center gap-1.5 xl:gap-2 ml-2"
         >
-          {navItems.map((item) => {
+          {activeNavItems.map((item) => {
             const hasChildren = Boolean(item.children && item.children.length > 0);
             const isOpen = activeDropdown === item.key;
 
@@ -363,7 +461,7 @@ export function Header() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={handleSearchKeyDown}
-              placeholder="Tìm công cụ, bài viết…"
+              placeholder={isEn ? "Search tools, guides…" : "Tìm công cụ, bài viết…"}
               aria-label="Tìm kiếm công cụ hoặc bài viết"
               className="pl-9 pr-7 py-1.5 text-xs sm:text-sm bg-white/5 hover:bg-white/10 focus:bg-[#121826] text-white placeholder:text-slate-500 rounded-full border border-white/10 focus:border-[#d4ff00] focus:ring-1 focus:ring-[#d4ff00]/30 outline-none transition-all w-36 md:w-48 lg:w-56"
             />
@@ -379,6 +477,7 @@ export function Header() {
             )}
           </div>
 
+          <LanguageToggle />
           <ThemeToggle />
           <AuthNav />
 
@@ -386,7 +485,7 @@ export function Header() {
             href="/#prompt"
             className="hidden sm:inline-flex items-center justify-center gap-1.5 px-4 sm:px-5 py-2 text-xs sm:text-sm font-bold text-black bg-[#d4ff00] hover:bg-[#b8e000] font-black rounded-full shadow-[0_0_20px_rgba(212,255,0,0.45)] hover:shadow-[0_0_28px_rgba(212,255,0,0.7)] hover:scale-105 transition-all whitespace-nowrap"
           >
-            <span style={{ color: "#000000", fontWeight: 900 }}>Bắt đầu miễn phí</span>
+            <span style={{ color: "#000000", fontWeight: 900 }}>{isEn ? "Start Free" : "Bắt đầu miễn phí"}</span>
           </Link>
 
           {/* Mobile Menu Toggle (< 1024px) */}
@@ -421,7 +520,7 @@ export function Header() {
                   setOpen(false);
                 }
               }}
-              placeholder="Tìm công cụ, bài viết…"
+              placeholder={isEn ? "Search tools, guides…" : "Tìm công cụ, bài viết…"}
               aria-label="Tìm kiếm di động"
               className="w-full pl-9 pr-7 py-2 text-sm bg-white/5 text-white placeholder:text-slate-500 rounded-full border border-white/10 focus:border-[#d4ff00] outline-none"
             />
@@ -438,7 +537,7 @@ export function Header() {
 
           {/* Mobile Navigation List with Accordion */}
           <div className="space-y-1">
-            {navItems.map((item) => {
+            {activeNavItems.map((item) => {
               if (!item.children || item.children.length === 0) {
                 return (
                   <Link
@@ -524,7 +623,7 @@ export function Header() {
               onClick={() => setOpen(false)}
               className="inline-flex items-center justify-center gap-2 py-2.5 text-sm font-bold text-black bg-[#d4ff00] rounded-xl shadow-md shadow-[#d4ff00]/20"
             >
-              <span>Vào PromptKichBan Studio</span>
+              <span>{isEn ? "Open PromptKichBan Studio" : "Vào PromptKichBan Studio"}</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
@@ -535,6 +634,7 @@ export function Header() {
 }
 
 export function Footer() {
+  const { isEn } = useLocale();
   return (
     <footer className="footer bg-neutral-950 text-neutral-300 text-sm border-t border-neutral-800 mt-auto">
       <div className="w-full max-w-7xl xl:max-w-[1400px] 2xl:max-w-[1536px] mx-auto px-4 sm:px-6 2xl:px-8 py-12">
@@ -546,7 +646,9 @@ export function Footer() {
                 AI <span className="text-[#d4ff00]">MỞ</span>
               </span>
               <p className="text-xs text-neutral-400 leading-relaxed max-w-md">
-                Nền tảng thực hành sản phẩm số & công cụ AI tiếng Việt. Học AI bằng cách tạo ra thứ dùng được vào công việc hàng ngày.
+                {isEn
+                  ? "Practical AI tools, offline business apps, and digital products built for everyday work."
+                  : "Nền tảng thực hành sản phẩm số & công cụ AI tiếng Việt. Học AI bằng cách tạo ra thứ dùng được vào công việc hàng ngày."}
               </p>
             </div>
 
@@ -653,7 +755,9 @@ export function Footer() {
 
           {/* Cột 2: Công cụ & Ứng dụng */}
           <div className="lg:col-span-2 md:col-span-1">
-            <h3 className="font-semibold text-white text-xs uppercase tracking-wider mb-3">Công cụ & Ứng dụng</h3>
+            <h3 className="font-semibold text-white text-xs uppercase tracking-wider mb-3">
+              {isEn ? "Tools & Apps" : "Công cụ & Ứng dụng"}
+            </h3>
             <ul className="space-y-2 text-xs">
               <li>
                 <Link href="/promptkichban" className="hover:text-white transition-colors flex items-center gap-1.5">
@@ -663,17 +767,17 @@ export function Footer() {
               </li>
               <li>
                 <Link href="/apps" className="hover:text-white transition-colors">
-                  95+ App HTML miễn phí
+                  {isEn ? "95+ Free Offline HTML Apps" : "95+ App HTML miễn phí"}
                 </Link>
               </li>
               <li>
                 <Link href="/tools" className="hover:text-white transition-colors">
-                  Kho công cụ AI Mở
+                  {isEn ? "AI Mo Tool Hub" : "Kho công cụ AI Mở"}
                 </Link>
               </li>
               <li>
                 <Link href="/games" className="hover:text-white transition-colors">
-                  Kho Game Web Trí Tuệ (65+)
+                  {isEn ? "Web Brain Games (65+)" : "Kho Game Web Trí Tuệ (65+)"}
                 </Link>
               </li>
             </ul>
@@ -681,26 +785,28 @@ export function Footer() {
 
           {/* Cột 3: Học tập & Kiến thức */}
           <div className="lg:col-span-2 md:col-span-1">
-            <h3 className="font-semibold text-white text-xs uppercase tracking-wider mb-3">Học tập & Kiến thức</h3>
+            <h3 className="font-semibold text-white text-xs uppercase tracking-wider mb-3">
+              {isEn ? "Learning & Guides" : "Học tập & Kiến thức"}
+            </h3>
             <ul className="space-y-2 text-xs">
               <li>
                 <Link href="/guides" className="hover:text-white transition-colors">
-                  Bài viết & Hướng dẫn thực hành
+                  {isEn ? "Articles & Hands-on Guides" : "Bài viết & Hướng dẫn thực hành"}
                 </Link>
               </li>
               <li>
                 <Link href="/learning-paths/bat-dau-voi-ai" className="hover:text-white transition-colors">
-                  Lộ trình: Bắt đầu với AI
+                  {isEn ? "Path: Getting Started with AI" : "Lộ trình: Bắt đầu với AI"}
                 </Link>
               </li>
               <li>
                 <Link href="/courses" className="hover:text-white transition-colors">
-                  Khóa học AI thực chiến
+                  {isEn ? "Practical AI Courses" : "Khóa học AI thực chiến"}
                 </Link>
               </li>
               <li>
                 <Link href="/free-resources" className="hover:text-white transition-colors">
-                  Tài nguyên & Prompt mẫu
+                  {isEn ? "Free Resources & Prompts" : "Tài nguyên & Prompt mẫu"}
                 </Link>
               </li>
             </ul>
@@ -708,31 +814,33 @@ export function Footer() {
 
           {/* Cột 4: Tài khoản & Hỗ trợ */}
           <div className="lg:col-span-3 md:col-span-1">
-            <h3 className="font-semibold text-white text-xs uppercase tracking-wider mb-3">Tài khoản & Hỗ trợ</h3>
+            <h3 className="font-semibold text-white text-xs uppercase tracking-wider mb-3">
+              {isEn ? "Account & Support" : "Tài khoản & Hỗ trợ"}
+            </h3>
             <ul className="space-y-2 text-xs">
               <li>
                 <Link href="/lien-he" className="text-[#d4ff00] hover:text-[#d4ff00]/80 font-semibold transition-colors flex items-center gap-1">
-                  <span>Trang liên hệ & Gửi yêu cầu</span>
+                  <span>{isEn ? "Contact & Support Request" : "Trang liên hệ & Gửi yêu cầu"}</span>
                 </Link>
               </li>
               <li>
                 <Link href="/login" className="hover:text-white transition-colors">
-                  Đăng nhập tài khoản
+                  {isEn ? "Sign in" : "Đăng nhập tài khoản"}
                 </Link>
               </li>
               <li>
                 <Link href="/terms" className="hover:text-white transition-colors">
-                  Điều khoản sử dụng
+                  {isEn ? "Terms of Service" : "Điều khoản sử dụng"}
                 </Link>
               </li>
               <li>
                 <Link href="/privacy" className="hover:text-white transition-colors">
-                  Chính sách quyền riêng tư
+                  {isEn ? "Privacy Policy" : "Chính sách quyền riêng tư"}
                 </Link>
               </li>
               <li>
                 <Link href="/help" className="hover:text-white transition-colors">
-                  Trung tâm trợ giúp
+                  {isEn ? "Help Center" : "Trung tâm trợ giúp"}
                 </Link>
               </li>
             </ul>
@@ -741,12 +849,24 @@ export function Footer() {
 
         {/* Dòng bản quyền chân trang */}
         <div className="pt-6 border-t border-neutral-800/80 flex flex-col sm:flex-row items-center justify-between text-xs text-neutral-500 gap-3">
-          <span>© 2026 AI MỞ. Bản quyền thuộc về AI Mở Studio. Không bán tài khoản lậu.</span>
+          <span>
+            {isEn
+              ? "© 2026 AI MO. Copyright AI Mo Studio."
+              : "© 2026 AI MỞ. Bản quyền thuộc về AI Mở Studio. Không bán tài khoản lậu."}
+          </span>
           <div className="flex gap-4">
-            <Link href="/lien-he" className="text-neutral-400 hover:text-white transition-colors font-medium">Liên hệ</Link>
-            <Link href="/terms" className="hover:text-neutral-300 transition-colors">Điều khoản</Link>
-            <Link href="/privacy" className="hover:text-neutral-300 transition-colors">Quyền riêng tư</Link>
-            <Link href="/help" className="hover:text-neutral-300 transition-colors">Hỗ trợ</Link>
+            <Link href="/lien-he" className="text-neutral-400 hover:text-white transition-colors font-medium">
+              {isEn ? "Contact" : "Liên hệ"}
+            </Link>
+            <Link href="/terms" className="hover:text-neutral-300 transition-colors">
+              {isEn ? "Terms" : "Điều khoản"}
+            </Link>
+            <Link href="/privacy" className="hover:text-neutral-300 transition-colors">
+              {isEn ? "Privacy" : "Quyền riêng tư"}
+            </Link>
+            <Link href="/help" className="hover:text-neutral-300 transition-colors">
+              {isEn ? "Help" : "Hỗ trợ"}
+            </Link>
           </div>
         </div>
       </div>
