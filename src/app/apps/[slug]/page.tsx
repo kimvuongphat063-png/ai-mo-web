@@ -20,6 +20,7 @@ import {
 import { HTML_APPS } from "@/lib/apps-data";
 import { getAppManifest } from "@/lib/apps-manifest";
 import { getSession } from "@/lib/auth";
+import { getServerLocale } from "@/lib/i18n-server";
 import { AppDownloadButton } from "@/components/app-download-button";
 import type { Metadata } from "next";
 
@@ -67,10 +68,11 @@ export default async function AppDetailPage({
   const app = HTML_APPS.find((a) => a.slug === slug);
   if (!app) notFound();
 
-  const session = await getSession();
+  const [session, locale] = await Promise.all([getSession(), getServerLocale()]);
+  const isEn = locale === "en";
   const manifest = getAppManifest(app);
   const otherApps = HTML_APPS.filter((a) => a.slug !== slug).slice(0, 3);
-  const playUrl = `/html-apps/${app.fileName}`;
+  const playUrl = `/html-apps/${app.fileName}${isEn ? "?lang=en" : ""}`;
 
   return (
     <main id="main-content" className="container py-8 sm:py-12 space-y-10">

@@ -246,7 +246,7 @@ export function GamesClientView({ games, collections, isLoggedIn }: Props) {
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
           {filteredGames.map((game) => {
-            const playUrl = `/games/play.html?g=${encodeURIComponent(game.slug)}`;
+            const playUrl = `/games/play.html?g=${encodeURIComponent(game.slug)}${isEn ? "&lang=en" : ""}`;
             const iconUrl = `/games/${game.icon}`;
             const collectionName =
               collections.find((c) => c.id === game.collection)?.name || "Mini Game";

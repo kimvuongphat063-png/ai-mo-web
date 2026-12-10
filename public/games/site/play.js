@@ -6,18 +6,32 @@
 (function () {
   'use strict';
   var msg = document.getElementById('msg');
-  var slug = new URLSearchParams(location.search).get('g');
+  var params = new URLSearchParams(location.search);
+  var slug = params.get('g');
+  var lang = params.get('lang') || (function(){
+    try { return localStorage.getItem('aimo-lang'); } catch(e) { return null; }
+  })() || (function(){
+    var m = document.cookie.match(/(?:^|; )aimo-lang=([^;]*)/);
+    return m ? decodeURIComponent(m[1]) : 'vi';
+  })();
+  var isEn = lang === 'en';
+  if (isEn) {
+    document.documentElement.lang = 'en';
+    var backEl = document.getElementById('back-home');
+    if (backEl) { backEl.textContent = '◀ Back to AI Mo Studio'; backEl.title = 'Back to AI Mo Studio Games'; }
+    if (msg) msg.textContent = 'Loading game…';
+  }
   var game = ((window.KGP && window.KGP.games) || []).filter(function (g) { return g.slug === slug; })[0];
 
   function show(html) { msg.innerHTML = html; }
   if (!game) {
-    show('Không tìm thấy game này.<a href="./#choi">Về danh sách game</a>');
+    show(isEn ? 'Game not found.<a href="./#choi">Back to games</a>' : 'Không tìm thấy game này.<a href="./#choi">Về danh sách game</a>');
     return;
   }
   document.title = game.title + ' · AI Mở Studio';
 
   var folder = new URL(game.dir.split('/').map(encodeURIComponent).join('/') + '/', location.href).href;
-  var entry = folder + 'index.html';
+  var entry = folder + 'index.html' + (isEn ? '?lang=en' : '');
   function openDirect() { location.replace(entry); }
 
   // Runs inside the game document before any game script. Kept ES5 for old browsers.
@@ -56,7 +70,7 @@
     })
     .then(function (html) {
       var inject = '<base href="' + folder.replace(/"/g, '%22') + '">' +
-        '<script>(' + scopeStorage.toString() + ')(' + JSON.stringify('kgp-web/' + game.slug + '/') + ');<\/script>';
+        '<script>window.__AIMO_LANG__=' + JSON.stringify(isEn ? 'en' : 'vi') + ';(' + scopeStorage.toString() + ')(' + JSON.stringify('kgp-web/' + game.slug + '/') + ');<\/script>';
       var head = /<head(\s[^>]*)?>/i.exec(html);
       var at;
       if (head) {

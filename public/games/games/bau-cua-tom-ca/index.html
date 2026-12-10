@@ -243,5 +243,68 @@
     $('sound').addEventListener('click',()=>{sound=!sound;$('sound').textContent='Âm thanh: '+(sound?'Bật':'Tắt');$('sound').setAttribute('aria-pressed',String(sound));beep(540,.1)});
     renderNameFields();render();
   </script>
+<script data-aimo-i18n>
+(function(){
+  'use strict';
+  var lang = window.__AIMO_LANG__ || new URLSearchParams(location.search).get('lang');
+  if (!lang) { try { lang = localStorage.getItem('aimo-lang'); } catch(e) {} }
+  if (!lang) { var m = document.cookie.match(/(?:^|; )aimo-lang=([^;]*)/); if (m) lang = decodeURIComponent(m[1]); }
+  if (lang !== 'en') return;
+  document.documentElement.lang = 'en';
+  var DICT = {"Bầu Cua Tôm Cá - Game xu ảo":"Bau Cua Tom Ca - Virtual Coin Game","BẦU CUA TÔM CÁ":"BAU CUA TOM CA","Bầu Cua Tôm Cá":"Bau Cua Tom Ca","Chọn hình, lắc bát, mở kết quả!":"Pick mascots, shake the bowl, reveal!","Đặt xu lên ô anh chọn":"Place coins on your picks","Chạm vào hình để đặt xu ảo":"Tap a mascot to bet virtual coins","Người chơi":"Players","Số người":"Players","Lưu tên người chơi":"Save Names","Điều khiển ván chơi":"Round Controls","Xu còn đặt được":"Available Coins","Chọn mức xu mỗi lần chạm":"Coin per tap","Đã đặt ván này":"Bet this round","Lắc bát":"Shake Bowl","Mở bát":"Open Bowl","Sửa lượt cuối trước khi lắc":"Undo last bet","Xóa xu đã đặt":"Clear Bets","Chơi lại":"Play Again","Âm thanh: Tắt":"Sound: Off","Âm thanh: Bật":"Sound: On","Chọn mức xu rồi chạm một hoặc nhiều hình trên bàn.":"Select coin size then tap one or more mascots.","Ván gần đây":"Recent Rounds","Chưa có ván nào.":"No rounds yet.","Cách chơi và tính xu":"How to Play & Payouts"};
+  var KEYS = Object.keys(DICT).sort(function(a,b){ return b.length - a.length; });
+  function translateStr(s) {
+    if (!s || typeof s !== 'string') return s;
+    var trimmed = s.trim();
+    if (!trimmed) return s;
+    if (DICT[trimmed]) return s.replace(trimmed, DICT[trimmed]);
+    var out = s;
+    out = out
+      .replace(/Người chơi\s+(\d+)/g, 'Player $1')
+      .replace(/VÁN\s+(\d+)/g, 'ROUND $1')
+      .replace(/Ván\s+(\d+)/g, 'Round $1')
+      .replace(/Vòng\s+(\d+)/g, 'Round $1')
+      .replace(/Chặng\s+(\d+)/g, 'Stage $1')
+      .replace(/CHẶNG\s+(\d+)/g, 'STAGE $1')
+      .replace(/Lượt của\s+/g, 'Turn: ')
+      .replace(/Lượt\s+(\d+)/g, 'Turn $1')
+      .replace(/(\d+)\s+người cùng chơi/g, '$1 players')
+      .replace(/(\d+)\s+người/g, '$1 players')
+      .replace(/(\d+)\s+răng/g, '$1 teeth')
+      .replace(/(\d+)\s+số/g, '$1 numbers')
+      .replace(/(\d+)\s+vành/g, '$1 rings')
+      .replace(/(\d+)\s+lượt/g, '$1 runs')
+      .replace(/(\d+)\s+nhầm/g, '$1 miss');
+    for (var i = 0; i < KEYS.length; i++) {
+      var k = KEYS[i];
+      if (out.indexOf(k) !== -1) out = out.split(k).join(DICT[k]);
+    }
+    return out;
+  }
+  function walk(node) {
+    if (!node) return;
+    if (node.nodeType === 3) {
+      var n = translateStr(node.nodeValue);
+      if (n !== node.nodeValue) node.nodeValue = n;
+      return;
+    }
+    if (node.nodeType !== 1 || node.tagName === 'SCRIPT' || node.tagName === 'STYLE') return;
+    if (node.title) { var nt = translateStr(node.title); if (nt !== node.title) node.title = nt; }
+    if (node.placeholder) { var np = translateStr(node.placeholder); if (np !== node.placeholder) node.placeholder = np; }
+    for (var c = node.firstChild; c; c = c.nextSibling) walk(c);
+  }
+  document.title = translateStr(document.title);
+  walk(document.body);
+  var obs = new MutationObserver(function(muts) {
+    obs.disconnect();
+    muts.forEach(function(m) {
+      if (m.type === 'characterData') walk(m.target);
+      else if (m.addedNodes) m.addedNodes.forEach(walk);
+    });
+    obs.observe(document.body, { childList: true, subtree: true, characterData: true });
+  });
+  obs.observe(document.body, { childList: true, subtree: true, characterData: true });
+})();
+</script>
 </body>
 </html>

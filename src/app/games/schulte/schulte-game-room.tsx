@@ -21,8 +21,10 @@ import {
   BookOpen,
   TrendingUp,
 } from "lucide-react";
+import { useLocale } from "@/components/locale-provider";
 
 export function SchulteGameRoom() {
+  const { isEn } = useLocale();
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [key, setKey] = useState(0); // for reload iframe
@@ -265,14 +267,14 @@ export function SchulteGameRoom() {
             </button>
 
             <a
-              href="/games/schulte-focus.html"
+              href={isEn ? "/games/schulte-focus.html?lang=en" : "/games/schulte-focus.html"}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs font-bold transition-all"
-              title="Mở game ở tab mới độc lập"
+              title={isEn ? "Open game in new tab" : "Mở game ở tab mới độc lập"}
             >
               <ExternalLink className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Mở tab mới</span>
+              <span className="hidden sm:inline">{isEn ? "New tab" : "Mở tab mới"}</span>
             </a>
 
             <button
@@ -294,9 +296,9 @@ export function SchulteGameRoom() {
             : "rounded-3xl"
         }`}>
           <iframe
-            key={key}
-            src="/games/schulte-focus.html"
-            title="Bảng số Schulte Focus"
+            key={`${key}-${isEn ? "en" : "vi"}`}
+            src={isEn ? "/games/schulte-focus.html?lang=en" : "/games/schulte-focus.html"}
+            title={isEn ? "Schulte Focus Board" : "Bảng số Schulte Focus"}
             allow="fullscreen; autoplay; audio"
             className={
               isFullscreen

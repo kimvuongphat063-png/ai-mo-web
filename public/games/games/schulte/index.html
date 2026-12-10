@@ -105,5 +105,68 @@ els.start.addEventListener('click',begin);els.restart.addEventListener('click',(
 renderLevels();renderPatterns();renderAnalytics();updateUI();makeBoard(false);
 })();
 </script>
+<script data-aimo-i18n>
+(function(){
+  'use strict';
+  var lang = window.__AIMO_LANG__ || new URLSearchParams(location.search).get('lang');
+  if (!lang) { try { lang = localStorage.getItem('aimo-lang'); } catch(e) {} }
+  if (!lang) { var m = document.cookie.match(/(?:^|; )aimo-lang=([^;]*)/); if (m) lang = decodeURIComponent(m[1]); }
+  if (lang !== 'en') return;
+  document.documentElement.lang = 'en';
+  var DICT = {"Vòng Số":"Schulte Wheel","Luyện tập bảng Schulte · Tiến bộ theo nhịp của bạn":"Schulte Table Trainer · Progress at your own pace","Toàn màn hình":"Fullscreen","Thu nhỏ":"Exit Fullscreen","Nhạc: Tắt":"Music: Off","Nhạc: Bật":"Music: On","Êm dịu":"Calm","Tập trung":"Focus","Tươi sáng":"Bright","Âm báo: Bật":"Sound: On","Âm báo: Tắt":"Sound: Off","Xuất dữ liệu":"Export","Nhập dữ liệu":"Import","Dạng trò chơi":"Game Mode","Lưới vuông":"Square Grid","Vòng tròn":"Spinning Wheel","Bong bóng":"Floating Bubbles","Lộ trình luyện tập":"Training Path","Kiểu sắp xếp":"Layout Pattern","Ngẫu nhiên":"Random","Xoắn thuận":"Clockwise Spiral","Xoắn ngược":"Counter Spiral","Vòng thuận":"Clockwise","Vòng ngược":"Counter-CW","Ziczac":"Zigzag","Khởi động":"Warm-up","Tìm theo hàng":"Row Scan","Mở rộng tầm nhìn":"Wide Vision","Đổi nhịp":"Pace Shift","Bền bỉ":"Endurance","Thử thách mở":"Open Challenge","Vòng khởi động":"Starter Wheel","Vòng mở rộng":"Expanded Wheel","Vòng Schulte 36":"Schulte 36 Wheel","Mở rộng 48":"Expanded 48","Thử thách 60":"Challenge 60","Bắt đầu lượt":"Start Round","Tiếp tục":"Resume","Chơi lượt tiếp theo":"Play Next Round","Chơi lại lượt":"Replay Round","Bảng luyện tập":"Training Board","Bấm Bắt đầu để tạo bảng mới.":"Press Start to generate a new board.","Nhấn Bắt đầu để tạo bảng.":"Press Start to generate a board.","SẴN SÀNG":"READY","ĐANG CHƠI":"PLAYING","TẠM NGHỈ":"PAUSED","HOÀN THÀNH":"DONE","MỤC TIÊU CÒN":"TIME LEFT","MỤC TIÊU LƯỢT":"ROUND TARGET","THỜI GIAN HOÀN THÀNH":"FINISH TIME","ĐÃ TÌM":"FOUND","BẤM NHẦM":"MISSES","KỶ LỤC CỠ BẢNG":"BEST TIME","Số tiếp theo":"Next number","Vành xoay: Bật":"Spin: On","Vành xoay: Tắt":"Spin: Off","Bong bóng: Trôi nhẹ":"Bubbles: Float","Bong bóng: Tĩnh":"Bubbles: Still","Tốc độ: 1× (Chuẩn)":"Speed: 1× (Normal)","Tốc độ: 1.5× (Nhanh)":"Speed: 1.5× (Fast)","Tốc độ: 2× (Siêu tốc)":"Speed: 2× (Turbo)","Tốc độ: 1×":"Speed: 1×","Tạm nghỉ":"Pause","Bảng mới":"New Board","Phân tích quá trình":"Progress Analytics","Xóa lịch sử":"Clear History","Gợi ý cho bạn":"Tips for You","CÁ NHÂN HÓA":"PERSONALIZED","Âm thanh":"Audio","KẾT QUẢ LƯỢT CHƠI":"ROUND RESULT","THỜI GIAN":"TIME","ĐỘ CHÍNH XÁC":"ACCURACY"};
+  var KEYS = Object.keys(DICT).sort(function(a,b){ return b.length - a.length; });
+  function translateStr(s) {
+    if (!s || typeof s !== 'string') return s;
+    var trimmed = s.trim();
+    if (!trimmed) return s;
+    if (DICT[trimmed]) return s.replace(trimmed, DICT[trimmed]);
+    var out = s;
+    out = out
+      .replace(/Người chơi\s+(\d+)/g, 'Player $1')
+      .replace(/VÁN\s+(\d+)/g, 'ROUND $1')
+      .replace(/Ván\s+(\d+)/g, 'Round $1')
+      .replace(/Vòng\s+(\d+)/g, 'Round $1')
+      .replace(/Chặng\s+(\d+)/g, 'Stage $1')
+      .replace(/CHẶNG\s+(\d+)/g, 'STAGE $1')
+      .replace(/Lượt của\s+/g, 'Turn: ')
+      .replace(/Lượt\s+(\d+)/g, 'Turn $1')
+      .replace(/(\d+)\s+người cùng chơi/g, '$1 players')
+      .replace(/(\d+)\s+người/g, '$1 players')
+      .replace(/(\d+)\s+răng/g, '$1 teeth')
+      .replace(/(\d+)\s+số/g, '$1 numbers')
+      .replace(/(\d+)\s+vành/g, '$1 rings')
+      .replace(/(\d+)\s+lượt/g, '$1 runs')
+      .replace(/(\d+)\s+nhầm/g, '$1 miss');
+    for (var i = 0; i < KEYS.length; i++) {
+      var k = KEYS[i];
+      if (out.indexOf(k) !== -1) out = out.split(k).join(DICT[k]);
+    }
+    return out;
+  }
+  function walk(node) {
+    if (!node) return;
+    if (node.nodeType === 3) {
+      var n = translateStr(node.nodeValue);
+      if (n !== node.nodeValue) node.nodeValue = n;
+      return;
+    }
+    if (node.nodeType !== 1 || node.tagName === 'SCRIPT' || node.tagName === 'STYLE') return;
+    if (node.title) { var nt = translateStr(node.title); if (nt !== node.title) node.title = nt; }
+    if (node.placeholder) { var np = translateStr(node.placeholder); if (np !== node.placeholder) node.placeholder = np; }
+    for (var c = node.firstChild; c; c = c.nextSibling) walk(c);
+  }
+  document.title = translateStr(document.title);
+  walk(document.body);
+  var obs = new MutationObserver(function(muts) {
+    obs.disconnect();
+    muts.forEach(function(m) {
+      if (m.type === 'characterData') walk(m.target);
+      else if (m.addedNodes) m.addedNodes.forEach(walk);
+    });
+    obs.observe(document.body, { childList: true, subtree: true, characterData: true });
+  });
+  obs.observe(document.body, { childList: true, subtree: true, characterData: true });
+})();
+</script>
 </body>
 </html>

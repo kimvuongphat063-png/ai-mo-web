@@ -183,5 +183,68 @@
     }
     $('settingsVeil').addEventListener('click',e=>{if(e.target===$('settingsVeil'))closeSettings()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('settingsVeil').hidden)closeSettings()});loadSettings();$('soundBtn').textContent=`Âm thanh: ${settings.sound?'Bật':'Tắt'}`;$('soundBtn').setAttribute('aria-pressed',String(settings.sound));startTournament();
   </script>
+<script data-aimo-i18n>
+(function(){
+  'use strict';
+  var lang = window.__AIMO_LANG__ || new URLSearchParams(location.search).get('lang');
+  if (!lang) { try { lang = localStorage.getItem('aimo-lang'); } catch(e) {} }
+  if (!lang) { var m = document.cookie.match(/(?:^|; )aimo-lang=([^;]*)/); if (m) lang = decodeURIComponent(m[1]); }
+  if (lang !== 'en') return;
+  document.documentElement.lang = 'en';
+  var DICT = {"Khám Răng Cá Sấu | Game bấm răng theo lượt":"Crocodile Dentist | Turn-Based Game","Khám Răng Cá Sấu":"Crocodile Dentist","Ai bấm trúng răng bẫy?":"Who hits the trap tooth?","Âm thanh: Bật":"Sound: On","Âm thanh: Tắt":"Sound: Off","Toàn màn hình":"Fullscreen","Thiết lập":"Setup","Số răng":"Teeth","Răng bẫy":"Trap teeth","Thua khi còn":"Lose at","Tắt luật này":"Off","Chọn một chiếc răng!":"Pick a tooth!","Cẩn thận, cá sấu có thể cắn bất ngờ.":"Careful! The croc might snap at any time.","CẮN!":"SNAP!","Chạm hoặc bấm vào răng bất kỳ":"Tap or click any tooth","Ván mới":"New Round","Chơi lại từ đầu":"Restart Match","Ván hiện tại":"Current Round","Răng còn lại":"Teeth Left","Mọi người chơi luân phiên trên cùng màn hình.":"Everyone takes turns on the same screen.","Thiết lập ván chơi":"Game Setup","Đổi thiết lập sẽ bắt đầu lại cuộc chơi.":"Changing settings will restart the match.","Tổng răng có thể bấm":"Total clickable teeth","Số người chơi":"Players","Người chơi":"Players","Áp dụng và chơi mới":"Apply & Restart"};
+  var KEYS = Object.keys(DICT).sort(function(a,b){ return b.length - a.length; });
+  function translateStr(s) {
+    if (!s || typeof s !== 'string') return s;
+    var trimmed = s.trim();
+    if (!trimmed) return s;
+    if (DICT[trimmed]) return s.replace(trimmed, DICT[trimmed]);
+    var out = s;
+    out = out
+      .replace(/Người chơi\s+(\d+)/g, 'Player $1')
+      .replace(/VÁN\s+(\d+)/g, 'ROUND $1')
+      .replace(/Ván\s+(\d+)/g, 'Round $1')
+      .replace(/Vòng\s+(\d+)/g, 'Round $1')
+      .replace(/Chặng\s+(\d+)/g, 'Stage $1')
+      .replace(/CHẶNG\s+(\d+)/g, 'STAGE $1')
+      .replace(/Lượt của\s+/g, 'Turn: ')
+      .replace(/Lượt\s+(\d+)/g, 'Turn $1')
+      .replace(/(\d+)\s+người cùng chơi/g, '$1 players')
+      .replace(/(\d+)\s+người/g, '$1 players')
+      .replace(/(\d+)\s+răng/g, '$1 teeth')
+      .replace(/(\d+)\s+số/g, '$1 numbers')
+      .replace(/(\d+)\s+vành/g, '$1 rings')
+      .replace(/(\d+)\s+lượt/g, '$1 runs')
+      .replace(/(\d+)\s+nhầm/g, '$1 miss');
+    for (var i = 0; i < KEYS.length; i++) {
+      var k = KEYS[i];
+      if (out.indexOf(k) !== -1) out = out.split(k).join(DICT[k]);
+    }
+    return out;
+  }
+  function walk(node) {
+    if (!node) return;
+    if (node.nodeType === 3) {
+      var n = translateStr(node.nodeValue);
+      if (n !== node.nodeValue) node.nodeValue = n;
+      return;
+    }
+    if (node.nodeType !== 1 || node.tagName === 'SCRIPT' || node.tagName === 'STYLE') return;
+    if (node.title) { var nt = translateStr(node.title); if (nt !== node.title) node.title = nt; }
+    if (node.placeholder) { var np = translateStr(node.placeholder); if (np !== node.placeholder) node.placeholder = np; }
+    for (var c = node.firstChild; c; c = c.nextSibling) walk(c);
+  }
+  document.title = translateStr(document.title);
+  walk(document.body);
+  var obs = new MutationObserver(function(muts) {
+    obs.disconnect();
+    muts.forEach(function(m) {
+      if (m.type === 'characterData') walk(m.target);
+      else if (m.addedNodes) m.addedNodes.forEach(walk);
+    });
+    obs.observe(document.body, { childList: true, subtree: true, characterData: true });
+  });
+  obs.observe(document.body, { childList: true, subtree: true, characterData: true });
+})();
+</script>
 </body>
 </html>

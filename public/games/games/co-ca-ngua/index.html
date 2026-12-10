@@ -239,5 +239,68 @@
     makeBoard();makeDieCube();newGame();
   })();
   </script>
+<script data-aimo-i18n>
+(function(){
+  'use strict';
+  var lang = window.__AIMO_LANG__ || new URLSearchParams(location.search).get('lang');
+  if (!lang) { try { lang = localStorage.getItem('aimo-lang'); } catch(e) {} }
+  if (!lang) { var m = document.cookie.match(/(?:^|; )aimo-lang=([^;]*)/); if (m) lang = decodeURIComponent(m[1]); }
+  if (lang !== 'en') return;
+  document.documentElement.lang = 'en';
+  var DICT = {"Cờ Cá Ngựa — Sân chơi sắc màu":"Ludo 3D — Colorful Board","Cờ Cá Ngựa":"Ludo 3D","Lượt của bạn":"Your turn","Chạm xúc xắc để bắt đầu":"Tap the dice to roll","Gieo xúc xắc":"Roll Dice","Chưa gieo":"Not rolled","Đỏ đi trước. Hãy gieo xúc xắc!":"Red goes first. Roll the dice!","Đường đua về đích":"Race to Home","Lượt Đỏ":"Red's Turn","Lượt Xanh dương":"Blue's Turn","Lượt Vàng":"Yellow's Turn","Lượt Xanh lá":"Green's Turn","Ô an toàn":"Safe Tile","Người chơi":"Players","Ván mới":"New Game","Âm thanh":"Sound","Chế độ":"Mode","1 người đấu máy":"1P vs Bots","♫ Nhạc nền: Tắt":"♫ Music: Off","♫ Nhạc nền: Bật":"♫ Music: On","Luật chơi nhanh":"Quick Rules","Đỏ":"Red","Xanh dương":"Blue","Vàng":"Yellow","Xanh lá":"Green","1 · Gieo xúc xắc":"1 · Roll Dice","2 · Chọn quân":"2 · Move Piece"};
+  var KEYS = Object.keys(DICT).sort(function(a,b){ return b.length - a.length; });
+  function translateStr(s) {
+    if (!s || typeof s !== 'string') return s;
+    var trimmed = s.trim();
+    if (!trimmed) return s;
+    if (DICT[trimmed]) return s.replace(trimmed, DICT[trimmed]);
+    var out = s;
+    out = out
+      .replace(/Người chơi\s+(\d+)/g, 'Player $1')
+      .replace(/VÁN\s+(\d+)/g, 'ROUND $1')
+      .replace(/Ván\s+(\d+)/g, 'Round $1')
+      .replace(/Vòng\s+(\d+)/g, 'Round $1')
+      .replace(/Chặng\s+(\d+)/g, 'Stage $1')
+      .replace(/CHẶNG\s+(\d+)/g, 'STAGE $1')
+      .replace(/Lượt của\s+/g, 'Turn: ')
+      .replace(/Lượt\s+(\d+)/g, 'Turn $1')
+      .replace(/(\d+)\s+người cùng chơi/g, '$1 players')
+      .replace(/(\d+)\s+người/g, '$1 players')
+      .replace(/(\d+)\s+răng/g, '$1 teeth')
+      .replace(/(\d+)\s+số/g, '$1 numbers')
+      .replace(/(\d+)\s+vành/g, '$1 rings')
+      .replace(/(\d+)\s+lượt/g, '$1 runs')
+      .replace(/(\d+)\s+nhầm/g, '$1 miss');
+    for (var i = 0; i < KEYS.length; i++) {
+      var k = KEYS[i];
+      if (out.indexOf(k) !== -1) out = out.split(k).join(DICT[k]);
+    }
+    return out;
+  }
+  function walk(node) {
+    if (!node) return;
+    if (node.nodeType === 3) {
+      var n = translateStr(node.nodeValue);
+      if (n !== node.nodeValue) node.nodeValue = n;
+      return;
+    }
+    if (node.nodeType !== 1 || node.tagName === 'SCRIPT' || node.tagName === 'STYLE') return;
+    if (node.title) { var nt = translateStr(node.title); if (nt !== node.title) node.title = nt; }
+    if (node.placeholder) { var np = translateStr(node.placeholder); if (np !== node.placeholder) node.placeholder = np; }
+    for (var c = node.firstChild; c; c = c.nextSibling) walk(c);
+  }
+  document.title = translateStr(document.title);
+  walk(document.body);
+  var obs = new MutationObserver(function(muts) {
+    obs.disconnect();
+    muts.forEach(function(m) {
+      if (m.type === 'characterData') walk(m.target);
+      else if (m.addedNodes) m.addedNodes.forEach(walk);
+    });
+    obs.observe(document.body, { childList: true, subtree: true, characterData: true });
+  });
+  obs.observe(document.body, { childList: true, subtree: true, characterData: true });
+})();
+</script>
 </body>
 </html>
