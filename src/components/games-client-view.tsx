@@ -7,6 +7,7 @@ import {
   X,
   Play,
   Maximize2,
+  ArrowUpRight,
   Volume2,
   Gamepad2,
   Download,
@@ -14,6 +15,60 @@ import {
 } from "lucide-react";
 import type { GameItem, CollectionItem } from "@/lib/games-data";
 import { triggerCoffeePopup } from "./donate-coffee";
+
+const GAME_CARD_THEMES: Record<
+  string,
+  { eyebrow: string; rightMeta: string; labelColor: string; btnBg: string }
+> = {
+  "co-ca-ngua": {
+    eyebrow: "BÀN CỜ · ĐUA VỀ ĐÍCH",
+    rightMeta: "2–4 người",
+    labelColor: "#f59e0b",
+    btnBg: "#fcd34d",
+  },
+  "kham-rang-ca-sau": {
+    eyebrow: "GIA ĐÌNH · PHẢN XẠ",
+    rightMeta: "Chơi theo lượt",
+    labelColor: "#10b981",
+    btnBg: "#6ee7b7",
+  },
+  "bau-cua-tom-ca": {
+    eyebrow: "BÀN DÂN GIAN · MAY MẮN",
+    rightMeta: "Chơi cùng bạn",
+    labelColor: "#f97316",
+    btnBg: "#fda481",
+  },
+  "lat-the-tri-nho": {
+    eyebrow: "TRÍ NHỚ · TÌM CẶP",
+    rightMeta: "1–2 người",
+    labelColor: "#a855f7",
+    btnBg: "#d8b4fe",
+  },
+  "schulte-focus": {
+    eyebrow: "TẬP TRUNG · TỐC ĐỘ",
+    rightMeta: "Thử thách cá nhân",
+    labelColor: "#0ea5e9",
+    btnBg: "#93c5fd",
+  },
+  "ban-trung-khung-long": {
+    eyebrow: "BẮN BÓNG · GHÉP MÀU",
+    rightMeta: "12 cấp độ",
+    labelColor: "#84cc16",
+    btnBg: "#a3e635",
+  },
+  "dao-vang": {
+    eyebrow: "PHIÊU LƯU · KHO BÁU",
+    rightMeta: "Chơi theo màn",
+    labelColor: "#eab308",
+    btnBg: "#fcd34d",
+  },
+  "ke-gia-mao": {
+    eyebrow: "SUY LUẬN · KHÔNG GIAN",
+    rightMeta: "4–8 người",
+    labelColor: "#38bdf8",
+    btnBg: "#7dd3fc",
+  },
+};
 
 interface Props {
   games: GameItem[];
@@ -169,128 +224,140 @@ export function GamesClientView({ games, collections, isLoggedIn }: Props) {
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
           {filteredGames.map((game) => {
             const playUrl = `/games/play.html?g=${encodeURIComponent(game.slug)}`;
             const iconUrl = `/games/${game.icon}`;
+            const collectionName =
+              collections.find((c) => c.id === game.collection)?.name || "Mini Game";
+            const theme = GAME_CARD_THEMES[game.slug] || {
+              eyebrow: `${collectionName.toUpperCase()} · TRÍ TUỆ`,
+              rightMeta: game.ages ? `Độ tuổi: ${game.ages}` : "Mọi lứa tuổi",
+              labelColor: "#c084fc",
+              btnBg: "#e9d5ff",
+            };
 
             return (
               <div
                 key={game.slug}
                 className={`group bg-[#101420] rounded-2xl sm:rounded-3xl border ${
                   game.featured
-                    ? "border-[#d946ef]/60 shadow-[0_0_30px_rgba(217,70,239,0.25)] ring-1 ring-[#d4ff00]/40"
-                    : "border-white/10 hover:border-[#d946ef]/50 hover:shadow-[0_8px_30px_rgba(217,70,239,0.15)]"
-                } p-4 flex flex-col justify-between transition-all duration-200 hover:shadow-lg hover:-translate-y-1`}
+                    ? "border-[#d946ef]/45 shadow-[0_0_24px_rgba(217,70,239,0.14)]"
+                    : "border-white/10 hover:border-[#d946ef]/45 hover:shadow-[0_8px_28px_rgba(217,70,239,0.12)]"
+                } p-4 sm:p-5 transition-all duration-200 hover:-translate-y-0.5`}
               >
-                <div className="space-y-3.5">
-                  {/* Top Bar: Icon + Badges */}
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="relative w-14 h-14 sm:w-16 sm:h-16 rounded-2xl overflow-hidden bg-white/5 border border-white/10/60 shrink-0 group-hover:scale-105 transition-transform">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={iconUrl}
-                        alt={game.title}
-                        className="w-full h-full object-cover"
-                        loading="lazy"
-                        onError={(e) => {
-                          // Fallback to placeholder if icon missing
-                          e.currentTarget.style.display = "none";
-                        }}
-                      />
+                <div className="flex items-start gap-3.5 sm:gap-5">
+                  {/* Left: Large Circular 3D Game Icon */}
+                  <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden bg-[#0b101b] border border-white/15 shrink-0 shadow-md group-hover:scale-105 transition-transform">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={iconUrl}
+                      alt={game.title}
+                      className="w-full h-full object-cover"
+                      loading="lazy"
+                      onError={(e) => {
+                        e.currentTarget.style.display = "none";
+                      }}
+                    />
+                  </div>
+
+                  {/* Right: Meta + Title + Description + Actions */}
+                  <div className="flex-1 min-w-0 space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span
+                        className="text-[10.5px] sm:text-[11px] font-extrabold tracking-wider uppercase truncate"
+                        style={{ color: theme.labelColor }}
+                      >
+                        {theme.eyebrow}
+                      </span>
+                      <span className="text-[11px] font-medium text-slate-400 shrink-0">
+                        {theme.rightMeta}
+                      </span>
                     </div>
 
-                    <div className="flex flex-col items-end gap-1.5">
-                      {game.badge && (
-                        <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-gradient-to-r from-[#d946ef]/20 to-[#d4ff00]/20 text-[#d4ff00] border border-[#d4ff00]/50 shadow-[0_0_12px_rgba(212,255,0,0.25)] tracking-wide animate-pulse">
-                          {game.badge}
-                        </span>
+                    <div className="space-y-1">
+                      <h3 className="text-base sm:text-[17px] font-black text-white leading-snug truncate">
+                        {game.title}
+                      </h3>
+                      <p className="text-xs text-slate-400 leading-relaxed line-clamp-2 min-h-[32px]">
+                        {game.blurb}
+                      </p>
+                    </div>
+
+                    {/* Play CTA + Popout */}
+                    <div className="flex items-center gap-2 pt-0.5">
+                      {game.slug === "schulte-focus" ? (
+                        <Link
+                          href="/games/schulte"
+                          className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-black transition-all hover:brightness-105 active:scale-95 shadow-xs cursor-pointer"
+                          style={{ backgroundColor: theme.btnBg, color: "#0f172a" }}
+                        >
+                          <Play className="w-3.5 h-3.5 fill-current" />
+                          <span style={{ color: "#0f172a" }}>Chơi ngay</span>
+                        </Link>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setActiveModalGame(game)}
+                          className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-black transition-all hover:brightness-105 active:scale-95 shadow-xs cursor-pointer"
+                          style={{ backgroundColor: theme.btnBg, color: "#0f172a" }}
+                        >
+                          <Play className="w-3.5 h-3.5 fill-current" />
+                          <span style={{ color: "#0f172a" }}>Chơi ngay</span>
+                        </button>
                       )}
-                      <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#d946ef]/10 text-[#d946ef] border border-[#d946ef]/25">
-                        {game.ages ? `Độ tuổi: ${game.ages}` : "Mọi lứa tuổi"}
-                      </span>
+
+                      <a
+                        href={playUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title="Mở toàn màn hình trong tab mới"
+                        aria-label={`Mở ${game.title} toàn màn hình`}
+                        className="w-10 h-10 rounded-xl bg-white/5 hover:bg-white/15 text-slate-300 border border-white/10 transition-colors flex items-center justify-center shrink-0"
+                      >
+                        <ArrowUpRight className="w-4 h-4" />
+                      </a>
+                    </div>
+
+                    {/* Subtle Download Line */}
+                    <div className="flex items-center justify-between gap-2 pt-0.5 text-[11px]">
+                      <a
+                        href={
+                          isLoggedIn
+                            ? `/api/games/${game.slug}/download`
+                            : `/login?next=${encodeURIComponent("/games")}`
+                        }
+                        onClick={() => {
+                          if (isLoggedIn) {
+                            triggerCoffeePopup("download");
+                          }
+                        }}
+                        title={
+                          isLoggedIn
+                            ? `Tải game offline ${game.slug}.zip về máy`
+                            : "Đăng nhập để tải game (.zip)"
+                        }
+                        className="inline-flex items-center gap-1.5 text-slate-400 hover:text-emerald-400 transition-colors"
+                      >
+                        {isLoggedIn ? (
+                          <Download className="w-3 h-3 text-emerald-400 shrink-0" />
+                        ) : (
+                          <Lock className="w-3 h-3 text-slate-400 shrink-0" />
+                        )}
+                        <span>
+                          {isLoggedIn ? "Tải game (.zip)" : "Có thể tải game"} ·{" "}
+                          <strong className="text-emerald-400 font-bold">Miễn phí</strong>
+                        </span>
+                      </a>
+
                       {game.voice && (
-                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/25 flex items-center gap-1">
-                          <Volume2 className="w-3 h-3 text-emerald-400" />
+                        <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-400">
+                          <Volume2 className="w-3 h-3" />
                           Giọng nói AI
                         </span>
                       )}
                     </div>
                   </div>
-
-                  {/* Content */}
-                  <div className="space-y-1.5">
-                    <h3 className="text-base font-extrabold text-white group-hover:text-[#d946ef] transition-colors leading-snug line-clamp-1">
-                      {game.title}
-                    </h3>
-                    <p className="text-xs text-slate-500 leading-relaxed line-clamp-2 min-h-[34px]">
-                      {game.blurb}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Bottom Actions */}
-                <div className="pt-3.5 mt-2 border-t border-white/8 space-y-2">
-                  <div className="flex items-center gap-2">
-                    {game.slug === "schulte-focus" ? (
-                      <Link
-                        href="/games/schulte"
-                        className="flex-1 inline-flex items-center justify-center gap-2 py-2 px-3.5 rounded-xl bg-gradient-to-r from-[#d946ef] to-[#a21caf] hover:brightness-110 text-white text-xs font-black transition-all shadow-[0_0_15px_rgba(217,70,239,0.4)] active:scale-95 cursor-pointer"
-                      >
-                        <Play className="w-3.5 h-3.5 fill-current" />
-                        <span>Phòng Chơi VIP ⚡</span>
-                      </Link>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => setActiveModalGame(game)}
-                        className="flex-1 inline-flex items-center justify-center gap-2 py-2 px-3.5 rounded-xl bg-[#d946ef]/15 hover:bg-[#d946ef] text-[#d946ef] hover:text-white border border-[#d946ef]/35 text-xs font-black transition-all shadow-[0_0_12px_rgba(217,70,239,0.15)] hover:shadow-[0_0_20px_rgba(217,70,239,0.45)] active:scale-95 cursor-pointer"
-                      >
-                        <Play className="w-3.5 h-3.5 fill-current" />
-                        <span>Chơi ngay</span>
-                      </button>
-                    )}
-
-                    <a
-                      href={playUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      title="Mở toàn màn hình trong tab mới"
-                      className="p-2.5 rounded-xl bg-white/5 hover:bg-white/15 text-slate-300 border border-white/10 transition-colors"
-                    >
-                      <Maximize2 className="w-3.5 h-3.5" />
-                    </a>
-                  </div>
-
-                  <a
-                    href={isLoggedIn ? `/api/games/${game.slug}/download` : `/login?next=${encodeURIComponent("/games")}`}
-                    onClick={() => {
-                      if (isLoggedIn) {
-                        triggerCoffeePopup("download");
-                      }
-                    }}
-                    title={isLoggedIn ? `Tải game offline ${game.slug}.zip về máy` : "Đăng nhập để tải game"}
-                    className={`w-full py-2 px-3 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-1.5 cursor-pointer border ${
-                      isLoggedIn
-                        ? "bg-emerald-100 hover:bg-emerald-200 !text-neutral-900 border-emerald-300 shadow-xs"
-                        : "bg-[#fef9c3] hover:bg-[#fef08a] !text-neutral-900 border-amber-300 shadow-xs"
-                    }`}
-                    style={{ color: "#171717" }}
-                  >
-                    {isLoggedIn ? (
-                      <>
-                        <Download className="w-3.5 h-3.5 text-neutral-900 shrink-0" />
-                        <span className="text-neutral-900 font-extrabold" style={{ color: "#171717" }}>Tải game offline (.zip)</span>
-                        <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-300/90 text-neutral-950 font-mono font-bold" style={{ color: "#000000" }}>ZIP</span>
-                      </>
-                    ) : (
-                      <>
-                        <Lock className="w-3.5 h-3.5 text-neutral-900 shrink-0" />
-                        <span className="text-neutral-900 font-extrabold" style={{ color: "#171717" }}>Đăng nhập để tải game (.zip)</span>
-                        <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-amber-300 text-neutral-950 font-extrabold" style={{ color: "#000000", fontWeight: 800 }}>Free</span>
-                      </>
-                    )}
-                  </a>
                 </div>
               </div>
             );

@@ -90,7 +90,7 @@ window.KGP = {
    "voice": true,
    "android8": true,
    "template": false,
-   "icon": "games/ban-trung-khung-long/icon.svg",
+   "icon": "games/ban-trung-khung-long/icon.png",
    "zip": "",
    "zipBytes": 28400
   },
@@ -104,7 +104,7 @@ window.KGP = {
    "voice": true,
    "android8": true,
    "template": false,
-   "icon": "games/dao-vang/icon.svg",
+   "icon": "games/dao-vang/icon.png",
    "zip": "",
    "zipBytes": 24600
   },
@@ -118,7 +118,7 @@ window.KGP = {
    "voice": true,
    "android8": true,
    "template": false,
-   "icon": "games/ke-gia-mao/icon.svg",
+   "icon": "games/ke-gia-mao/icon.png",
    "zip": "",
    "zipBytes": 29200
   },
@@ -132,7 +132,7 @@ window.KGP = {
    "voice": true,
    "android8": true,
    "template": false,
-   "icon": "games/co-ca-ngua/icon.svg",
+   "icon": "games/co-ca-ngua/icon.png",
    "zip": "",
    "zipBytes": 50315
   },
@@ -146,7 +146,7 @@ window.KGP = {
    "voice": true,
    "android8": true,
    "template": false,
-   "icon": "games/kham-rang-ca-sau/icon.svg",
+   "icon": "games/kham-rang-ca-sau/icon.png",
    "zip": "",
    "zipBytes": 469575
   },
@@ -160,7 +160,7 @@ window.KGP = {
    "voice": true,
    "android8": true,
    "template": false,
-   "icon": "games/bau-cua-tom-ca/icon.svg",
+   "icon": "games/bau-cua-tom-ca/icon.png",
    "zip": "",
    "zipBytes": 1870785
   },
