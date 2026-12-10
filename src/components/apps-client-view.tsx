@@ -370,8 +370,8 @@ export function AppsClientView({ apps, isLoggedIn = false }: Props) {
             </span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {featuredApps.slice(0, 3).map((app) => (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {featuredApps.slice(0, 4).map((app) => (
               <AppCard
                 key={app.slug}
                 app={app}
@@ -405,29 +405,29 @@ export function AppsClientView({ apps, isLoggedIn = false }: Props) {
           </div>
 
           {/* View Mode Toggle: Grid vs List */}
-          <div className="flex items-center gap-1 bg-white/5 p-1 rounded-xl border border-white/10/70 self-start sm:self-auto">
+          <div className="flex items-center gap-1 bg-white/5 p-1 rounded-xl border border-white/10/70 self-start sm:self-auto shrink-0">
             <button
               type="button"
               onClick={() => setViewMode("grid")}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              className={`whitespace-nowrap flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                 viewMode === "grid"
                   ? "bg-[#101420] text-[#00e5ff] shadow-xs"
                   : "text-slate-500 hover:text-slate-200"
               }`}
             >
-              <LayoutGrid className="w-3.5 h-3.5" />
+              <LayoutGrid className="w-3.5 h-3.5 shrink-0" />
               <span>Lưới thẻ</span>
             </button>
             <button
               type="button"
               onClick={() => setViewMode("list")}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              className={`whitespace-nowrap flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                 viewMode === "list"
                   ? "bg-[#101420] text-[#00e5ff] shadow-xs"
                   : "text-slate-500 hover:text-slate-200"
               }`}
             >
-              <List className="w-3.5 h-3.5" />
+              <List className="w-3.5 h-3.5 shrink-0" />
               <span>Danh sách</span>
             </button>
           </div>
@@ -441,7 +441,7 @@ export function AppsClientView({ apps, isLoggedIn = false }: Props) {
               return (
                 <div key={group.suite} className="space-y-5">
                   {/* Category Section Header Banner */}
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-neutral-50 via-blue-50/30 to-white border border-white/10/80">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 sm:p-5 rounded-2xl bg-[#101420]/90 border border-white/10">
                     <div className="flex items-center gap-3">
                       <div className="w-10 h-10 rounded-xl bg-[#101420] border border-white/10 shadow-2xs flex items-center justify-center text-[#00e5ff] shrink-0">
                         <GroupIcon className="w-5 h-5" />

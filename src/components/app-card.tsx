@@ -24,9 +24,6 @@ import { triggerCoffeePopup } from "./donate-coffee";
 export interface AppSuiteVisual {
   accentHex: string;
   btnBg: string;
-  softBgClass: string;
-  borderClass: string;
-  textClass: string;
   icon: typeof Calculator;
 }
 
@@ -34,65 +31,53 @@ export const SUITE_VISUALS: Record<AppSuiteKey, AppSuiteVisual> = {
   commercial: {
     accentHex: "#10b981",
     btnBg: "#6ee7b7",
-    softBgClass: "bg-emerald-500/10",
-    borderClass: "border-emerald-500/30",
-    textClass: "text-emerald-400",
     icon: Calculator,
   },
   finance: {
     accentHex: "#0ea5e9",
     btnBg: "#7dd3fc",
-    softBgClass: "bg-sky-500/10",
-    borderClass: "border-sky-500/30",
-    textClass: "text-sky-400",
     icon: Receipt,
   },
   production: {
     accentHex: "#f59e0b",
     btnBg: "#fcd34d",
-    softBgClass: "bg-amber-500/10",
-    borderClass: "border-amber-500/30",
-    textClass: "text-amber-400",
     icon: Factory,
   },
   marketing: {
     accentHex: "#ec4899",
     btnBg: "#f9a8d4",
-    softBgClass: "bg-pink-500/10",
-    borderClass: "border-pink-500/30",
-    textClass: "text-pink-400",
     icon: Megaphone,
   },
   governance: {
     accentHex: "#8b5cf6",
     btnBg: "#c4b5fd",
-    softBgClass: "bg-violet-500/10",
-    borderClass: "border-violet-500/30",
-    textClass: "text-violet-400",
     icon: Briefcase,
   },
   education: {
     accentHex: "#3b82f6",
     btnBg: "#93c5fd",
-    softBgClass: "bg-blue-500/10",
-    borderClass: "border-blue-500/30",
-    textClass: "text-blue-400",
     icon: GraduationCap,
   },
   cognitive: {
     accentHex: "#06b6d4",
     btnBg: "#67e8f9",
-    softBgClass: "bg-cyan-500/10",
-    borderClass: "border-cyan-500/30",
-    textClass: "text-cyan-400",
     icon: Keyboard,
   },
 };
 
-export const REAL_SPOTLIGHT_PREVIEWS: Record<string, string> = {
+export const REAL_APP_PREVIEWS: Record<string, string> = {
   "lai-that-tung-don": "/images/apps-preview/lai-that-tung-don.png",
   "nhip-marketing-2027": "/images/apps-preview/nhip-marketing-2027.png",
   "bac-si-camp-fmp": "/images/apps-preview/bac-si-camp-fmp.png",
+  "gia-ban-khuyen-mai": "/images/apps-preview/gia-ban-khuyen-mai.png",
+  "ai-mo-quan-ly-shop": "/images/apps-preview/ai-mo-quan-ly-shop.png",
+  "ai-mo-nghien-cuu": "/images/apps-preview/ai-mo-nghien-cuu.png",
+  "bao-gia-chi-tiet": "/images/apps-preview/bao-gia-chi-tiet.png",
+  "du-bao-dong-tien-13-tuan": "/images/apps-preview/du-bao-dong-tien-13-tuan.png",
+  "ngan-sach-gia-dinh": "/images/apps-preview/ngan-sach-gia-dinh.png",
+  "dinh-muc-nguyen-vat-lieu-bom": "/images/apps-preview/dinh-muc-nguyen-vat-lieu-bom.png",
+  "toan-cap-2": "/images/apps-preview/toan-cap-2.png",
+  "luyen-go-10-ngon": "/images/apps-preview/luyen-go-10-ngon.png",
 };
 
 function getAppSpecificIcon(app: HtmlAppWithManifest) {
@@ -107,92 +92,50 @@ function getAppSpecificIcon(app: HtmlAppWithManifest) {
   return SUITE_VISUALS[app.suite]?.icon || Cpu;
 }
 
-/** Content-driven mini UI illustration tailored to each app's suite & real highlights */
-function SuiteMiniIllustration({
+function RealUiWindowFrame({
   app,
+  previewSrc,
   accentHex,
+  compact = false,
 }: {
   app: HtmlAppWithManifest;
+  previewSrc: string;
   accentHex: string;
+  compact?: boolean;
 }) {
-  const Icon = getAppSpecificIcon(app);
-  const firstHighlight = app.highlights[0] || app.summary;
-
   return (
-    <div
-      className="relative rounded-xl border border-white/10 bg-[#0b101b]/90 p-3 overflow-hidden"
-      style={{
-        backgroundImage: `radial-gradient(circle at 92% 15%, ${accentHex}22, transparent 58%)`,
-      }}
-    >
-      <div className="flex items-center justify-between gap-2 mb-2">
-        <div className="flex items-center gap-2 min-w-0">
-          <span
-            className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
-            style={{ backgroundColor: `${accentHex}24`, color: accentHex }}
-          >
-            <Icon className="w-4 h-4" />
-          </span>
-          <span className="text-[11px] font-mono text-slate-300 truncate">
-            {app.engineSpec || app.suiteLabel}
+    <div className="dark-surface-preserve rounded-2xl border border-white/10 bg-[#090d16] overflow-hidden">
+      <div className="flex items-center justify-between px-3 py-1.5 border-b border-white/10 bg-[#0d121f]">
+        <div className="flex items-center gap-1.5 min-w-0">
+          <span className="w-2 h-2 rounded-full bg-rose-400/90" />
+          <span className="w-2 h-2 rounded-full bg-amber-400/90" />
+          <span className="w-2 h-2 rounded-full bg-emerald-400/90" />
+          <span className="ml-1.5 text-[10px] font-mono text-slate-400 truncate">
+            {app.slug}.heyaimo.local
           </span>
         </div>
-        <span className="text-[10px] font-mono text-slate-400 shrink-0">
-          {app.fileSizeFormatted}
-        </span>
+        {app.badge && (
+          <span
+            className="text-[10px] font-bold px-2 py-0.5 rounded-md border shrink-0"
+            style={{
+              color: accentHex,
+              borderColor: `${accentHex}55`,
+              backgroundColor: `${accentHex}18`,
+            }}
+          >
+            {app.badge}
+          </span>
+        )}
       </div>
 
-      {/* Domain-specific schematic motif (non-fake, structural visual) */}
-      <div className="flex items-center gap-2.5">
-        <div className="flex-1 min-w-0 space-y-1.5">
-          <div className="flex items-center gap-1.5 text-[11px] text-slate-200 truncate">
-            <span
-              className="w-1.5 h-1.5 rounded-full shrink-0"
-              style={{ backgroundColor: accentHex }}
-            />
-            <span className="truncate">{firstHighlight}</span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <span
-              className="h-1.5 rounded-full w-1/2 opacity-80"
-              style={{ backgroundColor: accentHex }}
-            />
-            <span className="h-1.5 rounded-full w-1/4 bg-white/15" />
-            <span className="h-1.5 rounded-full w-1/6 bg-white/10" />
-          </div>
-        </div>
-
-        <svg
-          width="42"
-          height="26"
-          viewBox="0 0 42 26"
-          fill="none"
-          aria-hidden="true"
-          className="shrink-0 opacity-85"
-        >
-          {app.suite === "finance" || app.suite === "marketing" ? (
-            <path
-              d="M2 22 L11 16 L19 18 L29 8 L40 4"
-              stroke={accentHex}
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          ) : app.suite === "production" || app.suite === "governance" ? (
-            <>
-              <rect x="2" y="4" width="38" height="4" rx="2" fill={accentHex} fillOpacity="0.85" />
-              <rect x="2" y="11" width="28" height="4" rx="2" fill="#94a3b8" fillOpacity="0.45" />
-              <rect x="2" y="18" width="33" height="4" rx="2" fill="#94a3b8" fillOpacity="0.3" />
-            </>
-          ) : (
-            <>
-              <rect x="4" y="13" width="6" height="10" rx="2" fill={accentHex} fillOpacity="0.55" />
-              <rect x="13" y="8" width="6" height="15" rx="2" fill={accentHex} fillOpacity="0.8" />
-              <rect x="22" y="11" width="6" height="12" rx="2" fill={accentHex} fillOpacity="0.65" />
-              <rect x="31" y="4" width="6" height="19" rx="2" fill={accentHex} />
-            </>
-          )}
-        </svg>
+      <div className={`relative aspect-[16/10] w-full bg-[#0b101b] overflow-hidden`}>
+        <Image
+          src={previewSrc}
+          alt={`Giao diện thật của ${app.title}`}
+          fill
+          sizes={compact ? "(max-width: 768px) 100vw, 33vw" : "(max-width: 768px) 100vw, 50vw"}
+          className="object-cover object-top group-hover:scale-[1.03] transition-transform duration-500"
+        />
       </div>
     </div>
   );
@@ -269,7 +212,7 @@ function AppDownloadAction({
       ) : (
         <Lock className="w-3.5 h-3.5 shrink-0" style={{ color: "#0f172a" }} />
       )}
-      <span style={{ color: "#0f172a" }}>{isLoggedIn ? "Tải file" : "Tải file"}</span>
+      <span style={{ color: "#0f172a" }}>Tải file</span>
     </a>
   );
 }
@@ -287,75 +230,44 @@ export function AppCard({
 }) {
   const visual = SUITE_VISUALS[app.suite] || SUITE_VISUALS.commercial;
   const Icon = getAppSpecificIcon(app);
-  const realPreviewSrc = REAL_SPOTLIGHT_PREVIEWS[app.slug];
+  const realPreviewSrc = REAL_APP_PREVIEWS[app.slug];
 
   if (variant === "spotlight") {
     return (
       <article className="group bg-[#101420] rounded-3xl border border-white/10 hover:border-white/25 overflow-hidden flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 shadow-lg">
         {/* Unified 16:10 Browser Window Preview */}
-        <div className="dark-surface-preserve p-3 pb-0">
-          <div className="rounded-2xl border border-white/10 bg-[#090d16] overflow-hidden">
-            <div className="flex items-center justify-between px-3 py-2 border-b border-white/10 bg-[#0d121f]">
-              <div className="flex items-center gap-1.5 min-w-0">
-                <span className="w-2 h-2 rounded-full bg-rose-400/90" />
-                <span className="w-2 h-2 rounded-full bg-amber-400/90" />
-                <span className="w-2 h-2 rounded-full bg-emerald-400/90" />
-                <span className="ml-1.5 text-[10.5px] font-mono text-slate-400 truncate">
-                  {app.slug}.heyaimo.local
-                </span>
-              </div>
-              {app.badge && (
-                <span
-                  className="text-[10px] font-bold px-2 py-0.5 rounded-md border shrink-0"
-                  style={{
-                    color: visual.accentHex,
-                    borderColor: `${visual.accentHex}55`,
-                    backgroundColor: `${visual.accentHex}18`,
-                  }}
-                >
-                  {app.badge}
-                </span>
-              )}
-            </div>
-
-            <div className="relative aspect-[16/10] w-full bg-[#0b101b] overflow-hidden">
-              {realPreviewSrc ? (
-                <Image
-                  src={realPreviewSrc}
-                  alt={`Giao diện thật của ${app.title}`}
-                  fill
-                  sizes="(max-width: 768px) 100vw, 33vw"
-                  className="object-cover object-top group-hover:scale-[1.03] transition-transform duration-500"
-                />
-              ) : (
-                <div className="absolute inset-0 p-4 flex flex-col justify-between bg-[#0b101b]">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-2 text-xs font-bold text-slate-200 truncate">
-                      <Icon className="w-4 h-4 shrink-0" style={{ color: visual.accentHex }} />
-                      <span className="truncate">{app.title}</span>
-                    </span>
-                    <span className="text-[10px] font-mono text-slate-400 shrink-0">
-                      Chưa có ảnh chụp
-                    </span>
-                  </div>
-                  <div className="space-y-1.5">
-                    {app.highlights.slice(0, 2).map((item, idx) => (
-                      <div
-                        key={idx}
-                        className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-white/5 border border-white/10 text-[11px] text-slate-300"
-                      >
-                        <CheckCircle2
-                          className="w-3.5 h-3.5 shrink-0"
-                          style={{ color: visual.accentHex }}
-                        />
-                        <span className="truncate">{item}</span>
-                      </div>
-                    ))}
-                  </div>
+        <div className="p-3.5 pb-0">
+          {realPreviewSrc ? (
+            <RealUiWindowFrame app={app} previewSrc={realPreviewSrc} accentHex={visual.accentHex} />
+          ) : (
+            <div className="dark-surface-preserve rounded-2xl border border-white/10 bg-[#090d16] overflow-hidden">
+              <div className="aspect-[16/10] w-full p-5 flex flex-col justify-between bg-[#0b101b]">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-2 text-xs font-bold text-slate-200 truncate">
+                    <Icon className="w-4 h-4 shrink-0" style={{ color: visual.accentHex }} />
+                    <span className="truncate">{app.title}</span>
+                  </span>
+                  <span className="text-[10px] font-mono text-slate-400 shrink-0">
+                    Chưa có ảnh chụp
+                  </span>
                 </div>
-              )}
+                <div className="space-y-1.5">
+                  {app.highlights.slice(0, 2).map((item, idx) => (
+                    <div
+                      key={idx}
+                      className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-white/5 border border-white/10 text-[11px] text-slate-300"
+                    >
+                      <CheckCircle2
+                        className="w-3.5 h-3.5 shrink-0"
+                        style={{ color: visual.accentHex }}
+                      />
+                      <span className="truncate">{item}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
             </div>
-          </div>
+          )}
         </div>
 
         {/* Spotlight Content */}
@@ -456,34 +368,43 @@ export function AppCard({
     );
   }
 
-  // Default: compact quick-scan catalog grid card
+  // Default: Catalog Grid card
+  // Key flagship apps with real UI screenshots get a crisp 16:10 real UI preview window;
+  // other catalog apps stay ultra-clean and scannable with Vietnamese feature bullets.
   return (
     <article className="group bg-[#101420] rounded-2xl sm:rounded-3xl border border-white/10 hover:border-white/25 p-4 sm:p-5 flex flex-col justify-between gap-4 transition-all duration-200 hover:-translate-y-0.5 shadow-sm">
       <div className="space-y-3">
+        {realPreviewSrc ? (
+          <RealUiWindowFrame
+            app={app}
+            previewSrc={realPreviewSrc}
+            accentHex={visual.accentHex}
+            compact
+          />
+        ) : null}
+
         {/* Top Meta */}
         <div className="flex items-center justify-between gap-2 text-[11px]">
-          <span
-            className="font-extrabold uppercase tracking-wider truncate"
-            style={{ color: visual.accentHex }}
-          >
-            {app.suiteLabel}
-          </span>
-          {app.badge ? (
+          <div className="flex items-center gap-2 min-w-0">
+            {!realPreviewSrc && (
+              <span
+                className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
+                style={{ backgroundColor: `${visual.accentHex}20`, color: visual.accentHex }}
+              >
+                <Icon className="w-4 h-4" />
+              </span>
+            )}
             <span
-              className="text-[10px] font-bold px-2 py-0.5 rounded-md border shrink-0"
-              style={{
-                color: visual.accentHex,
-                borderColor: `${visual.accentHex}45`,
-                backgroundColor: `${visual.accentHex}15`,
-              }}
+              className="font-extrabold uppercase tracking-wider truncate"
+              style={{ color: visual.accentHex }}
             >
-              {app.badge}
+              {app.suiteLabel}
             </span>
-          ) : (
-            <span className="font-mono text-slate-400 shrink-0">
-              {app.fileSizeFormatted}
-            </span>
-          )}
+          </div>
+
+          <span className="font-mono text-slate-400 shrink-0">
+            {app.fileSizeFormatted}
+          </span>
         </div>
 
         {/* Title & Summary */}
@@ -498,8 +419,20 @@ export function AppCard({
           </p>
         </div>
 
-        {/* Content-Driven Mini UI Illustration */}
-        <SuiteMiniIllustration app={app} accentHex={visual.accentHex} />
+        {/* Crisp Vietnamese Feature Highlights (only when no real screenshot to keep card height balanced) */}
+        {!realPreviewSrc && app.highlights.length > 0 && (
+          <div className="space-y-1.5 pt-2 border-t border-white/8">
+            {app.highlights.slice(0, 2).map((item, idx) => (
+              <div key={idx} className="flex items-center gap-2 text-[11.5px] text-slate-300">
+                <CheckCircle2
+                  className="w-3.5 h-3.5 shrink-0"
+                  style={{ color: visual.accentHex }}
+                />
+                <span className="truncate">{item}</span>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Actions */}
