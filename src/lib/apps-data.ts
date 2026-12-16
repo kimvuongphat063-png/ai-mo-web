@@ -197,7 +197,8 @@ export const HTML_APPS: HtmlAppItem[] = [
     "fileName": "finance360-pro.html",
     "status": "ready",
     "badge": "Pro · 360",
-    "isFeatured": false,
+    "isFeatured": true,
+    "featuredRank": 4,
     "coffeePrice": 50000,
     "engineSpec": "Personal Net Worth & 6-Ledger Finance360 Engine"
   },
@@ -289,7 +290,7 @@ export const HTML_APPS: HtmlAppItem[] = [
     "status": "ready",
     "badge": "Thực dụng",
     "isFeatured": true,
-    "featuredRank": 3,
+    "featuredRank": 5,
     "engineSpec": "Thuật toán Flash Sale Breakeven"
   },
   {
