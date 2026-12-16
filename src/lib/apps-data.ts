@@ -179,6 +179,51 @@ export const HTML_APPS: HtmlAppItem[] = [
     "engineSpec": "FMP Breakeven & 4-Layer Ads Diagnostic Engine"
   },
   {
+    "slug": "finance360-pro",
+    "title": "Finance360 Pro — Tài Chính, Dòng Tiền & Tài Sản Ròng",
+    "category": "tai-chinh",
+    "categoryLabel": "Tài chính, Kế toán & Thuế",
+    "suite": "finance",
+    "suiteLabel": "Tài chính, Kế toán & Thuế",
+    "summary": "Quản trị toàn diện Thu – Chi – Công nợ – Đầu tư (An toàn vs Rủi ro), tính Tài sản ròng, Dòng tiền & Year View 24 tháng với 6 sổ nhập liệu chi tiết 100% offline.",
+    "description": "Phiên bản Finance360 Pro đóng gói bởi AI Mở Studio. Giúp người đi làm, gia đình trẻ và chủ shop theo dõi toàn cảnh tài chính cá nhân không lộ dữ liệu lên cloud: lọc theo khoảng ngày với 5 KPI cốt lõi, bảng Mục tiêu vs Thực tế, tách Chi thiết yếu & Đầu tư An toàn/Rủi ro, 6 sổ nhập liệu + từ điển 40+ hạng mục, hỗ trợ Sao lưu JSON & In báo cáo.",
+    "suitableFor": "Người đi làm, cặp vợ chồng trẻ, freelancer, chủ shop muốn kiểm soát dòng tiền & tài sản ròng bảo mật tuyệt đối trên máy cá nhân.",
+    "highlights": [
+      "5 KPI Thu – Chi – Nợ ròng – Đầu tư – Còn lại lọc theo ngày",
+      "Tách Đầu tư An toàn vs Rủi ro & Chi thiết yếu chuẩn tỷ lệ",
+      "6 sổ nhập liệu chi tiết + Year View 24 tháng + Sao lưu JSON",
+      "Dùng thử miễn phí trên web, mở khóa tải file Offline qua SePay"
+    ],
+    "fileName": "finance360-pro.html",
+    "status": "ready",
+    "badge": "Pro · 360",
+    "isFeatured": false,
+    "coffeePrice": 50000,
+    "engineSpec": "Personal Net Worth & 6-Ledger Finance360 Engine"
+  },
+  {
+    "slug": "ky-luat-21-ngay-habit-streak",
+    "title": "Kỷ Luật 21 Ngày & Habit Streak OS (2 trong 1)",
+    "category": "ky-nang",
+    "categoryLabel": "Kỹ năng & Tốc độ",
+    "suite": "cognitive",
+    "suiteLabel": "Kỹ năng & Tốc độ",
+    "summary": "Bộ đôi 2 phân hệ trong 1 file offline: Kế hoạch tuần & Cam kết kỷ luật 21 ngày + Dashboard Hiệu suất, Lịch Heatmap tháng & chuỗi Habit Streak 🔥 31 ngày.",
+    "description": "Ứng dụng rèn kỷ luật & theo dõi hiệu suất 2 trong 1 đóng gói bởi AI Mở Studio. Chuyển mượt giữa 2 không gian: (1) Kế hoạch tuần 7 ngày, Cam kết 21 ngày, Lịch W1–W6 & Mục tiêu tháng; (2) Dashboard so sánh tháng này vs tháng trước, Heatmap công việc, Streak 31 ngày liên tục và Log thói quen tự động. Miễn phí đăng nhập tải dùng trọn đời.",
+    "suitableFor": "Người đi làm, sinh viên, freelancer, creator muốn xây dựng thói quen kỷ luật 21 ngày và đo lường hiệu suất bằng số liệu trực quan.",
+    "highlights": [
+      "2 phân hệ đồng bộ: Kế hoạch 21 ngày + Habit Streak 31 ngày",
+      "Heatmap công việc theo tháng & biểu đồ so sánh 2 tháng",
+      "Tự lưu LocalStorage, Sao lưu JSON, Xuất HTML & In báo cáo",
+      "Miễn phí 100% — đăng nhập để tải file offline về máy"
+    ],
+    "fileName": "ky-luat-21-ngay-habit-streak.html",
+    "status": "ready",
+    "badge": "Miễn phí · 2 trong 1",
+    "isFeatured": false,
+    "engineSpec": "21-Day Commitment & Habit Streak Heatmap OS"
+  },
+  {
     "slug": "ai-mo-nghien-cuu",
     "title": "AI Mở Nghiên Cứu — Phân Tích Thị Trường 9 Nền Tảng",
     "category": "marketing",

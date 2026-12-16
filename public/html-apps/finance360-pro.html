@@ -1,0 +1,986 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Finance360 Pro — Quản Lý Tài Chính, Dòng Tiền & Tài Sản Ròng · AI Mở Studio</title>
+  <style>
+    :root {
+      --bg: #f6f7fb; --surface: #ffffff; --surface-alt: #eef2f8;
+      --border: #cbd5e1; --border-input: #64748b;
+      --text: #0f172a; --text-muted: #475569;
+      --accent: #1d4ed8; --on-accent: #ffffff;
+      --danger: #be123c; --success: #047857; --warning: #b45309;
+      --radius: 10px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      font: 14.5px/1.5 "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .wrap { max-width: 1460px; margin: 0 auto; padding: 18px 20px 44px; }
+
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .mark {
+      width: 44px; height: 44px; border-radius: 10px; background: #0f172a; color: #34d399;
+      display: grid; place-items: center; font-weight: 800; font-size: 16px;
+    }
+    .brand h1 { margin: 0; font-size: 20px; letter-spacing: -0.2px; }
+    .brand small { color: var(--text-muted); font-size: 12.5px; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    .btn {
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      border-radius: 8px; padding: 7px 12px; font-weight: 600; font-size: 13px;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+    .btn.danger { color: var(--danger); border-color: rgba(190,18,60,0.35); }
+    .btn.sm { padding: 4px 9px; font-size: 12px; }
+
+    .filter-bar {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 12px 16px; margin-bottom: 16px;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tab {
+      border: 1px solid var(--border); background: var(--surface-alt); color: var(--text-muted);
+      border-radius: 8px; padding: 7px 13px; font-weight: 700; font-size: 13px;
+    }
+    .tab.active { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+    .date-range { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 13px; }
+    .field {
+      border: 1px solid var(--border-input); background: var(--surface); color: var(--text);
+      border-radius: 7px; padding: 6px 9px; font-size: 13px;
+    }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .kpi {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 14px; border-top: 3px solid var(--accent);
+    }
+    .kpi.income { border-top-color: var(--success); }
+    .kpi.expense { border-top-color: var(--warning); }
+    .kpi.debt { border-top-color: var(--danger); }
+    .kpi.invest { border-top-color: #1d4ed8; }
+    .kpi.rem { border-top-color: #0f172a; }
+    .kpi label { font-size: 11.5px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; display: block; }
+    .kpi b { font-size: 20px; display: block; margin: 5px 0 3px; }
+    .kpi small { font-size: 12px; color: var(--text-muted); display: block; line-height: 1.35; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
+    .grid-3 { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; margin-bottom: 16px; }
+    .panel {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 16px;
+    }
+    .panel h2 {
+      margin: 0 0 12px; font-size: 15.5px; border-bottom: 1px solid var(--surface-alt); padding-bottom: 8px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border-bottom: 1px solid #e2e8f0; padding: 8px; text-align: left; }
+    th { background: var(--surface-alt); font-size: 11.5px; color: var(--text-muted); text-transform: uppercase; }
+    td.num, th.num { text-align: right; }
+
+    .pill {
+      display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 11.5px; font-weight: 700;
+      background: var(--surface-alt); color: var(--text);
+    }
+    .pill.ok { background: #d1fae5; color: var(--success); }
+    .pill.warn { background: #fef3c7; color: var(--warning); }
+    .pill.bad { background: #ffe4e6; color: var(--danger); }
+
+    .form-inline {
+      display: grid; grid-template-columns: 140px 140px 1fr 1fr auto; gap: 8px; align-items: end;
+      background: var(--surface-alt); padding: 12px; border-radius: 8px; margin-bottom: 12px;
+    }
+    .form-inline label { font-size: 11.5px; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 3px; }
+    .form-inline input, .form-inline select { width: 100%; }
+
+    .split-metric { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 10px; }
+    .mini-box {
+      flex: 1; min-width: 140px; background: var(--surface-alt); border-radius: 8px; padding: 10px 12px;
+    }
+    .mini-box span { font-size: 11.5px; color: var(--text-muted); display: block; }
+    .mini-box b { font-size: 15px; }
+
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: #0f172a; color: #fff;
+      padding: 10px 16px; border-radius: 8px; font-size: 13px; display: none; z-index: 30;
+    }
+    .toast.show { display: block; }
+
+    @media (max-width: 1100px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+    @media (max-width: 720px) { .form-inline { grid-template-columns: 1fr; } .kpi-grid { grid-template-columns: 1fr; } }
+    @media print {
+      .actions, .filter-bar, .form-inline, .btn, .toast { display: none !important; }
+      body { background: #fff; }
+      .panel, .kpi { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <div class="mark">F360</div>
+        <div>
+          <h1>Finance360 Pro — Tài Chính &amp; Tài Sản Ròng</h1>
+          <small>AI Mở Studio · 6 sổ quản trị Thu – Chi – Nợ – Đầu tư · 100% Offline trên trình duyệt</small>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn sm" id="btnSample">Nạp dữ liệu mẫu gốc</button>
+        <button class="btn sm" id="btnEmpty">Làm sạch sổ</button>
+        <button class="btn sm" id="btnJsonOut">Sao lưu JSON</button>
+        <label class="btn sm">Khôi phục JSON<input type="file" id="jsonIn" accept=".json" hidden></label>
+        <button class="btn sm" id="btnHtmlOut">Xuất HTML kèm dữ liệu</button>
+        <button class="btn primary sm" onclick="window.print()">In báo cáo</button>
+      </div>
+    </header>
+
+    <div class="filter-bar">
+      <nav class="tabs" id="tabNav">
+        <button class="tab active" data-tab="overview">Tổng quan Finance360</button>
+        <button class="tab" data-tab="yearview">Tài sản ròng & Year View</button>
+        <button class="tab" data-tab="ledger">Sổ Thu · Chi · Nợ · Đầu tư</button>
+        <button class="tab" data-tab="targets">Mục tiêu, Số dư & Hạng mục</button>
+      </nav>
+      <div class="date-range">
+        <label>Từ ngày: <input type="date" class="field" id="startDate"></label>
+        <label>Đến ngày: <input type="date" class="field" id="endDate"></label>
+      </div>
+    </div>
+
+    <section class="kpi-grid" id="kpiRow"></section>
+    <main id="viewRoot"></main>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script id="embeddedState" type="application/json">null</script>
+  <script>
+    const STORAGE_KEY = 'vanguard_excel2_finance360_v1';
+    const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    const fmt = (n) => Math.round(Number(n || 0)).toLocaleString('vi-VN') + ' đ';
+    const pct = (part, whole) => whole ? (part / whole) * 100 : 0;
+
+    // Từ điển Hạng mục & Danh mục chuẩn từ file gốc
+    const DICTIONARY = [
+      { group: 'Thu nhập', subGroup: 'Thu nhập chủ động', name: 'Lương chính', def: 'Lương nhận hàng tháng từ công việc chính' },
+      { group: 'Thu nhập', subGroup: 'Thu nhập chủ động', name: 'Tiền thưởng', def: 'Thưởng theo hiệu suất, quý, năm hoặc dự án' },
+      { group: 'Thu nhập', subGroup: 'Thu nhập chủ động', name: 'Tiền công / Dịch vụ', def: 'Tiền từ làm thêm, việc thời vụ hoặc dịch vụ' },
+      { group: 'Thu nhập', subGroup: 'Thu nhập thụ động', name: 'Cho thuê', def: 'Tiền cho thuê nhà, xe hoặc tài sản khác' },
+      { group: 'Thu nhập', subGroup: 'Thu nhập thụ động', name: 'Cổ tức', def: 'Lợi nhuận chia từ cổ phần công ty' },
+      { group: 'Thu nhập', subGroup: 'Thu nhập thụ động', name: 'Lợi nhuận đầu tư', def: 'Lãi từ quỹ đầu tư, trái phiếu…' },
+      { group: 'Thu nhập', subGroup: 'Đầu tư vốn', name: 'Lãi chứng khoán', def: 'Lãi từ mua bán cổ phiếu đã rút' },
+      { group: 'Thu nhập', subGroup: 'Đầu tư vốn', name: 'Lãi tiền gửi tiết kiệm', def: 'Lãi ngân hàng từ tiền gửi' },
+      { group: 'Thu nhập', subGroup: 'Đầu tư vốn', name: 'Lãi crypto', def: 'Lãi từ giao dịch tiền mã hóa đã rút' },
+      { group: 'Thu nhập', subGroup: 'Đầu tư vốn', name: 'Lãi góp vốn kinh doanh', def: 'Lãi từ góp vốn vào doanh nghiệp' },
+      { group: 'Thu nhập', subGroup: 'Thu nhập bất thường', name: 'Thu nhập khác', def: 'Tiền trúng thưởng, bồi thường, thừa kế, bán tài sản lớn' },
+      { group: 'Thu nhập', subGroup: 'Đầu tư sản xuất', name: 'Kinh doanh', def: 'Tiền từ việc bán hàng' },
+      { group: 'Thu nhập', subGroup: 'Đầu tư bất động sản', name: 'Quỹ bất động sản', def: 'Quỹ đầu tư cho các dự án bất động sản' },
+      { group: 'Thu nhập', subGroup: 'Đầu tư nhà hàng', name: 'Nhà hàng ABC', def: 'Lợi nhuận từ việc kinh doanh nhà hàng hải sản' },
+
+      { group: 'Chi tiêu', subGroup: 'Chi thiết yếu', name: 'Ăn uống', def: 'Chi phí ăn, uống hàng ngày' },
+      { group: 'Chi tiêu', subGroup: 'Chi thiết yếu', name: 'Nhà ở', def: 'Tiền thuê nhà, trả góp, điện, nước, gas, internet' },
+      { group: 'Chi tiêu', subGroup: 'Chi thiết yếu', name: 'Đi lại', def: 'Xăng xe, vé xe bus, taxi, bảo dưỡng' },
+      { group: 'Chi tiêu', subGroup: 'Chi thiết yếu', name: 'Y tế', def: 'Khám bệnh, thuốc, bảo hiểm y tế' },
+      { group: 'Chi tiêu', subGroup: 'Chi thiết yếu', name: 'Giáo dục/ Công việc', def: 'Học phí, sách vở, khóa học hoặc liên quan công việc' },
+      { group: 'Chi tiêu', subGroup: 'Chi thiết yếu', name: 'Gia hạn gói cước', def: 'Nạp thẻ điện thoại, cước mạng' },
+      { group: 'Chi tiêu', subGroup: 'Chi không thiết yếu', name: 'Mua sắm', def: 'Quần áo, phụ kiện, đồ dùng cá nhân' },
+      { group: 'Chi tiêu', subGroup: 'Chi không thiết yếu', name: 'Du lịch', def: 'Chi phí phát sinh cho hoạt động du lịch' },
+      { group: 'Chi tiêu', subGroup: 'Chi không thiết yếu', name: 'Giải trí', def: 'Xem phim, du lịch, ăn ngoài, trò chơi' },
+      { group: 'Chi tiêu', subGroup: 'Chi không thiết yếu', name: 'Sở thích', def: 'Thú cưng, sưu tầm, hoạt động cá nhân' },
+      { group: 'Chi tiêu', subGroup: 'Chi không thiết yếu', name: 'Chi tiêu khác', def: 'Chi phí khác' },
+      { group: 'Chi tiêu', subGroup: 'Chi bất thường', name: 'Sửa chữa / bảo trì', def: 'Sửa nhà, thay đồ điện tử, xe cộ' },
+      { group: 'Chi tiêu', subGroup: 'Chi bất thường', name: 'Quà tặng / hiếu hỉ', def: 'Quà, cưới hỏi, ma chay' },
+      { group: 'Chi tiêu', subGroup: 'Chi trả nợ', name: 'Nợ tín dụng', def: 'Trả nợ thẻ tín dụng' },
+      { group: 'Chi tiêu', subGroup: 'Chi trả nợ', name: 'Vay cá nhân', def: 'Trả nợ vay ngân hàng hoặc cá nhân' },
+
+      { group: 'Công nợ', subGroup: 'Nợ phải trả', name: 'Vay ngân hàng', def: 'Vay ngân hàng mua/xây nhà' },
+      { group: 'Công nợ', subGroup: 'Nợ phải trả', name: 'Thẻ tín dụng', def: 'Số dư thẻ tín dụng cần thanh toán' },
+      { group: 'Công nợ', subGroup: 'Nợ phải trả', name: 'Vay chi tiêu', def: 'Vay từ cá nhân, bạn bè, người thân' },
+      { group: 'Công nợ', subGroup: 'Nợ phải thu', name: 'Cho mượn tiền', def: 'Khoản cho mượn cá nhân, có/không lãi' },
+      { group: 'Công nợ', subGroup: 'Nợ phải thu', name: 'Khách hàng nợ', def: 'Bán hàng chưa thu tiền' },
+
+      { group: 'Tiết kiệm/ Đầu tư', subGroup: 'Tiết kiệm', name: 'Gửi ngân hàng', def: 'Gửi tiết kiệm có kỳ hạn hoặc không kỳ hạn' },
+      { group: 'Tiết kiệm/ Đầu tư', subGroup: 'Tiết kiệm', name: 'Quỹ dự phòng', def: 'Dành cho tình huống khẩn cấp' },
+      { group: 'Tiết kiệm/ Đầu tư', subGroup: 'Đầu tư', name: 'Chứng khoán', def: 'Cổ phiếu, trái phiếu, quỹ ETF' },
+      { group: 'Tiết kiệm/ Đầu tư', subGroup: 'Đầu tư', name: 'Bất động sản', def: 'Mua đất, nhà để đầu tư' },
+      { group: 'Tiết kiệm/ Đầu tư', subGroup: 'Đầu tư', name: 'Kinh doanh', def: 'Góp vốn, mở cửa hàng, startup' },
+      { group: 'Tiết kiệm/ Đầu tư', subGroup: 'Đầu tư', name: 'Vàng/ngoại tệ', def: 'Mua vàng, USD, ngoại tệ khác' },
+      { group: 'Tiết kiệm/ Đầu tư', subGroup: 'Đầu tư', name: 'Tiền điện tử', def: 'Tiền điện tử / Crypto' }
+    ];
+
+    const subGroupOf = (group, catName) => DICTIONARY.find((d) => d.group === group && d.name === catName)?.subGroup || 'Khác';
+
+    function createSampleState() {
+      return {
+        version: 1,
+        activeTab: 'overview',
+        ledgerTab: 'expense',
+        startDate: '2024-05-01',
+        endDate: '2025-07-31',
+        targets: [
+          { id: 'tg1', date: '2025-07-01', amount: 5000000, name: 'Lương chính', subGroup: 'Thu nhập chủ động', group: 'Thu nhập', note: '' },
+          { id: 'tg2', date: '2025-07-01', amount: 17448911, name: 'Lãi góp vốn kinh doanh', subGroup: 'Đầu tư vốn', group: 'Thu nhập', note: '' },
+          { id: 'tg3', date: '2025-07-01', amount: 1000000, name: 'Chi tiêu khác', subGroup: 'Chi không thiết yếu', group: 'Chi tiêu', note: '' },
+          { id: 'tg4', date: '2025-07-01', amount: 700000, name: 'Giáo dục/ Công việc', subGroup: 'Chi thiết yếu', group: 'Chi tiêu', note: '' },
+          { id: 'tg5', date: '2025-07-01', amount: 500000, name: 'Quà tặng / hiếu hỉ', subGroup: 'Chi bất thường', group: 'Chi tiêu', note: '' },
+          { id: 'tg6', date: '2025-07-01', amount: 1000000, name: 'Vay cá nhân', subGroup: 'Chi trả nợ', group: 'Chi tiêu', note: '' },
+          { id: 'tg7', date: '2025-07-01', amount: 4000000, name: 'Thẻ tín dụng', subGroup: 'Nợ phải trả', group: 'Công nợ', note: '' },
+          { id: 'tg8', date: '2025-07-01', amount: 9000000, name: 'Khách hàng nợ', subGroup: 'Nợ phải thu', group: 'Công nợ', note: '' },
+          { id: 'tg9', date: '2025-07-02', amount: 50000000, name: 'Gửi ngân hàng', subGroup: 'Tiết kiệm', group: 'Tiết kiệm/ Đầu tư', note: '' },
+          { id: 'tg10', date: '2025-07-03', amount: 15000000, name: 'Chứng khoán', subGroup: 'Đầu tư', group: 'Tiết kiệm/ Đầu tư', note: '' },
+          { id: 'tg11', date: '2025-07-04', amount: 5000000, name: 'Tiền điện tử', subGroup: 'Đầu tư', group: 'Tiết kiệm/ Đầu tư', note: '' },
+          { id: 'tg12', date: '2024-06-05', amount: 9000000, name: 'Tiền thưởng', subGroup: 'Thu nhập chủ động', group: 'Thu nhập', note: 'Thưởng dự án' }
+        ],
+        openingBalances: [
+          { id: 'ob1', date: '2025-06-01', amount: 20000000, note: '' },
+          { id: 'ob2', date: '2025-07-01', amount: 25000000, note: '' },
+          { id: 'ob3', date: '2025-08-01', amount: 20000000, note: '' }
+        ],
+        incomes: [
+          { id: 'i1', date: '2025-06-05', amount: 1046000, name: 'Lãi góp vốn kinh doanh', subGroup: 'Đầu tư vốn', note: '' },
+          { id: 'i2', date: '2025-06-04', amount: 7829000, name: 'Lương chính', subGroup: 'Thu nhập chủ động', note: '' },
+          { id: 'i3', date: '2025-06-04', amount: 200000, name: 'Lãi tiền gửi tiết kiệm', subGroup: 'Đầu tư vốn', note: '' },
+          { id: 'i4', date: '2025-07-01', amount: 15121511, name: 'Lãi góp vốn kinh doanh', subGroup: 'Đầu tư vốn', note: '' },
+          { id: 'i5', date: '2025-07-02', amount: 2327400, name: 'Lãi góp vốn kinh doanh', subGroup: 'Đầu tư vốn', note: '' },
+          { id: 'i6', date: '2025-07-03', amount: 3298300, name: 'Lương chính', subGroup: 'Thu nhập chủ động', note: '' },
+          { id: 'i7', date: '2025-08-14', amount: 2327400, name: 'Tiền công / Dịch vụ', subGroup: 'Thu nhập chủ động', note: '' },
+          { id: 'i8', date: '2024-08-14', amount: 99659566, name: 'Kinh doanh', subGroup: 'Đầu tư sản xuất', note: '' },
+          { id: 'i9', date: '2025-05-20', amount: 50000000, name: 'Nhà hàng ABC', subGroup: 'Đầu tư nhà hàng', note: '' }
+        ],
+        expenses: [
+          { id: 'e1', date: '2025-01-11', amount: 238080, name: 'Ăn uống', subGroup: 'Chi thiết yếu', note: '' },
+          { id: 'e2', date: '2025-02-11', amount: 394700, name: 'Đi lại', subGroup: 'Chi thiết yếu', note: '' },
+          { id: 'e3', date: '2025-03-11', amount: 2500000, name: 'Nhà ở', subGroup: 'Chi thiết yếu', note: '' },
+          { id: 'e4', date: '2025-06-05', amount: 50780, name: 'Sở thích', subGroup: 'Chi không thiết yếu', note: '' },
+          { id: 'e5', date: '2025-06-05', amount: 395799, name: 'Giáo dục/ Công việc', subGroup: 'Chi thiết yếu', note: '' },
+          { id: 'e6', date: '2025-06-05', amount: 120900, name: 'Quà tặng / hiếu hỉ', subGroup: 'Chi bất thường', note: '' },
+          { id: 'e7', date: '2025-06-05', amount: 1948980, name: 'Vay cá nhân', subGroup: 'Chi trả nợ', note: '' },
+          { id: 'e8', date: '2025-06-06', amount: 39480, name: 'Giáo dục/ Công việc', subGroup: 'Chi thiết yếu', note: '' },
+          { id: 'e9', date: '2025-06-07', amount: 495098, name: 'Đi lại', subGroup: 'Chi thiết yếu', note: '' },
+          { id: 'e10', date: '2025-06-08', amount: 1030000, name: 'Sở thích', subGroup: 'Chi không thiết yếu', note: '' },
+          { id: 'e11', date: '2025-06-09', amount: 2500000, name: 'Du lịch', subGroup: 'Chi không thiết yếu', note: '' },
+          { id: 'e12', date: '2025-06-10', amount: 1608000, name: 'Vay cá nhân', subGroup: 'Chi trả nợ', note: '' },
+          { id: 'e13', date: '2025-06-11', amount: 49600, name: 'Ăn uống', subGroup: 'Chi thiết yếu', note: '' },
+          { id: 'e14', date: '2025-06-13', amount: 308090, name: 'Giáo dục/ Công việc', subGroup: 'Chi thiết yếu', note: '' },
+          { id: 'e15', date: '2025-07-01', amount: 209480, name: 'Chi tiêu khác', subGroup: 'Chi không thiết yếu', note: '' },
+          { id: 'e16', date: '2025-07-01', amount: 46980, name: 'Vay cá nhân', subGroup: 'Chi trả nợ', note: '' },
+          { id: 'e17', date: '2025-07-01', amount: 560800, name: 'Chi tiêu khác', subGroup: 'Chi không thiết yếu', note: '' },
+          { id: 'e18', date: '2025-07-01', amount: 248000, name: 'Giáo dục/ Công việc', subGroup: 'Chi thiết yếu', note: '' },
+          { id: 'e19', date: '2025-07-17', amount: 120000, name: 'Quà tặng / hiếu hỉ', subGroup: 'Chi bất thường', note: '' },
+          { id: 'e20', date: '2025-07-18', amount: 560800, name: 'Nhà ở', subGroup: 'Chi thiết yếu', note: '' },
+          { id: 'e21', date: '2025-07-22', amount: 248000, name: 'Gia hạn gói cước', subGroup: 'Chi thiết yếu', note: '' },
+          { id: 'e22', date: '2025-07-25', amount: 250000, name: 'Đi lại', subGroup: 'Chi thiết yếu', note: '' }
+        ],
+        debts: [
+          { id: 'd1', date: '2025-07-04', amount: 5000000, name: 'Thẻ tín dụng', subGroup: 'Nợ phải trả', note: '' },
+          { id: 'd2', date: '2025-06-04', amount: 500000000, name: 'Vay ngân hàng', subGroup: 'Nợ phải trả', note: '' },
+          { id: 'd3', date: '2025-06-04', amount: 2500000, name: 'Thẻ tín dụng', subGroup: 'Nợ phải trả', note: '' },
+          { id: 'd4', date: '2025-07-04', amount: 3000000, name: 'Khách hàng nợ', subGroup: 'Nợ phải thu', note: '' }
+        ],
+        investments: [
+          { id: 'v1', date: '2025-06-04', amount: 50000000, name: 'Gửi ngân hàng', subGroup: 'Tiết kiệm', note: 'An toàn' },
+          { id: 'v2', date: '2025-06-04', amount: 3947000, name: 'Tiền điện tử', subGroup: 'Đầu tư', note: 'Rủi ro' },
+          { id: 'v3', date: '2025-06-04', amount: 250000000, name: 'Chứng khoán', subGroup: 'Đầu tư', note: 'An toàn' },
+          { id: 'v4', date: '2025-07-04', amount: 60000000, name: 'Gửi ngân hàng', subGroup: 'Tiết kiệm', note: 'An toàn' },
+          { id: 'v5', date: '2025-07-04', amount: 8947000, name: 'Tiền điện tử', subGroup: 'Đầu tư', note: 'Rủi ro' },
+          { id: 'v6', date: '2025-07-04', amount: 50000000, name: 'Chứng khoán', subGroup: 'Đầu tư', note: 'An toàn' },
+          { id: 'v7', date: '2025-07-17', amount: 50000000, name: 'Chứng khoán', subGroup: 'Đầu tư', note: 'Rủi ro' }
+        ]
+      };
+    }
+
+    function createEmptyState() {
+      return {
+        version: 1, activeTab: 'overview', ledgerTab: 'expense',
+        startDate: '2025-06-01', endDate: '2025-07-31',
+        targets: [], openingBalances: [], incomes: [], expenses: [], debts: [], investments: []
+      };
+    }
+
+    function loadState() {
+      const emb = document.getElementById('embeddedState')?.textContent?.trim();
+      if (emb && emb !== 'null') { try { return JSON.parse(emb); } catch {} }
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch {}
+      return createSampleState();
+    }
+
+    let state = loadState();
+    function saveState(msg) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      render();
+      if (msg) toast(msg);
+    }
+    function toast(t) {
+      const el = document.getElementById('toast');
+      el.textContent = t; el.classList.add('show');
+      clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function inRange(iso) {
+      return (!state.startDate || iso >= state.startDate) && (!state.endDate || iso <= state.endDate);
+    }
+
+    function computeModel() {
+      const inc = state.incomes.filter((x) => inRange(x.date));
+      const exp = state.expenses.filter((x) => inRange(x.date));
+      const debt = state.debts.filter((x) => inRange(x.date));
+      const inv = state.investments.filter((x) => inRange(x.date));
+      const obs = state.openingBalances.filter((x) => inRange(x.date));
+
+      const sum = (arr) => arr.reduce((a, b) => a + Number(b.amount || 0), 0);
+      const totalIncome = sum(inc);
+      const totalExpense = sum(exp);
+      const totalPayable = sum(debt.filter((d) => d.subGroup === 'Nợ phải trả'));
+      const totalReceivable = sum(debt.filter((d) => d.subGroup === 'Nợ phải thu'));
+      const netDebt = totalReceivable - totalPayable;
+      const totalInvest = sum(inv);
+      const totalOpening = sum(obs);
+      const remaining = totalOpening - totalExpense;
+      const netWorth = totalInvest - totalPayable;
+      const cashflow = totalIncome - totalExpense + netDebt;
+
+      const targetsInRange = state.targets.filter((t) => inRange(t.date));
+      const tInc = sum(targetsInRange.filter((t) => t.group === 'Thu nhập'));
+      const tExp = sum(targetsInRange.filter((t) => t.group === 'Chi tiêu'));
+      const tDebt = sum(targetsInRange.filter((t) => t.group === 'Công nợ'));
+      const tInv = sum(targetsInRange.filter((t) => t.group === 'Tiết kiệm/ Đầu tư'));
+
+      const activeIncome = sum(inc.filter((i) => i.subGroup === 'Thu nhập chủ động'));
+      const otherIncome = totalIncome - activeIncome;
+
+      const essentialExp = sum(exp.filter((e) => e.subGroup === 'Chi thiết yếu'));
+      const otherExp = totalExpense - essentialExp;
+
+      const isRiskInv = (v) => (v.riskLevel ? v.riskLevel === 'risk' : (v.note || '').toLowerCase().includes('rủi ro'));
+      const riskInv = sum(inv.filter(isRiskInv));
+      const safeInv = totalInvest - riskInv;
+
+      // Group breakdown helper
+      const groupBreakdown = (items, targetGroupName) => {
+        const names = new Set([...items.map((x) => x.name), ...targetsInRange.filter((t) => t.group === targetGroupName).map((t) => t.name)]);
+        return [...names].map((name) => {
+          const actual = sum(items.filter((x) => x.name === name));
+          const target = sum(targetsInRange.filter((t) => t.group === targetGroupName && t.name === name));
+          return { name, target, actual, diff: actual - target, ratio: target ? (actual - target) / target : null };
+        }).sort((a, b) => b.actual - a.actual);
+      };
+
+      const topExpenses = [...exp].sort((a, b) => b.amount - a.amount).slice(0, 12);
+
+      // 24 months Year View (2025-01 .. 2026-12)
+      const yearRows = [];
+      let cumInv = sum(state.investments.filter((x) => x.date < '2025-01-01'));
+      let cumPay = sum(state.debts.filter((x) => x.date < '2025-01-01' && x.subGroup === 'Nợ phải trả'));
+      let cumCash = sum(state.incomes.filter((x) => x.date < '2025-01-01'))
+        - sum(state.expenses.filter((x) => x.date < '2025-01-01'))
+        + sum(state.debts.filter((x) => x.date < '2025-01-01' && x.subGroup === 'Nợ phải thu'))
+        - cumPay;
+      for (const yr of [2025, 2026]) {
+        for (let mo = 1; mo <= 12; mo++) {
+          const ym = `${yr}-${String(mo).padStart(2, '0')}`;
+          const mOpen = sum(state.openingBalances.filter((x) => x.date.startsWith(ym)));
+          const mExp = sum(state.expenses.filter((x) => x.date.startsWith(ym)));
+          const mInc = sum(state.incomes.filter((x) => x.date.startsWith(ym)));
+          const mInv = sum(state.investments.filter((x) => x.date.startsWith(ym)));
+          const mPay = sum(state.debts.filter((x) => x.date.startsWith(ym) && x.subGroup === 'Nợ phải trả'));
+          const mRec = sum(state.debts.filter((x) => x.date.startsWith(ym) && x.subGroup === 'Nợ phải thu'));
+          cumInv += mInv;
+          cumPay += mPay;
+          cumCash += (mInc - mExp + mRec - mPay);
+          yearRows.push({
+            label: `${mo} - ${yr}`, yr, mo, mOpen, mExp, mInc,
+            mFlow: mOpen + mInc - mExp,
+            mNetWorth: cumInv - cumPay,
+            mCumCash: cumCash
+          });
+        }
+      }
+
+      return {
+        inc, exp, debt, inv,
+        totalIncome, totalExpense, totalPayable, totalReceivable, netDebt,
+        totalInvest, totalOpening, remaining, netWorth, cashflow,
+        tInc, tExp, tDebt, tInv,
+        activeIncome, otherIncome, essentialExp, otherExp, riskInv, safeInv,
+        incRows: groupBreakdown(inc, 'Thu nhập'),
+        expRows: groupBreakdown(exp, 'Chi tiêu'),
+        debtRows: groupBreakdown(debt, 'Công nợ'),
+        invRows: groupBreakdown(inv, 'Tiết kiệm/ Đầu tư'),
+        topExpenses, yearRows
+      };
+    }
+
+    function render() {
+      document.getElementById('startDate').value = state.startDate;
+      document.getElementById('endDate').value = state.endDate;
+      document.querySelectorAll('#tabNav .tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === state.activeTab));
+
+      const m = computeModel();
+      document.getElementById('kpiRow').innerHTML = `
+        <div class="kpi income"><label>Tổng thu nhập</label><b style="color:var(--success)">${fmt(m.totalIncome)}</b><small>So với mục tiêu (${fmt(m.tInc)}): <b>${m.tInc ? (m.totalIncome / m.tInc).toFixed(2) + 'x' : '—'}</b></small></div>
+        <div class="kpi expense"><label>Tổng chi phí</label><b style="color:var(--warning)">${fmt(m.totalExpense)}</b><small>So với ngân sách (${fmt(m.tExp)}): <b>${m.tExp ? (m.totalExpense / m.tExp).toFixed(2) + 'x' : '—'}</b></small></div>
+        <div class="kpi debt"><label>Công nợ ròng (Thu - Trả)</label><b style="color:var(--danger)">${fmt(m.netDebt)}</b><small>Trả: ${fmt(m.totalPayable)} · Thu: ${fmt(m.totalReceivable)}</small></div>
+        <div class="kpi invest"><label>Tiết kiệm & Đầu tư</label><b style="color:var(--accent)">${fmt(m.totalInvest)}</b><small>So với mục tiêu (${fmt(m.tInv)}): <b>${m.tInv ? (m.totalInvest / m.tInv).toFixed(2) + 'x' : '—'}</b></small></div>
+        <div class="kpi rem"><label>Còn lại (Số dư đầu kỳ - Chi)</label><b>${fmt(m.remaining)}</b><small>Số dư đầu kỳ: ${fmt(m.totalOpening)} · Dòng tiền ròng: ${fmt(m.totalIncome - m.totalExpense)}</small></div>
+      `;
+
+      const root = document.getElementById('viewRoot');
+      if (state.activeTab === 'overview') renderOverview(root, m);
+      else if (state.activeTab === 'yearview') renderYearView(root, m);
+      else if (state.activeTab === 'ledger') renderLedger(root, m);
+      else renderTargets(root);
+    }
+
+    function svgDonut(segments, centerLabel, centerVal) {
+      const total = segments.reduce((a, s) => a + Math.max(0, s.val), 0);
+      if (!total) return '<div style="color:var(--text-muted);font-size:13px">Chưa đủ dữ liệu vẽ biểu đồ tròn.</div>';
+      const r = 46, c = 2 * Math.PI * r;
+      let offset = 0;
+      const arcs = segments.filter((s) => s.val > 0).map((s) => {
+        const len = (s.val / total) * c;
+        const el = `<circle cx="60" cy="60" r="${r}" fill="none" stroke="${s.color}" stroke-width="18" stroke-dasharray="${len.toFixed(2)} ${c.toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 60 60)"/>`;
+        offset += len;
+        return el;
+      }).join('');
+      const legend = segments.map((s) => {
+        const p = total ? ((s.val / total) * 100).toFixed(1) : '0.0';
+        return `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px"><span style="display:inline-flex;align-items:center;gap:6px"><i style="width:9px;height:9px;border-radius:2px;background:${s.color};display:inline-block"></i>${esc(s.label)}</span><b>${p}%</b></div>`;
+      }).join('');
+      return `
+        <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+          <svg viewBox="0 0 120 120" style="width:116px;height:116px;flex:none">
+            <circle cx="60" cy="60" r="${r}" fill="none" stroke="#e2e8f0" stroke-width="18"/>
+            ${arcs}
+            <text x="60" y="57" text-anchor="middle" font-size="9.5" fill="#64748b">${esc(centerLabel)}</text>
+            <text x="60" y="70" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f172a">${esc(centerVal)}</text>
+          </svg>
+          <div style="flex:1;min-width:140px;display:flex;flex-direction:column;gap:5px">${legend}</div>
+        </div>
+      `;
+    }
+
+    function svgHorizontalBars(rows, color) {
+      const top = rows.filter((r) => r.actual > 0).slice(0, 7);
+      if (!top.length) return '<div style="color:var(--text-muted);font-size:13px">Chưa có số liệu trong kỳ lọc.</div>';
+      const max = Math.max(1, ...top.map((r) => r.actual));
+      return top.map((r) => {
+        const w = Math.max(2, Math.round((r.actual / max) * 100));
+        return `
+          <div style="margin-bottom:8px">
+            <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:2px">
+              <span>${esc(r.name)}</span><b>${fmt(r.actual)}</b>
+            </div>
+            <div style="height:7px;background:var(--surface-alt);border-radius:99px;overflow:hidden">
+              <div style="height:100%;width:${w}%;background:${color}"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderOverview(root, m) {
+      const renderTable = (rows, colTarget = 'Mục tiêu') => `
+        <table><thead><tr><th>Danh mục</th><th class="num">${colTarget}</th><th class="num">Thực tế</th><th class="num">Chênh lệch</th></tr></thead>
+        <tbody>${rows.map((r) => `
+          <tr>
+            <td>${esc(r.name)}</td>
+            <td class="num">${fmt(r.target)}</td>
+            <td class="num"><b>${fmt(r.actual)}</b></td>
+            <td class="num" style="color:${r.diff >= 0 ? 'var(--success)' : 'var(--danger)'}">${r.diff >= 0 ? '+' : ''}${fmt(r.diff)}</td>
+          </tr>`).join('')}
+        </tbody></table>
+      `;
+
+      const expPalette = ['#b45309', '#d97706', '#0f766e', '#1d4ed8', '#7c3aed', '#64748b'];
+      const topExpSegs = m.expRows.filter((r) => r.actual > 0).slice(0, 5).map((r, i) => ({ label: r.name, val: r.actual, color: expPalette[i] }));
+      const otherExpSum = m.expRows.filter((r) => r.actual > 0).slice(5).reduce((a, b) => a + b.actual, 0);
+      if (otherExpSum > 0) topExpSegs.push({ label: 'Khác', val: otherExpSum, color: expPalette[5] });
+
+      root.innerHTML = `
+        <div class="grid-2">
+          <div class="panel">
+            <h2>THU NHẬP (Mục tiêu vs Thực tế) <span class="pill ok">Chủ động ${pct(m.activeIncome, m.totalIncome).toFixed(1)}% · Khác ${pct(m.otherIncome, m.totalIncome).toFixed(1)}%</span></h2>
+            ${renderTable(m.incRows, 'Mục tiêu')}
+            <div class="split-metric">
+              <div class="mini-box"><span>Thu nhập chủ động</span><b>${fmt(m.activeIncome)}</b></div>
+              <div class="mini-box"><span>Thu nhập khác / Đầu tư</span><b>${fmt(m.otherIncome)}</b></div>
+            </div>
+          </div>
+          <div class="panel">
+            <h2>Biểu đồ Tròn: Cơ cấu Chi tiêu & An toàn Đầu tư</h2>
+            <div class="grid-2" style="margin-bottom:10px">
+              ${svgDonut(topExpSegs, 'Tổng chi', (m.totalExpense / 1e6).toFixed(1) + 'M')}
+              ${svgDonut([
+                { label: 'Đầu tư An toàn', val: m.safeInv, color: '#15803d' },
+                { label: 'Đầu tư Rủi ro', val: m.riskInv, color: '#b45309' }
+              ], 'Đầu tư', (m.totalInvest / 1e6).toFixed(0) + 'M')}
+            </div>
+            <h2 style="margin-top:8px">Top Hạng mục Chi tiêu (Thanh ngang)</h2>
+            ${svgHorizontalBars(m.expRows, '#b45309')}
+            <div class="split-metric">
+              <div class="mini-box"><span>Chi thiết yếu</span><b>${fmt(m.essentialExp)}</b></div>
+              <div class="mini-box"><span>Chi khác / Trả nợ</span><b>${fmt(m.otherExp)}</b></div>
+              <div class="mini-box"><span>Chi phí / Thu nhập</span><b>${pct(m.totalExpense, m.totalIncome).toFixed(1)}%</b></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="panel">
+            <h2>CHI PHÍ CHI TIẾT (Dự định vs Thực tế)</h2>
+            ${renderTable(m.expRows, 'Dự định')}
+          </div>
+          <div class="panel">
+            <h2>Top 12 Khoản Chi Cần Chú Ý Trong Kỳ</h2>
+            <table><thead><tr><th>#</th><th>Ngày</th><th>Danh mục</th><th class="num">Số tiền</th></tr></thead>
+            <tbody>${m.topExpenses.map((e, i) => `
+              <tr><td><b>${i + 1}</b></td><td>${esc(e.date)}</td><td>${esc(e.name)}</td><td class="num" style="color:var(--danger)"><b>${fmt(e.amount)}</b></td></tr>
+            `).join('')}</tbody></table>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <h2>CÔNG NỢ <span class="pill bad">Công nợ chiếm ${pct(m.totalPayable, m.totalIncome).toFixed(0)}% thu nhập</span></h2>
+            ${renderTable(m.debtRows, 'Dự định')}
+          </div>
+          <div class="panel">
+            <h2>TIẾT KIỆM & ĐẦU TƯ <span class="pill ok">An toàn ${pct(m.safeInv, m.totalInvest).toFixed(1)}% · Rủi ro ${pct(m.riskInv, m.totalInvest).toFixed(1)}%</span></h2>
+            ${renderTable(m.invRows, 'Mục tiêu')}
+            <div class="split-metric">
+              <div class="mini-box"><span>An toàn</span><b style="color:var(--success)">${fmt(m.safeInv)}</b></div>
+              <div class="mini-box"><span>Rủi ro</span><b style="color:var(--warning)">${fmt(m.riskInv)}</b></div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function svgLineChart(rows) {
+      if (!rows.length) return '<div style="color:var(--text-muted);font-size:13px">Chưa có dữ liệu theo tháng.</div>';
+      const vals = rows.flatMap((r) => [r.mNetWorth, r.mCumCash]);
+      const minV = Math.min(0, ...vals);
+      const maxV = Math.max(1, ...vals);
+      const span = Math.max(1, maxV - minV);
+      const w = 680, h = 210, padL = 54, padR = 20, padT = 18, padB = 30;
+      const plotW = w - padL - padR, plotH = h - padT - padB;
+      const xPos = (i) => padL + (rows.length === 1 ? plotW / 2 : (i / (rows.length - 1)) * plotW);
+      const yPos = (v) => padT + ((maxV - v) / span) * plotH;
+      const ptsNW = rows.map((r, i) => `${xPos(i).toFixed(1)},${yPos(r.mNetWorth).toFixed(1)}`).join(' ');
+      const ptsCash = rows.map((r, i) => `${xPos(i).toFixed(1)},${yPos(r.mCumCash).toFixed(1)}`).join(' ');
+      const yZero = yPos(0).toFixed(1);
+      return `
+        <svg viewBox="0 0 ${w} ${h}" style="width:100%;max-width:860px;height:auto;display:block">
+          <line x1="${padL}" y1="${yZero}" x2="${w - padR}" y2="${yZero}" stroke="#cbd5e1" stroke-dasharray="4 3"/>
+          <polyline fill="none" stroke="#15803d" stroke-width="2.5" points="${ptsNW}"/>
+          <polyline fill="none" stroke="#1d4ed8" stroke-width="2.5" points="${ptsCash}"/>
+          ${rows.map((r, i) => {
+            const x = xPos(i).toFixed(1);
+            const showLbl = rows.length <= 12 || i % 2 === 0;
+            return `
+              <circle cx="${x}" cy="${yPos(r.mNetWorth).toFixed(1)}" r="3.5" fill="#15803d"><title>${r.label} · Net Worth: ${fmt(r.mNetWorth)}</title></circle>
+              <circle cx="${x}" cy="${yPos(r.mCumCash).toFixed(1)}" r="3.5" fill="#1d4ed8"><title>${r.label} · Cashflow tích lũy: ${fmt(r.mCumCash)}</title></circle>
+              ${showLbl ? `<text x="${x}" y="${h - 8}" text-anchor="middle" font-size="10" fill="#475569">${r.mo}/${String(r.yr).slice(2)}</text>` : ''}
+            `;
+          }).join('')}
+          <text x="${padL - 6}" y="${padT + 8}" text-anchor="end" font-size="10" fill="#64748b">${Math.round(maxV / 1e6)}M</text>
+          <text x="${padL - 6}" y="${yZero}" text-anchor="end" font-size="10" fill="#64748b">0</text>
+        </svg>
+      `;
+    }
+
+    function renderYearView(root, m) {
+      const activeMonths = m.yearRows.filter((r) => r.mOpen > 0 || r.mExp > 0 || r.mInc > 0);
+      const maxFlow = Math.max(1, ...activeMonths.map((r) => Math.max(r.mOpen, r.mExp, Math.abs(r.mFlow))));
+      const lineSlice = m.yearRows.slice(0, 12);
+
+      root.innerHTML = `
+        <div class="grid-2">
+          <div class="panel">
+            <h2>TÀI SẢN RÒNG (Net Worth)</h2>
+            <p style="font-size:13px;color:var(--text-muted);margin-top:0">Công thức: Tiết kiệm / Đầu tư (${fmt(m.totalInvest)}) − Nợ phải trả (${fmt(m.totalPayable)})</p>
+            <div style="font-size:28px;font-weight:800;color:${m.netWorth >= 0 ? 'var(--success)' : 'var(--danger)'}">${fmt(m.netWorth)}</div>
+          </div>
+          <div class="panel">
+            <h2>DÒNG TIỀN TỔNG KỲ (Cashflow)</h2>
+            <p style="font-size:13px;color:var(--text-muted);margin-top:0">Công thức: Thu nhập (${fmt(m.totalIncome)}) − Chi phí (${fmt(m.totalExpense)}) + Công nợ (${fmt(m.netDebt)})</p>
+            <div style="font-size:28px;font-weight:800;color:${m.cashflow >= 0 ? 'var(--accent)' : 'var(--danger)'}">${fmt(m.cashflow)}</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <h2>Biểu đồ Cột: Chi tiêu & Số dư đầu kỳ theo tháng</h2>
+            <svg viewBox="0 0 700 220" style="width:100%;max-width:860px;height:auto;display:block">
+              <line x1="40" y1="185" x2="680" y2="185" stroke="#cbd5e1"/>
+              ${activeMonths.map((r, i) => {
+                const bw = Math.max(36, Math.floor(600 / Math.max(1, activeMonths.length)));
+                const x = 50 + i * bw;
+                const hOpen = Math.round((140 * r.mOpen) / maxFlow);
+                const hExp = Math.round((140 * r.mExp) / maxFlow);
+                return `
+                  <rect x="${x}" y="${185 - hOpen}" width="16" height="${Math.max(2, hOpen)}" fill="#1d4ed8" rx="3"/>
+                  <rect x="${x + 18}" y="${185 - hExp}" width="16" height="${Math.max(2, hExp)}" fill="#b45309" rx="3"/>
+                  <text x="${x + 17}" y="205" text-anchor="middle" font-size="11" fill="#475569">${r.label}</text>
+                `;
+              }).join('')}
+            </svg>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:6px">Xanh dương: Số dư đầu kỳ · Cam: Chi tiêu tháng</div>
+          </div>
+
+          <div class="panel">
+            <h2>Biểu đồ Đường: Tài sản ròng & Dòng tiền tích lũy (2025)</h2>
+            ${svgLineChart(lineSlice)}
+            <div style="font-size:12px;color:var(--text-muted);margin-top:6px">Xanh lá: Tài sản ròng tích lũy · Xanh dương: Dòng tiền tích lũy</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>Year View — Chi tiết theo tháng (2025 – 2026)</h2>
+          <div style="overflow-x:auto">
+            <table><thead><tr><th>Tháng + Năm</th><th class="num">Số dư đầu kỳ</th><th class="num">Thu nhập</th><th class="num">Chi tiêu tháng</th><th class="num">Dòng tiền tháng</th></tr></thead>
+            <tbody>${m.yearRows.map((r) => `
+              <tr>
+                <td><b>${r.label}</b></td>
+                <td class="num">${fmt(r.mOpen)}</td>
+                <td class="num" style="color:var(--success)">${fmt(r.mInc)}</td>
+                <td class="num" style="color:var(--warning)">${fmt(r.mExp)}</td>
+                <td class="num"><b>${fmt(r.mFlow)}</b></td>
+              </tr>`).join('')}
+            </tbody></table>
+          </div>
+        </div>
+      `;
+    }
+
+    let editingTx = null;
+    let editingTgId = null;
+    let editingObId = null;
+
+    function parseCsvRows(text) {
+      const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      const splitLine = (line) => {
+        const out = []; let cur = '', inQ = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"') inQ = !inQ;
+          else if (ch === ',' && !inQ) { out.push(cur.trim()); cur = ''; }
+          else cur += ch;
+        }
+        out.push(cur.trim());
+        return out;
+      };
+      const rows = lines.map(splitLine);
+      if (rows.length && /ngày|date/i.test(rows[0][0] || '')) rows.shift();
+      return rows.filter((r) => /^\d{4}-\d{2}-\d{2}$/.test(r[0] || '') && Number(String(r[1] || '').replace(/[^\d.-]/g, '')) > 0);
+    }
+
+    function renderLedger(root, m) {
+      const cfg = {
+        income: { title: 'THẺ THU NHẬP', key: 'incomes', group: 'Thu nhập', items: state.incomes },
+        expense: { title: 'THẺ CHI TIÊU (Kèm Rank tự động)', key: 'expenses', group: 'Chi tiêu', items: state.expenses },
+        debt: { title: 'THẺ NỢ', key: 'debts', group: 'Công nợ', items: state.debts },
+        invest: { title: 'THẺ TIẾT KIỆM & ĐẦU TƯ', key: 'investments', group: 'Tiết kiệm/ Đầu tư', items: state.investments }
+      }[state.ledgerTab];
+
+      const catOptions = DICTIONARY.filter((d) => d.group === cfg.group).map((d) => d.name);
+      const rankedMap = new Map([...state.expenses].sort((a, b) => b.amount - a.amount).map((x, i) => [x.id, i + 1]));
+      const isInv = state.ledgerTab === 'invest';
+
+      root.innerHTML = `
+        <div class="panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="tab ${state.ledgerTab === 'expense' ? 'active' : ''}" data-ltab="expense">Thẻ Chi Tiêu (${state.expenses.length})</button>
+              <button class="tab ${state.ledgerTab === 'income' ? 'active' : ''}" data-ltab="income">Thẻ Thu Nhập (${state.incomes.length})</button>
+              <button class="tab ${state.ledgerTab === 'debt' ? 'active' : ''}" data-ltab="debt">Thẻ Nợ (${state.debts.length})</button>
+              <button class="tab ${state.ledgerTab === 'invest' ? 'active' : ''}" data-ltab="invest">Thẻ Tiết Kiệm & Đầu Tư (${state.investments.length})</button>
+            </div>
+            <label class="btn sm" title="Định dạng CSV: YYYY-MM-DD,Số tiền,Danh mục,Ghi chú">Nhập CSV vào thẻ này<input type="file" id="csvIn" accept=".csv" hidden></label>
+          </div>
+
+          <form class="form-inline" style="${isInv ? 'grid-template-columns:130px 140px 1fr 120px 1fr auto' : ''}" id="addLedgerForm">
+            <div><label>Ngày</label><input type="date" class="field" id="txDate" value="${esc(state.endDate || '2025-07-15')}" required></div>
+            <div><label>Số tiền (VND)</label><input type="number" class="field" id="txAmt" min="1" placeholder="500000" required></div>
+            <div><label>Danh mục (${cfg.group})</label><select class="field" id="txCat">${catOptions.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join('')}</select></div>
+            ${isInv ? `<div><label>Phân loại</label><select class="field" id="txRisk"><option value="safe">An toàn</option><option value="risk">Rủi ro</option></select></div>` : ''}
+            <div><label>Ghi chú</label><input class="field" id="txNote" placeholder="Ghi chú..."></div>
+            <button class="btn primary" type="submit">+ Ghi sổ</button>
+          </form>
+
+          <div style="overflow-x:auto">
+            <table>
+              <thead><tr><th>Ngày</th><th>Danh mục</th><th>Hạng mục phụ</th>${isInv ? '<th>Mức độ</th>' : ''}<th>Ghi chú</th><th class="num">Số tiền</th>${cfg.key === 'expenses' ? '<th>Rank</th>' : ''}<th>Thao tác</th></tr></thead>
+              <tbody>
+                ${[...cfg.items].sort((a, b) => b.date.localeCompare(a.date)).map((x) => {
+                  const riskVal = x.riskLevel || ((x.note || '').toLowerCase().includes('rủi ro') ? 'risk' : 'safe');
+                  if (editingTx && editingTx.key === cfg.key && editingTx.id === x.id) {
+                    return `
+                      <tr style="background:#f8fafc">
+                        <td><input type="date" class="field" id="edTxDate" value="${esc(x.date)}"></td>
+                        <td><select class="field" id="edTxCat">${catOptions.map((c) => `<option value="${esc(c)}" ${c === x.name ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></td>
+                        <td><span class="pill">${esc(x.subGroup)}</span></td>
+                        ${isInv ? `<td><select class="field" id="edTxRisk"><option value="safe" ${riskVal === 'safe' ? 'selected' : ''}>An toàn</option><option value="risk" ${riskVal === 'risk' ? 'selected' : ''}>Rủi ro</option></select></td>` : ''}
+                        <td><input class="field" id="edTxNote" value="${esc(x.note || '')}"></td>
+                        <td><input type="number" class="field num" id="edTxAmt" min="1" value="${Number(x.amount)}" style="width:120px"></td>
+                        ${cfg.key === 'expenses' ? `<td>#${rankedMap.get(x.id)}</td>` : ''}
+                        <td style="white-space:nowrap">
+                          <button class="btn sm primary" data-save-tx="${cfg.key}:${x.id}">Lưu</button>
+                          <button class="btn sm" data-cancel-tx="1">Hủy</button>
+                        </td>
+                      </tr>
+                    `;
+                  }
+                  return `
+                    <tr>
+                      <td>${esc(x.date)}</td>
+                      <td><b>${esc(x.name)}</b></td>
+                      <td><span class="pill">${esc(x.subGroup)}</span></td>
+                      ${isInv ? `<td><span class="pill ${riskVal === 'risk' ? 'bad' : 'ok'}">${riskVal === 'risk' ? 'Rủi ro' : 'An toàn'}</span></td>` : ''}
+                      <td>${esc(x.note)}</td>
+                      <td class="num"><b>${fmt(x.amount)}</b></td>
+                      ${cfg.key === 'expenses' ? `<td>#${rankedMap.get(x.id)}</td>` : ''}
+                      <td style="white-space:nowrap">
+                        <button class="btn sm" data-edit-tx="${cfg.key}:${x.id}">Sửa</button>
+                        <button class="btn sm danger" data-del-tx="${cfg.key}:${x.id}">Xóa</button>
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      root.querySelectorAll('[data-ltab]').forEach((b) => { b.onclick = () => { editingTx = null; state.ledgerTab = b.dataset.ltab; saveState(); }; });
+      document.getElementById('csvIn').onchange = async (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        const rows = parseCsvRows(await f.text());
+        if (!rows.length) { alert('Không tìm thấy dòng hợp lệ (định dạng: YYYY-MM-DD,Số tiền,Danh mục,Ghi chú).'); return; }
+        rows.forEach((r, idx) => {
+          const cat = catOptions.includes(r[2]) ? r[2] : catOptions[0];
+          const note = r[3] || '';
+          const rec = {
+            id: cfg.key[0] + '_csv_' + Date.now() + '_' + idx,
+            date: r[0],
+            amount: Number(String(r[1]).replace(/[^\d.-]/g, '')),
+            name: cat,
+            subGroup: subGroupOf(cfg.group, cat),
+            note
+          };
+          if (isInv) rec.riskLevel = note.toLowerCase().includes('rủi ro') ? 'risk' : 'safe';
+          state[cfg.key].push(rec);
+        });
+        saveState(`Đã nhập ${rows.length} giao dịch từ CSV vào ${cfg.title}`);
+      };
+      document.getElementById('addLedgerForm').onsubmit = (e) => {
+        e.preventDefault();
+        const cat = document.getElementById('txCat').value;
+        const rec = {
+          id: cfg.key[0] + '_' + Date.now(),
+          date: document.getElementById('txDate').value,
+          amount: Number(document.getElementById('txAmt').value),
+          name: cat,
+          subGroup: subGroupOf(cfg.group, cat),
+          note: document.getElementById('txNote').value.trim()
+        };
+        if (isInv) rec.riskLevel = document.getElementById('txRisk').value;
+        state[cfg.key].push(rec);
+        saveState('Đã thêm giao dịch vào ' + cfg.title);
+      };
+      root.querySelectorAll('[data-edit-tx]').forEach((b) => {
+        b.onclick = () => { const [k, id] = b.dataset.editTx.split(':'); editingTx = { key: k, id }; render(); };
+      });
+      root.querySelectorAll('[data-cancel-tx]').forEach((b) => { b.onclick = () => { editingTx = null; render(); }; });
+      root.querySelectorAll('[data-save-tx]').forEach((b) => {
+        b.onclick = () => {
+          const [k, id] = b.dataset.saveTx.split(':');
+          const row = state[k].find((x) => x.id === id);
+          if (!row) return;
+          const dt = document.getElementById('edTxDate').value;
+          const amt = Number(document.getElementById('edTxAmt').value);
+          const cat = document.getElementById('edTxCat').value;
+          if (!dt || !(amt > 0)) return;
+          row.date = dt;
+          row.amount = amt;
+          row.name = cat;
+          row.subGroup = subGroupOf(cfg.group, cat);
+          row.note = document.getElementById('edTxNote').value.trim();
+          if (isInv) row.riskLevel = document.getElementById('edTxRisk').value;
+          editingTx = null;
+          saveState('Đã cập nhật giao dịch');
+        };
+      });
+      root.querySelectorAll('[data-del-tx]').forEach((b) => {
+        b.onclick = () => {
+          const [k, id] = b.dataset.delTx.split(':');
+          state[k] = state[k].filter((x) => x.id !== id);
+          saveState('Đã xóa giao dịch');
+        };
+      });
+    }
+
+    function renderTargets(root) {
+      root.innerHTML = `
+        <div class="grid-2">
+          <div class="panel">
+            <h2>THẺ MỤC TIÊU (${state.targets.length} mục tiêu)</h2>
+            <form class="form-inline" style="grid-template-columns:130px 1fr 1fr auto" id="addTargetForm">
+              <div><label>Ngày</label><input type="date" class="field" id="tgDate" value="2025-07-01" required></div>
+              <div><label>Danh mục</label><select class="field" id="tgCat">${DICTIONARY.map((d) => `<option value="${esc(d.group)}|${esc(d.name)}">${esc(d.group)} · ${esc(d.name)}</option>`).join('')}</select></div>
+              <div><label>Số tiền mục tiêu</label><input type="number" class="field" id="tgAmt" required></div>
+              <button class="btn primary" type="submit">+ Thêm</button>
+            </form>
+            <table><thead><tr><th>Ngày</th><th>Mục tiêu</th><th>Hạng mục</th><th class="num">Số tiền</th><th>Thao tác</th></tr></thead>
+            <tbody>${state.targets.map((t) => {
+              if (editingTgId === t.id) {
+                return `
+                  <tr style="background:#f8fafc">
+                    <td><input type="date" class="field" id="edTgDate" value="${esc(t.date)}"></td>
+                    <td colspan="2"><select class="field" id="edTgCat">${DICTIONARY.map((d) => `<option value="${esc(d.group)}|${esc(d.name)}" ${d.group === t.group && d.name === t.name ? 'selected' : ''}>${esc(d.group)} · ${esc(d.name)}</option>`).join('')}</select></td>
+                    <td><input type="number" class="field num" id="edTgAmt" value="${Number(t.amount)}" style="width:120px"></td>
+                    <td style="white-space:nowrap"><button class="btn sm primary" data-save-tg="${t.id}">Lưu</button> <button class="btn sm" data-cancel-tg="1">Hủy</button></td>
+                  </tr>
+                `;
+              }
+              return `
+                <tr><td>${esc(t.date)}</td><td><b>${esc(t.name)}</b></td><td>${esc(t.group)}</td><td class="num">${fmt(t.amount)}</td>
+                <td style="white-space:nowrap"><button class="btn sm" data-edit-tg="${t.id}">Sửa</button> <button class="btn sm danger" data-del-tg="${t.id}">Xóa</button></td></tr>
+              `;
+            }).join('')}
+            </tbody></table>
+          </div>
+
+          <div class="panel">
+            <h2>SỐ DƯ ĐẦU KÌ</h2>
+            <form class="form-inline" style="grid-template-columns:130px 1fr 1fr auto" id="addObForm">
+              <div><label>Ngày đầu kỳ</label><input type="date" class="field" id="obDate" value="2025-09-01" required></div>
+              <div><label>Số dư</label><input type="number" class="field" id="obAmt" required></div>
+              <div><label>Ghi chú</label><input class="field" id="obNote"></div>
+              <button class="btn primary" type="submit">+ Lưu</button>
+            </form>
+            <table><thead><tr><th>Ngày</th><th class="num">Số dư đầu kỳ</th><th>Ghi chú</th><th>Thao tác</th></tr></thead>
+            <tbody>${state.openingBalances.map((o) => {
+              if (editingObId === o.id) {
+                return `
+                  <tr style="background:#f8fafc">
+                    <td><input type="date" class="field" id="edObDate" value="${esc(o.date)}"></td>
+                    <td><input type="number" class="field num" id="edObAmt" value="${Number(o.amount)}" style="width:130px"></td>
+                    <td><input class="field" id="edObNote" value="${esc(o.note || '')}"></td>
+                    <td style="white-space:nowrap"><button class="btn sm primary" data-save-ob="${o.id}">Lưu</button> <button class="btn sm" data-cancel-ob="1">Hủy</button></td>
+                  </tr>
+                `;
+              }
+              return `
+                <tr><td>${esc(o.date)}</td><td class="num"><b>${fmt(o.amount)}</b></td><td>${esc(o.note)}</td>
+                <td style="white-space:nowrap"><button class="btn sm" data-edit-ob="${o.id}">Sửa</button> <button class="btn sm danger" data-del-ob="${o.id}">Xóa</button></td></tr>
+              `;
+            }).join('')}
+            </tbody></table>
+
+            <h2 style="margin-top:20px">Từ điển Hạng mục & Định nghĩa (${DICTIONARY.length})</h2>
+            <div style="max-height:260px;overflow-y:auto">
+              <table><thead><tr><th>Hạng mục</th><th>Loại</th><th>Danh mục</th><th>Định nghĩa</th></tr></thead>
+              <tbody>${DICTIONARY.map((d) => `<tr><td>${esc(d.group)}</td><td>${esc(d.subGroup)}</td><td><b>${esc(d.name)}</b></td><td>${esc(d.def)}</td></tr>`).join('')}</tbody></table>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('addTargetForm').onsubmit = (e) => {
+        e.preventDefault();
+        const [group, name] = document.getElementById('tgCat').value.split('|');
+        state.targets.push({ id: 'tg_' + Date.now(), date: document.getElementById('tgDate').value, amount: Number(document.getElementById('tgAmt').value), name, subGroup: subGroupOf(group, name), group, note: '' });
+        saveState('Đã thêm mục tiêu');
+      };
+      document.getElementById('addObForm').onsubmit = (e) => {
+        e.preventDefault();
+        state.openingBalances.push({ id: 'ob_' + Date.now(), date: document.getElementById('obDate').value, amount: Number(document.getElementById('obAmt').value), note: document.getElementById('obNote').value.trim() });
+        saveState('Đã thêm số dư đầu kỳ');
+      };
+      root.querySelectorAll('[data-edit-tg]').forEach((b) => { b.onclick = () => { editingTgId = b.dataset.editTg; render(); }; });
+      root.querySelectorAll('[data-cancel-tg]').forEach((b) => { b.onclick = () => { editingTgId = null; render(); }; });
+      root.querySelectorAll('[data-save-tg]').forEach((b) => {
+        b.onclick = () => {
+          const row = state.targets.find((x) => x.id === b.dataset.saveTg);
+          if (!row) return;
+          const [group, name] = document.getElementById('edTgCat').value.split('|');
+          row.date = document.getElementById('edTgDate').value;
+          row.amount = Number(document.getElementById('edTgAmt').value);
+          row.group = group; row.name = name; row.subGroup = subGroupOf(group, name);
+          editingTgId = null;
+          saveState('Đã cập nhật mục tiêu');
+        };
+      });
+      root.querySelectorAll('[data-del-tg]').forEach((b) => { b.onclick = () => { state.targets = state.targets.filter((x) => x.id !== b.dataset.delTg); saveState(); }; });
+      root.querySelectorAll('[data-edit-ob]').forEach((b) => { b.onclick = () => { editingObId = b.dataset.editOb; render(); }; });
+      root.querySelectorAll('[data-cancel-ob]').forEach((b) => { b.onclick = () => { editingObId = null; render(); }; });
+      root.querySelectorAll('[data-save-ob]').forEach((b) => {
+        b.onclick = () => {
+          const row = state.openingBalances.find((x) => x.id === b.dataset.saveOb);
+          if (!row) return;
+          row.date = document.getElementById('edObDate').value;
+          row.amount = Number(document.getElementById('edObAmt').value);
+          row.note = document.getElementById('edObNote').value.trim();
+          editingObId = null;
+          saveState('Đã cập nhật số dư đầu kỳ');
+        };
+      });
+      root.querySelectorAll('[data-del-ob]').forEach((b) => { b.onclick = () => { state.openingBalances = state.openingBalances.filter((x) => x.id !== b.dataset.delOb); saveState(); }; });
+    }
+
+    document.querySelectorAll('#tabNav .tab').forEach((b) => { b.onclick = () => { state.activeTab = b.dataset.tab; saveState(); }; });
+    document.getElementById('startDate').onchange = (e) => { state.startDate = e.target.value; saveState(); };
+    document.getElementById('endDate').onchange = (e) => { state.endDate = e.target.value; saveState(); };
+    document.getElementById('btnSample').onclick = () => { state = createSampleState(); saveState('Đã nạp dữ liệu mẫu Finance360'); };
+    document.getElementById('btnEmpty').onclick = () => { if (confirm('Xóa toàn bộ sổ giao dịch để nhập mới từ đầu?')) { state = createEmptyState(); saveState('Đã làm sạch sổ'); } };
+    document.getElementById('btnJsonOut').onclick = () => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
+      a.download = `finance360_backup_${state.startDate}_${state.endDate}.json`;
+      a.click();
+    };
+    document.getElementById('jsonIn').onchange = async (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      try {
+        const obj = JSON.parse(await f.text());
+        if (!obj || !Array.isArray(obj.incomes) || !Array.isArray(obj.expenses)) throw new Error('File JSON không đúng định dạng Finance360.');
+        state = obj; saveState('Đã khôi phục dữ liệu Finance360');
+      } catch (err) { alert(err.message); }
+    };
+    document.getElementById('btnHtmlOut').onclick = () => {
+      const cloneDoc = document.documentElement.cloneNode(true);
+      cloneDoc.querySelector('#embeddedState').textContent = JSON.stringify(state);
+      const html = '<!doctype html>\n' + cloneDoc.outerHTML;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
+      a.download = `finance360_snapshot.html`;
+      a.click();
+    };
+
+    render();
+  </script>
+<footer class="aimo-brand-footer" style="max-width:1460px;margin:0 auto 24px;padding:12px 20px;text-align:center;font-size:12px;color:#64748b;border-top:1px solid #cbd5e1">
+  <strong>AI Mở Studio · Finance360 Pro</strong> — Ứng dụng tài chính cá nhân chạy 100% cục bộ (Zero Telemetry). Dữ liệu lưu trực tiếp trên thiết bị của bạn.
+</footer>
+</body>
+</html>
