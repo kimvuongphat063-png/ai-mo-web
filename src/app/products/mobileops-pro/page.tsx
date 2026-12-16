@@ -173,7 +173,7 @@ export default function MobileOpsProPage() {
       </div>
 
       {/* ── SECTION 1: FLAGSHIP HERO ─────────────────────────────────── */}
-      <section className="relative overflow-hidden rounded-3xl bg-[#111015] border border-[#e5b85c]/40 p-6 sm:p-10 lg:p-12 shadow-[0_24px_60px_rgba(0,0,0,0.45)]">
+      <section className="relative overflow-hidden rounded-3xl bg-[#101420] border border-[#e5b85c]/45 p-6 sm:p-10 lg:p-12 shadow-[0_24px_60px_rgba(0,0,0,0.35)]">
         <div
           className="pointer-events-none absolute -top-28 -right-24 h-96 w-96 rounded-full opacity-25 blur-3xl"
           style={{
@@ -184,7 +184,7 @@ export default function MobileOpsProPage() {
         <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
           <div className="lg:col-span-7 space-y-5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#e5b85c]/15 border border-[#e5b85c]/45 text-[#f6d07a] text-xs font-extrabold uppercase tracking-wide">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#e5b85c]/15 border border-[#e5b85c]/45 mobileops-gold-text text-xs font-extrabold uppercase tracking-wide">
                 <Sparkles className="w-3.5 h-3.5" />
                 Ưu đãi 30 suất tiên phong · Giảm tới 55%
               </span>
@@ -195,7 +195,7 @@ export default function MobileOpsProPage() {
 
             <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-white leading-[1.12]">
               MobileOps Pro —{" "}
-              <span className="text-[#f3c462]">
+              <span className="mobileops-gold-text">
                 Hệ Điều Hành Cửa Hàng Điện Thoại
               </span>
             </h1>
@@ -234,8 +234,7 @@ export default function MobileOpsProPage() {
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
               <a
                 href="#bang-gia"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[#f3c462] hover:bg-[#e5b44e] font-black text-sm whitespace-nowrap transition-all shadow-lg shadow-[#f3c462]/20"
-                style={{ color: "#141008" }}
+                className="mobileops-btn-gold inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl font-black text-sm whitespace-nowrap transition-all shadow-lg shadow-[#f3c462]/20"
               >
                 <span>Xem 3 Gói Giá (từ 890k)</span>
               </a>
@@ -243,10 +242,9 @@ export default function MobileOpsProPage() {
                 href={CONTACT_INFO.hotline.zaloLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 font-bold text-sm whitespace-nowrap transition-all"
-                style={{ color: "#ffffff" }}
+                className="mobileops-btn-dark inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl border font-bold text-sm whitespace-nowrap transition-all"
               >
-                <MessageCircle className="w-4 h-4 text-[#f3c462]" />
+                <MessageCircle className="w-4 h-4" />
                 <span>Nhận Video Demo · Zalo {CONTACT_INFO.hotline.display}</span>
               </a>
             </div>
@@ -273,7 +271,7 @@ export default function MobileOpsProPage() {
       {/* ── SECTION 2: 8 NGHIỆP VỤ CHUẨN NGÀNH MOBILE ────────────────── */}
       <section className="space-y-6">
         <div className="max-w-2xl space-y-2">
-          <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#f3c462]">
+          <span className="text-xs font-mono font-bold uppercase tracking-wider mobileops-gold-text">
             Thiết kế đúng cho ngành điện thoại
           </span>
           <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
@@ -310,7 +308,7 @@ export default function MobileOpsProPage() {
       {/* ── SECTION 3: BẢNG GIÁ 3 GÓI TIÊN PHONG ─────────────────────── */}
       <section id="bang-gia" className="scroll-mt-24 space-y-8">
         <div className="text-center max-w-2xl mx-auto space-y-2.5">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#e5b85c]/15 border border-[#e5b85c]/40 text-[#f6d07a] text-xs font-extrabold uppercase tracking-wide">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#e5b85c]/15 border border-[#e5b85c]/40 mobileops-gold-text text-xs font-extrabold uppercase tracking-wide">
             <Sparkles className="w-3.5 h-3.5" />
             Chương trình 30 shop tiên phong
           </span>
@@ -329,7 +327,7 @@ export default function MobileOpsProPage() {
               key={tier.id}
               className={`rounded-3xl p-6 sm:p-7 flex flex-col justify-between gap-6 border transition-all ${
                 tier.highlight
-                  ? "bg-[#121117] text-white border-[#f3c462] shadow-[0_20px_50px_rgba(243,196,98,0.18)] ring-1 ring-[#f3c462]/40"
+                  ? "bg-[#101420] text-white border-[#f3c462] shadow-[0_20px_50px_rgba(243,196,98,0.18)] ring-2 ring-[#f3c462]/50"
                   : "bg-[#121826] text-white border-white/10 shadow-sm"
               }`}
             >
@@ -338,7 +336,7 @@ export default function MobileOpsProPage() {
                   <span
                     className={`inline-block px-2.5 py-1 rounded-full text-[10.5px] font-extrabold uppercase tracking-wider ${
                       tier.highlight
-                        ? "bg-[#f3c462]/20 text-[#f6d07a] border border-[#f3c462]/40"
+                        ? "bg-[#f3c462]/20 mobileops-gold-text border border-[#f3c462]/45"
                         : "bg-white/10 text-slate-200 border border-white/10"
                     }`}
                   >
@@ -358,7 +356,7 @@ export default function MobileOpsProPage() {
                   <div className="mt-1 flex items-baseline gap-1.5">
                     <span
                       className={`text-3xl sm:text-4xl font-black tracking-tight ${
-                        tier.highlight ? "text-[#f3c462]" : "text-white"
+                        tier.highlight ? "mobileops-gold-text" : "text-white"
                       }`}
                     >
                       {tier.price}
@@ -393,14 +391,9 @@ export default function MobileOpsProPage() {
                 rel="noopener noreferrer"
                 className={`w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl font-black text-sm transition-all ${
                   tier.highlight
-                    ? "bg-[#f3c462] hover:bg-[#e5b44e] shadow-lg shadow-[#f3c462]/20"
-                    : "hover:opacity-90 border border-[#f3c462]/35"
+                    ? "mobileops-btn-gold shadow-lg shadow-[#f3c462]/20"
+                    : "mobileops-btn-dark border"
                 }`}
-                style={
-                  tier.highlight
-                    ? { color: "#141008" }
-                    : { backgroundColor: "#1e293b", color: "#ffffff" }
-                }
               >
                 <MessageCircle className="w-4 h-4 shrink-0" />
                 <span>{tier.cta}</span>
@@ -412,8 +405,8 @@ export default function MobileOpsProPage() {
 
       {/* ── SECTION 4: SO SÁNH & FAQ ─────────────────────────────────── */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <div className="lg:col-span-5 rounded-3xl bg-[#111015] border border-[#e5b85c]/30 p-6 sm:p-8 text-white space-y-4">
-          <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#f3c462]">
+        <div className="lg:col-span-5 rounded-3xl bg-[#101420] border border-[#e5b85c]/40 p-6 sm:p-8 text-white space-y-4">
+          <span className="text-xs font-mono font-bold uppercase tracking-wider mobileops-gold-text">
             Vì sao chủ shop mobile chuyển sang MobileOps Pro?
           </span>
           <h2 className="text-xl sm:text-2xl font-black leading-snug text-white">
@@ -439,18 +432,16 @@ export default function MobileOpsProPage() {
               href={CONTACT_INFO.hotline.zaloLink}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#f3c462] hover:bg-[#e5b44e] font-black text-xs sm:text-sm"
-              style={{ color: "#141008" }}
+              className="mobileops-btn-gold flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl font-black text-xs sm:text-sm"
             >
               <MessageCircle className="w-4 h-4" />
               <span>Nhắn Zalo nhận Video Demo</span>
             </a>
             <a
               href={CONTACT_INFO.hotline.telLink}
-              className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 font-bold text-xs sm:text-sm"
-              style={{ color: "#ffffff" }}
+              className="mobileops-btn-dark inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl border font-bold text-xs sm:text-sm"
             >
-              <Phone className="w-4 h-4 text-[#f3c462]" />
+              <Phone className="w-4 h-4" />
               <span>{CONTACT_INFO.hotline.display}</span>
             </a>
           </div>

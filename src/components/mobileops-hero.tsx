@@ -13,7 +13,7 @@ import { CONTACT_INFO } from "@/lib/organization";
 export function MobileOpsHero() {
   return (
     <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-8 sm:pt-10">
-      <div className="relative overflow-hidden rounded-3xl bg-[#111015] border border-[#e5b85c]/40 p-6 sm:p-10 shadow-[0_24px_60px_rgba(0,0,0,0.45)]">
+      <div className="relative overflow-hidden rounded-3xl bg-[#101420] border border-[#e5b85c]/45 p-6 sm:p-10 shadow-[0_24px_60px_rgba(0,0,0,0.35)]">
         {/* Ambient gold glow */}
         <div
           className="pointer-events-none absolute -top-24 -right-24 h-80 w-80 rounded-full opacity-25 blur-3xl"
@@ -32,7 +32,7 @@ export function MobileOpsHero() {
           {/* Left: Sales Copy & 3-Tier Price Teaser */}
           <div className="lg:col-span-7 space-y-5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#e5b85c]/15 border border-[#e5b85c]/45 text-[#f6d07a] text-xs font-extrabold tracking-wide uppercase">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#e5b85c]/15 border border-[#e5b85c]/45 mobileops-gold-text text-xs font-extrabold tracking-wide uppercase">
                 <Sparkles className="w-3.5 h-3.5" />
                 Sản phẩm chủ lực · Ưu đãi 30 suất tiên phong
               </span>
@@ -45,7 +45,7 @@ export function MobileOpsHero() {
             <div className="space-y-3">
               <h1 className="text-2xl sm:text-4xl lg:text-[42px] font-black tracking-tight text-white leading-[1.14]">
                 MobileOps Pro —{" "}
-                <span className="text-[#f3c462]">
+                <span className="mobileops-gold-text">
                   Hệ Điều Hành Cửa Hàng Điện Thoại
                 </span>
               </h1>
@@ -88,11 +88,11 @@ export function MobileOpsHero() {
               </div>
 
               <div className="rounded-2xl bg-[#e5b85c]/12 border border-[#e5b85c]/55 p-3.5 relative">
-                <div className="text-[10px] font-mono uppercase tracking-wider text-[#f6d07a] font-bold">
+                <div className="text-[10px] font-mono uppercase tracking-wider mobileops-gold-text font-bold">
                   Gói 2 · Cloud Online ★
                 </div>
                 <div className="mt-1 flex items-baseline gap-2">
-                  <span className="text-lg font-black text-[#f6d07a]">1.200k</span>
+                  <span className="text-lg font-black mobileops-gold-text">1.200k</span>
                   <span className="text-xs text-slate-400 line-through">2.490k</span>
                 </div>
                 <div className="text-[11px] text-slate-200 font-semibold mt-0.5">
@@ -118,8 +118,7 @@ export function MobileOpsHero() {
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
               <Link
                 href="/products/mobileops-pro"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[#f3c462] hover:bg-[#e5b44e] font-black text-sm transition-all shadow-lg shadow-[#f3c462]/20"
-                style={{ color: "#141008" }}
+                className="mobileops-btn-gold inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl font-black text-sm transition-all shadow-lg shadow-[#f3c462]/20"
               >
                 <span>Xem chi tiết &amp; 3 Gói Giá</span>
                 <ArrowRight className="w-4 h-4" />
@@ -129,10 +128,9 @@ export function MobileOpsHero() {
                 href={CONTACT_INFO.hotline.zaloLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 font-bold text-sm transition-all"
-                style={{ color: "#ffffff" }}
+                className="mobileops-btn-dark inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl border font-bold text-sm transition-all"
               >
-                <MessageCircle className="w-4 h-4 text-[#f3c462]" />
+                <MessageCircle className="w-4 h-4" />
                 <span>Tư vấn &amp; xem Video Demo qua Zalo</span>
               </a>
             </div>
