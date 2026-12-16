@@ -2,246 +2,1302 @@
 <html lang="vi">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#301b20">
   <title>Bầu Cua Tôm Cá - Game xu ảo</title>
   <style>
-    :root{font-family:Arial,Helvetica,sans-serif;color:#30251b;background:#fff5dd;letter-spacing:0}
-    *{box-sizing:border-box}button{font:inherit;cursor:pointer}button:disabled{cursor:not-allowed;opacity:.55}
-    button:focus-visible{outline:3px solid #126b68;outline-offset:3px}
-    body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% -10%,#ffe2a1,#fff5dd 60%)}
-    .shell{max-width:1080px;margin:auto;padding:16px;display:grid;grid-template-columns:minmax(0,650px) minmax(250px,1fr);gap:18px;align-items:start}
-    .board{position:relative;overflow:hidden;min-width:0;border:5px solid #9b3025;border-radius:22px;background:radial-gradient(circle at 50% 35%,#ffdb63 0,#ffad4e 38%,#ed6537 72%,#bb3928 100%);box-shadow:0 12px 0 #8b2926,0 22px 38px #6426174d;padding:18px 18px 22px}
-    .board:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.28;background:repeating-conic-gradient(from 0deg at 50% 36%,transparent 0deg 12deg,#fff9c0 13deg 16deg)}
-    .content{position:relative;z-index:1}.topline{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#fff8de;font-size:13px;font-weight:800;text-transform:uppercase}
-    .brand{background:#1e6651;border:2px solid #ffdc76;border-radius:6px;padding:7px 9px;box-shadow:3px 3px 0 #173929}
-    .round{background:#a22d25;border:1px solid #f2bb6a;border-radius:5px;padding:8px}
-    h1{margin:16px 0 3px;text-align:center;color:#fff4c8;text-shadow:0 3px #8d2724,2px 4px #8d2724,-2px 4px #8d2724;font-size:47px;line-height:1.05;font-weight:1000}
-    .subtitle{text-align:center;color:#61251f;font-weight:800;margin:3px 0 12px;font-size:14px}
-    .bowl-zone{height:195px;position:relative;display:grid;place-items:center}
-    .bowl{width:190px;height:168px;position:absolute;top:9px;border-radius:50%;border:11px solid #b1b1b1;box-shadow:inset 8px 13px 15px #5558,inset -8px -7px 18px #fff,0 14px 0 #8d3830,0 20px 18px #50231e80;background:radial-gradient(circle at 38% 30%,#f9f9f6,#d3d5d4 53%,#9b9d9d 85%);z-index:3;display:grid;place-items:center;transition:transform .48s ease,opacity .35s ease;transform-origin:50% 85%}
-    .bowl:before{content:"";position:absolute;inset:11px;border-radius:50%;border:2px solid #fff9}.bowl span{font-size:48px;color:#a2a9a8;text-shadow:1px 1px #fff;transform:rotate(-12deg)}
-    .bowl.open{transform:translateY(-100px) rotate(18deg) scale(.55);opacity:0;visibility:hidden;transition:transform .48s ease,opacity .35s ease,visibility 0s linear .48s}.bowl.shaking{animation:shake .12s ease-in-out infinite alternate}
-    @keyframes shake{from{transform:translate(-6px,2px) rotate(-5deg)}to{transform:translate(6px,-2px) rotate(5deg)}}
-    .dice{position:absolute;top:47px;display:flex;gap:8px;justify-content:center;width:100%;z-index:2}
-    .die{width:68px;height:68px;border:3px solid #b1a69a;border-radius:9px;background:#fffdfa;box-shadow:3px 6px 0 #a64632,0 9px 9px #5b241e70;display:grid;place-items:center;transform:rotate(-9deg)}.die:nth-child(2){transform:translateY(-12px) rotate(7deg)}.die:nth-child(3){transform:rotate(11deg)}
-    .die svg{width:56px;height:56px}.die.question{font-size:40px;font-weight:900;color:#bd3c2b}
-    .result-line{position:absolute;bottom:3px;left:0;right:0;min-height:24px;text-align:center;color:#50231d;font-size:15px;font-weight:800}
-    .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:500px;margin:2px auto 0}
-    .tile{position:relative;min-width:0;min-height:140px;padding:7px 5px 9px;border:3px solid #92312a;border-radius:9px;background:#fffcf1;box-shadow:0 6px 0 #81302a,0 9px 10px #662f2955;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;transition:transform .14s,box-shadow .14s,background .14s;touch-action:manipulation}
-    .tile:hover:not(:disabled){transform:translateY(-3px);box-shadow:0 9px 0 #81302a,0 12px 13px #662f2955}.tile:active:not(:disabled){transform:translateY(4px);box-shadow:0 2px 0 #81302a}
-    .tile svg{height:75px;width:84px;filter:drop-shadow(1px 3px 0 #0002)}.tile b{font-size:18px;text-transform:uppercase;color:#533122}.tile .stake{position:absolute;top:5px;right:5px;min-width:29px;height:29px;border-radius:50%;background:#e9a824;color:#432414;border:2px solid #8e5a1c;display:grid;place-items:center;font-size:12px;font-weight:900;box-shadow:0 2px 2px #0004}.tile .stake[hidden]{display:none}
-    .tile.winner{background:#e8ffe2;border-color:#227c50}.tile.loser{filter:saturate(.65)}
-    .hint{text-align:center;margin:15px 0 0;color:#fff8df;font-size:13px;font-weight:800;text-shadow:0 1px #713122}
-    .panel{background:#fffdf6;border:2px solid #a75637;border-radius:8px;box-shadow:0 7px 0 #a75637;padding:15px;min-width:0}
-    .panel h2{font-size:17px;margin:0 0 10px;color:#60341f}.balance{display:flex;align-items:baseline;justify-content:space-between;gap:8px;border-bottom:1px solid #ead5b1;padding-bottom:10px}.balance strong{font-size:31px;color:#126c58;font-variant-numeric:tabular-nums}.balance span{font-size:13px;font-weight:700}
-    .label{display:block;margin:15px 0 9px;font-weight:800;font-size:13px;color:#60442c}.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.chip{min-height:46px;border:2px solid #a1652f;border-radius:50px;background:#fff3ce;color:#5c381d;font-weight:900;box-shadow:0 3px 0 #a1652f}.chip.selected{background:#1d8169;color:white;border-color:#125642;box-shadow:0 3px 0 #125642}
-    .totals{margin:16px 0;padding:11px 0;border-top:1px solid #ead5b1;border-bottom:1px solid #ead5b1;display:flex;justify-content:space-between;font-weight:800}.totals strong{color:#bd3c2b}
-    .actions{display:grid;gap:8px}.primary,.secondary{min-height:48px;border-radius:6px;font-weight:900;border:2px solid #743225}.primary{background:#ffce57;color:#502413;box-shadow:0 4px 0 #743225;font-size:17px}.secondary{background:#fff8ec;color:#603722;box-shadow:0 3px 0 #a87954}.primary:active,.secondary:active{transform:translateY(3px);box-shadow:none}
-    .row-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.status{min-height:43px;margin:13px 0 0;line-height:1.35;color:#5a3527;font-weight:700;font-size:14px}.history{margin-top:14px}.history h2{margin-bottom:7px}.history ol{margin:0;padding-left:22px;max-height:152px;overflow:auto;font-size:13px}.history li{margin:5px 0;line-height:1.3}.rules{font-size:12px;line-height:1.5;color:#64442e;margin:13px 1px 0}.rules summary{cursor:pointer;font-weight:800}
-    .foot{text-align:center;font-size:12px;color:#6d5540;margin:15px auto 10px;max-width:900px}
-    @media(max-width:790px){.shell{grid-template-columns:1fr;max-width:650px;gap:13px}.panel{order:2}.board{order:1}.panel .chips{grid-template-columns:repeat(4,1fr)}}
-    @media(max-width:430px){.shell{padding:7px}.board{padding:12px 9px 16px;border-width:4px;border-radius:15px}.tile{min-height:112px}.tile svg{height:61px;width:65px}.tile b{font-size:15px}.tiles{gap:6px}.bowl-zone{height:180px}.bowl{width:170px;height:150px}.die{width:60px;height:60px}.die svg{width:49px;height:49px}.topline{font-size:11px}}
-    @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
-    /* The supplied 3-by-2 artwork is shown as six consistently cropped game pieces. */
-    body{background:#f7f0e3}
-    .board{border-color:#67402c;background:radial-gradient(circle at 50% 32%,#885032 0,#682f2c 45%,#301b20 100%);box-shadow:0 10px 0 #3d2224,0 18px 32px #28161635}
-    .board:before{opacity:.14;background:repeating-conic-gradient(from 0deg at 50% 36%,transparent 0deg 16deg,#f6c271 17deg 20deg)}
-    .brand{background:#f2c36a;border-color:#8f6234;color:#321d19;box-shadow:none}.round{background:#321e20;border-color:#bd8b52}
-    h1{color:#fce1a1;text-shadow:0 2px #3b1c1a}.subtitle{color:#f7d6a8}.result-line{color:#ffe7b8}.hint{color:#f7d6a8}
-    .tile{background:#27181c;border-color:#b68a55;box-shadow:0 5px 0 #623d2b,0 9px 15px #120d0d66;min-height:160px;overflow:hidden;gap:3px}
-    .tile:hover:not(:disabled){box-shadow:0 8px 0 #623d2b,0 12px 15px #120d0d66}.tile:active:not(:disabled){box-shadow:0 2px 0 #623d2b}
-    .tile b{color:#ffe2a1;font-size:17px}.tile.winner{background:#214a3d;border-color:#81c59a}.tile.loser{filter:saturate(.5);opacity:.8}
-    .art{display:block;width:min(100%,106px);aspect-ratio:1;background-image:url('assets/linh-vat.png');background-size:300% 200%;background-repeat:no-repeat;border-radius:5px}
-    .art.nai{background-position:0 0}.art.bau{background-position:50% 0}.art.ga{background-position:100% 0}.art.ca{background-position:0 100%}.art.cua{background-position:50% 100%}.art.tom{background-position:100% 100%}
+    :root{
+      --bg:#f4ebdc;
+      --board-border:#6b3e28;
+      --gold:#f5c86b;
+      --gold-deep:#c48b34;
+      --cream:#fff5de;
+      --ink:#30231b;
+      --emerald:#1b7a62;
+      --emerald-dark:#115342;
+      --danger:#b53b2b;
+      font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+      color:var(--ink);
+      background:var(--bg);
+    }
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    html,body{margin:0;padding:0;min-height:100%}
+    body{background:radial-gradient(circle at 50% 0%,#fff2d6,var(--bg) 70%)}
+    button{font:inherit;cursor:pointer;border:0;background:none}
+    button:disabled{cursor:not-allowed;opacity:.48}
+    button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+    /* ── SHELL LAYOUT ───────────────────────────────────────────── */
+    .shell{
+      max-width:1040px;
+      margin:0 auto;
+      padding:14px;
+      display:grid;
+      grid-template-columns:minmax(0,620px) minmax(280px,1fr);
+      gap:16px;
+      align-items:start;
+    }
+
+    /* ── MAIN GAME BOARD ────────────────────────────────────────── */
+    .board{
+      position:relative;
+      overflow:hidden;
+      min-width:0;
+      border:4px solid var(--board-border);
+      border-radius:20px;
+      background:radial-gradient(circle at 50% 28%,#8b4e30 0%,#632b28 48%,#2d181c 100%);
+      box-shadow:0 10px 0 #3a2022,0 18px 34px rgba(34,16,16,.28);
+      padding:14px 16px 16px;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+    .board:before{
+      content:"";
+      position:absolute;
+      inset:0;
+      pointer-events:none;
+      opacity:.13;
+      background:repeating-conic-gradient(from 0deg at 50% 30%,transparent 0deg 16deg,#f6c271 17deg 20deg);
+    }
+    .content{
+      position:relative;
+      z-index:1;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+
+    /* ── COMPACT TOP HUD ────────────────────────────────────────── */
+    .hud{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:8px;
+      flex-wrap:nowrap;
+    }
+    .hud-left,.hud-right{
+      display:flex;
+      align-items:center;
+      gap:6px;
+      min-width:0;
+    }
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:5px;
+      height:34px;
+      padding:0 10px;
+      border-radius:999px;
+      font-size:12px;
+      font-weight:800;
+      white-space:nowrap;
+      border:1px solid rgba(245,200,107,.42);
+      background:rgba(38,20,22,.78);
+      color:var(--cream);
+      backdrop-filter:blur(4px);
+    }
+    .pill-round{
+      color:var(--gold);
+      letter-spacing:.03em;
+      text-transform:uppercase;
+    }
+    .pill-balance{
+      background:rgba(19,86,68,.92);
+      border-color:rgba(129,219,179,.5);
+      color:#eafff6;
+      font-variant-numeric:tabular-nums;
+    }
+    .pill-balance strong{
+      color:#ffdf82;
+      font-size:13px;
+    }
+    .pill-btn{
+      transition:transform .12s ease,background .15s ease;
+    }
+    .pill-btn:hover:not(:disabled){
+      background:rgba(66,34,34,.92);
+    }
+    .pill-btn:active:not(:disabled){
+      transform:scale(.96);
+    }
+    .pill-icon{
+      width:34px;
+      padding:0;
+      justify-content:center;
+      font-size:15px;
+    }
+
+    /* ── COMPACT TITLE & MULTIPLAYER STRIP ──────────────────────── */
+    .title-row{
+      display:flex;
+      align-items:baseline;
+      justify-content:center;
+      gap:8px;
+      margin:-2px 0 -2px;
+    }
+    h1{
+      margin:0;
+      text-align:center;
+      color:#fce1a1;
+      text-shadow:0 2px 0 #3b1c1a;
+      font-size:26px;
+      line-height:1.1;
+      font-weight:900;
+      letter-spacing:-.01em;
+    }
+    .turn-strip{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:8px;
+      padding:6px 11px;
+      border-radius:10px;
+      background:rgba(24,78,66,.86);
+      border:1px solid rgba(129,219,179,.45);
+      color:#f2fff9;
+      font-size:12px;
+      font-weight:800;
+    }
+    .turn-strip[hidden]{display:none}
+    .turn-strip span:last-child{
+      color:#ffe394;
+      white-space:nowrap;
+    }
+
+    /* ── BOWL & DICE STAGE (ZERO OVERLAP) ───────────────────────── */
+    .bowl-stage{
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:8px;
+      padding:2px 0 0;
+    }
+    .bowl-zone{
+      width:100%;
+      height:152px;
+      position:relative;
+      display:grid;
+      place-items:center;
+    }
+    .bowl{
+      width:152px;
+      height:136px;
+      position:relative;
+      border-radius:50%;
+      border:9px solid #b5b7b6;
+      box-shadow:inset 7px 11px 14px rgba(70,70,70,.48),inset -7px -6px 14px #fff,0 11px 0 #8a362e,0 16px 18px rgba(42,16,14,.55);
+      background:radial-gradient(circle at 38% 30%,#fafaf7,#d4d6d5 54%,#9a9c9c 86%);
+      z-index:3;
+      display:grid;
+      place-items:center;
+      cursor:pointer;
+      transition:transform .46s cubic-bezier(.22,.8,.28,1),opacity .32s ease;
+      transform-origin:50% 85%;
+    }
+    .bowl:before{
+      content:"";
+      position:absolute;
+      inset:9px;
+      border-radius:50%;
+      border:2px solid rgba(255,255,255,.65);
+    }
+    .bowl span{
+      font-size:38px;
+      color:#9ca3a2;
+      text-shadow:1px 1px #fff;
+      transform:rotate(-12deg);
+      user-select:none;
+    }
+    .bowl.ready-tap{
+      animation:bowlPulse 1.8s ease-in-out infinite;
+    }
+    @keyframes bowlPulse{
+      0%,100%{box-shadow:inset 7px 11px 14px rgba(70,70,70,.48),inset -7px -6px 14px #fff,0 11px 0 #8a362e,0 0 0 0 rgba(245,200,107,.45)}
+      50%{box-shadow:inset 7px 11px 14px rgba(70,70,70,.48),inset -7px -6px 14px #fff,0 11px 0 #8a362e,0 0 0 12px rgba(245,200,107,0)}
+    }
+    .bowl.open{
+      transform:translateY(-86px) rotate(16deg) scale(.52);
+      opacity:0;
+      visibility:hidden;
+      pointer-events:none;
+      transition:transform .46s ease,opacity .32s ease,visibility 0s linear .46s;
+    }
+    .bowl.shaking{
+      animation:shake .11s ease-in-out infinite alternate;
+    }
+    @keyframes shake{
+      from{transform:translate(-6px,2px) rotate(-5deg)}
+      to{transform:translate(6px,-2px) rotate(5deg)}
+    }
+    .dice{
+      position:absolute;
+      inset:0;
+      display:flex;
+      gap:10px;
+      align-items:center;
+      justify-content:center;
+      z-index:2;
+      pointer-events:none;
+    }
+    .die{
+      width:62px;
+      height:62px;
+      border:3px solid #b5a99c;
+      border-radius:10px;
+      background:#fffdfa;
+      box-shadow:3px 5px 0 #9f432f,0 8px 12px rgba(55,20,16,.45);
+      display:grid;
+      place-items:center;
+      transform:rotate(-8deg);
+      overflow:hidden;
+    }
+    .die:nth-child(2){transform:translateY(-9px) rotate(6deg)}
+    .die:nth-child(3){transform:rotate(9deg)}
+    .bowl-zone .dice{
+      opacity:0;
+      transform:scale(.72);
+      transition:opacity .25s ease,transform .35s cubic-bezier(.22,.8,.28,1);
+    }
+    .bowl-zone.revealed .dice{
+      opacity:1;
+      transform:scale(1);
+    }
+
+    /* Clean status pill BELOW the bowl — never overlapped! */
+    .result-line{
+      min-height:28px;
+      max-width:100%;
+      padding:4px 14px;
+      border-radius:999px;
+      background:rgba(36,18,20,.62);
+      border:1px solid rgba(245,200,107,.28);
+      text-align:center;
+      color:#ffe8ba;
+      font-size:13px;
+      font-weight:800;
+      line-height:1.35;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:6px;
+    }
+    .result-line.win{
+      background:rgba(21,98,74,.92);
+      border-color:rgba(130,224,180,.65);
+      color:#e9fff4;
+    }
+    .result-line.lose{
+      background:rgba(128,36,30,.88);
+      border-color:rgba(255,168,150,.5);
+      color:#ffece8;
+    }
+
+    /* ── 6 MASCOT TILES (3x2 GRID) ──────────────────────────────── */
+    .tiles{
+      display:grid;
+      grid-template-columns:repeat(3,minmax(0,1fr));
+      gap:8px;
+      width:100%;
+      max-width:520px;
+      margin:0 auto;
+    }
+    .tile{
+      position:relative;
+      min-width:0;
+      padding:8px 6px 8px;
+      border:2.5px solid #b68a55;
+      border-radius:12px;
+      background:#27181c;
+      box-shadow:0 4px 0 #5b3726,0 7px 14px rgba(18,10,10,.42);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      flex-direction:column;
+      gap:4px;
+      transition:transform .12s ease,box-shadow .12s ease,background .15s ease,border-color .15s ease;
+      touch-action:manipulation;
+      overflow:hidden;
+    }
+    .tile:hover:not(:disabled){
+      transform:translateY(-2px);
+      border-color:#f5c86b;
+      box-shadow:0 6px 0 #5b3726,0 10px 16px rgba(18,10,10,.48);
+    }
+    .tile:active:not(:disabled){
+      transform:translateY(3px);
+      box-shadow:0 1px 0 #5b3726;
+    }
+    .tile.has-stake{
+      border-color:#f5c86b;
+      background:#362024;
+    }
+    .tile b{
+      font-size:14px;
+      letter-spacing:.03em;
+      text-transform:uppercase;
+      color:#ffe3a6;
+      line-height:1;
+    }
+    .tile .stake{
+      position:absolute;
+      top:5px;
+      right:5px;
+      min-width:26px;
+      height:26px;
+      padding:0 6px;
+      border-radius:999px;
+      background:linear-gradient(180deg,#ffdf78,#e39b1c);
+      color:#3d200d;
+      border:2px solid #7d4c14;
+      display:grid;
+      place-items:center;
+      font-size:11.5px;
+      font-weight:900;
+      box-shadow:0 2px 5px rgba(0,0,0,.4);
+      font-variant-numeric:tabular-nums;
+    }
+    .tile .stake[hidden]{display:none}
+    .tile.winner{
+      background:#1e4d3e;
+      border-color:#7ce0a8;
+      box-shadow:0 4px 0 #14352a,0 0 18px rgba(124,224,168,.38);
+    }
+    .tile.winner:disabled{opacity:1}
+    .tile.loser{
+      filter:saturate(.45);
+      opacity:.62;
+    }
+    .tile.loser:disabled{opacity:.52}
+    .art{
+      display:block;
+      width:min(100%,82px);
+      aspect-ratio:1;
+      background-image:url('assets/linh-vat.png');
+      background-size:300% 200%;
+      background-repeat:no-repeat;
+      border-radius:6px;
+    }
+    .art.nai{background-position:0 0}
+    .art.bau{background-position:50% 0}
+    .art.ga{background-position:100% 0}
+    .art.ca{background-position:0 100%}
+    .art.cua{background-position:50% 100%}
+    .art.tom{background-position:100% 100%}
     .die .art{width:100%;height:100%;border-radius:4px}
-    .panel{background:#fffdf7;border-color:#9e7952;box-shadow:0 6px 0 #9e7952}.panel h2{color:#3e2b24}
-    .setup{border-bottom:1px solid #ead5b1;padding-bottom:14px;margin-bottom:14px}.setup h2{margin-bottom:6px}.setup-note{font-size:12px;color:#6b5544;margin:0 0 10px;line-height:1.35}
-    .count-row{display:flex;align-items:center;justify-content:space-between;gap:10px}.count-row label{font-size:13px;font-weight:800}.count-row select{min-width:78px;min-height:38px;border:2px solid #a87954;border-radius:5px;background:white;padding:4px 7px;font:inherit}
-    .name-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:9px 0}.name-fields label{font-size:11px;font-weight:800;color:#65503e}.name-fields input{display:block;width:100%;height:38px;margin-top:3px;border:1px solid #bca48a;border-radius:5px;padding:6px;font:inherit;font-size:13px}
-    .setup-button{width:100%;min-height:39px;border:1px solid #78523b;border-radius:5px;background:#f7ebd6;color:#513923;font-weight:800}
-    .quick-players{display:block;margin:0 auto 10px;padding:6px 10px;border:1px solid #d6ac68;border-radius:4px;background:#3a2525;color:#ffdea4;font-size:12px;font-weight:800}
-    .turn-label{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#234c42;color:white;padding:10px;border-radius:5px;margin-bottom:10px;font-weight:800;font-size:14px}.turn-label span:last-child{white-space:nowrap}
-    .roster{display:grid;gap:6px;margin:10px 0}.player{display:grid;grid-template-columns:1fr auto;gap:2px 8px;border:1px solid #dbc4a3;border-radius:5px;padding:8px;background:#fffaf0;font-size:13px}.player.current{border:2px solid #207b62;background:#e9f7ee}.player strong{overflow-wrap:anywhere}.player .meta{grid-column:1/-1;color:#745b45;font-size:11px}.player .score{font-weight:900;color:#176d56;white-space:nowrap}.player .score.low{color:#a74333}
-    .actions{margin-top:8px}.primary{background:#e4b456}.secondary{font-size:13px}.status{margin-top:12px}
-    @media(max-width:430px){h1{font-size:32px}.tile{min-height:124px}.art{width:min(100%,75px)}.tile b{font-size:14px}.die .art{width:100%}}
+
+    /* ── INTEGRATED ACTION DOCK (RIGHT UNDER TILES — ZERO SCROLL!) ─ */
+    .dock{
+      width:100%;
+      max-width:520px;
+      margin:2px auto 0;
+      padding:10px;
+      border-radius:14px;
+      background:rgba(28,15,18,.78);
+      border:1px solid rgba(245,200,107,.32);
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+    }
+    .dock-row{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:8px;
+    }
+    .chips{
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:6px;
+      flex:1;
+    }
+    .chip{
+      height:38px;
+      border:2px solid #b58042;
+      border-radius:999px;
+      background:#fff1cc;
+      color:#4e2c14;
+      font-size:13px;
+      font-weight:900;
+      box-shadow:0 2.5px 0 #8a5822;
+      transition:transform .1s ease,background .12s ease;
+    }
+    .chip:active:not(:disabled){
+      transform:translateY(2px);
+      box-shadow:none;
+    }
+    .chip.selected{
+      background:var(--emerald);
+      color:#fff;
+      border-color:#7ce0a8;
+      box-shadow:0 2.5px 0 var(--emerald-dark);
+    }
+    .dock-clear{
+      height:38px;
+      padding:0 11px;
+      border-radius:10px;
+      border:1.5px solid rgba(245,200,107,.4);
+      background:rgba(255,245,222,.1);
+      color:#ffe4a8;
+      font-size:12px;
+      font-weight:800;
+      white-space:nowrap;
+      flex-shrink:0;
+    }
+    .dock-clear:hover:not(:disabled){
+      background:rgba(255,245,222,.18);
+    }
+    .dock-cta-row{
+      display:flex;
+      gap:8px;
+      align-items:stretch;
+    }
+    .primary{
+      flex:1;
+      height:46px;
+      border-radius:12px;
+      font-weight:900;
+      font-size:15.5px;
+      letter-spacing:.01em;
+      background:linear-gradient(180deg,#ffdd7c,#e5a638);
+      color:#3d1d0c;
+      border:2px solid #743918;
+      box-shadow:0 4px 0 #662e14;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:7px;
+      transition:transform .1s ease,box-shadow .1s ease;
+    }
+    .primary:active:not(:disabled){
+      transform:translateY(3px);
+      box-shadow:0 1px 0 #662e14;
+    }
+    .primary .bet-tag{
+      font-size:12px;
+      font-weight:800;
+      padding:2px 8px;
+      border-radius:999px;
+      background:rgba(61,29,12,.14);
+      color:#3d1d0c;
+      font-variant-numeric:tabular-nums;
+    }
+    .dock-edit{
+      height:46px;
+      padding:0 12px;
+      border-radius:12px;
+      border:1.5px solid rgba(245,200,107,.45);
+      background:rgba(255,245,222,.12);
+      color:#ffe4a8;
+      font-size:12.5px;
+      font-weight:800;
+      white-space:nowrap;
+    }
+    .dock-edit[hidden]{display:none}
+
+    /* ── DESKTOP SIDEBAR / MOBILE BOTTOM-SHEET MODAL ────────────── */
+    .drawer-backdrop{
+      display:none;
+    }
+    .panel{
+      background:#fffdf7;
+      border:2px solid #a87d54;
+      border-radius:16px;
+      box-shadow:0 6px 0 #9e7952;
+      padding:16px;
+      min-width:0;
+    }
+    .panel-header{
+      display:none;
+    }
+    .panel h2{
+      font-size:15px;
+      margin:0 0 8px;
+      color:#3e2b24;
+    }
+    .setup{
+      border-bottom:1px solid #ead5b1;
+      padding-bottom:12px;
+      margin-bottom:12px;
+    }
+    .setup-note{
+      font-size:12px;
+      color:#6b5544;
+      margin:0 0 10px;
+      line-height:1.4;
+    }
+    .count-row{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+    }
+    .count-row label{font-size:13px;font-weight:800}
+    .count-row select{
+      min-width:96px;
+      height:36px;
+      border:2px solid #a87954;
+      border-radius:8px;
+      background:#fff;
+      padding:4px 8px;
+      font:inherit;
+      font-size:13px;
+      font-weight:700;
+    }
+    .name-fields{
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:7px;
+      margin:9px 0;
+    }
+    .name-fields label{font-size:11px;font-weight:800;color:#65503e}
+    .name-fields input{
+      display:block;
+      width:100%;
+      height:36px;
+      margin-top:3px;
+      border:1.5px solid #c5ab8e;
+      border-radius:7px;
+      padding:6px 8px;
+      font:inherit;
+      font-size:13px;
+    }
+    .secondary{
+      min-height:38px;
+      padding:0 12px;
+      border-radius:8px;
+      font-weight:800;
+      font-size:13px;
+      border:1.5px solid #966844;
+      background:#fff6e5;
+      color:#513521;
+      box-shadow:0 2px 0 #b88b63;
+    }
+    .secondary:active:not(:disabled){
+      transform:translateY(2px);
+      box-shadow:none;
+    }
+    .setup-actions{
+      display:grid;
+      grid-template-columns:1fr auto;
+      gap:8px;
+    }
+    .roster{
+      display:grid;
+      gap:6px;
+      margin:8px 0 14px;
+    }
+    .player{
+      display:grid;
+      grid-template-columns:1fr auto;
+      gap:2px 8px;
+      border:1px solid #dbc4a3;
+      border-radius:8px;
+      padding:8px 10px;
+      background:#fffaf0;
+      font-size:13px;
+    }
+    .player.current{
+      border:2px solid var(--emerald);
+      background:#e8f7ee;
+    }
+    .player strong{overflow-wrap:anywhere}
+    .player .meta{grid-column:1/-1;color:#745b45;font-size:11.5px}
+    .player .score{font-weight:900;color:#176d56;white-space:nowrap}
+    .player .score.low{color:var(--danger)}
+    .status{
+      margin:0 0 12px;
+      padding:8px 10px;
+      border-radius:8px;
+      background:#f8efe0;
+      color:#5a3527;
+      font-weight:700;
+      font-size:12.5px;
+      line-height:1.4;
+    }
+    .history{margin-top:10px}
+    .history ol{
+      margin:0;
+      padding-left:20px;
+      max-height:145px;
+      overflow:auto;
+      font-size:12.5px;
+      color:#4b3526;
+    }
+    .history li{margin:4px 0;line-height:1.35}
+    .rules{
+      font-size:12px;
+      line-height:1.5;
+      color:#64442e;
+      margin:12px 0 0;
+      padding-top:10px;
+      border-top:1px solid #ead5b1;
+    }
+    .rules summary{cursor:pointer;font-weight:800}
+    .foot{
+      text-align:center;
+      font-size:11.5px;
+      color:#7a624b;
+      margin:8px auto 12px;
+      max-width:900px;
+      padding:0 12px;
+    }
+
+    /* ── MOBILE-FIRST 1-SCREEN EXPERIENCE (<= 860px) ────────────── */
+    @media(max-width:860px){
+      body{
+        background:#2d181c;
+        min-height:100dvh;
+      }
+      .shell{
+        width:100%;
+        max-width:520px;
+        min-height:100dvh;
+        padding:6px;
+        display:flex;
+        flex-direction:column;
+        align-items:stretch;
+        gap:0;
+      }
+      .board{
+        flex:1;
+        border-width:3px;
+        border-radius:16px;
+        padding:10px 10px 12px;
+        box-shadow:0 6px 0 #3a2022;
+        justify-content:space-between;
+      }
+      .content{
+        flex:1;
+        justify-content:space-between;
+        gap:6px;
+      }
+      .title-row{display:none}
+      .bowl-stage{gap:6px;padding:0}
+      .bowl-zone{height:126px}
+      .bowl{
+        width:124px;
+        height:112px;
+        border-width:7px;
+        box-shadow:inset 5px 9px 12px rgba(70,70,70,.48),inset -5px -5px 11px #fff,0 8px 0 #8a362e,0 12px 14px rgba(42,16,14,.55);
+      }
+      .bowl span{font-size:30px}
+      .die{width:52px;height:52px;border-width:2.5px}
+      .die.question{font-size:26px}
+      .result-line{
+        font-size:12px;
+        padding:3px 11px;
+        min-height:24px;
+      }
+      .tiles{gap:6px}
+      .tile{
+        padding:6px 4px 6px;
+        border-width:2px;
+        border-radius:10px;
+        gap:2px;
+      }
+      .art{width:min(100%,64px)}
+      .tile b{font-size:12.5px}
+      .tile .stake{
+        top:4px;
+        right:4px;
+        min-width:23px;
+        height:23px;
+        font-size:11px;
+      }
+      .dock{
+        padding:8px;
+        gap:7px;
+        border-radius:12px;
+      }
+      .chip{height:36px;font-size:12.5px}
+      .dock-clear{height:36px;padding:0 10px;font-size:11.5px}
+      .primary{height:44px;font-size:15px}
+      .dock-edit{height:44px;font-size:12px}
+      .foot{display:none}
+
+      /* Panel turns into a sleek slide-up modal sheet on mobile */
+      .drawer-backdrop{
+        position:fixed;
+        inset:0;
+        background:rgba(16,8,10,.68);
+        backdrop-filter:blur(3px);
+        z-index:40;
+        display:none;
+      }
+      .drawer-backdrop.open{display:block}
+      .panel{
+        position:fixed;
+        left:8px;
+        right:8px;
+        bottom:8px;
+        max-height:84dvh;
+        overflow-y:auto;
+        z-index:50;
+        border-radius:18px;
+        box-shadow:0 -8px 32px rgba(0,0,0,.45);
+        transform:translateY(110%);
+        opacity:0;
+        pointer-events:none;
+        transition:transform .26s cubic-bezier(.22,.8,.28,1),opacity .2s ease;
+      }
+      .panel.open{
+        transform:translateY(0);
+        opacity:1;
+        pointer-events:auto;
+      }
+      .panel-header{
+        display:flex;
+        align-items:center;
+        justify-content:space-between;
+        padding-bottom:10px;
+        margin-bottom:12px;
+        border-bottom:1px solid #ead5b1;
+      }
+      .panel-header strong{
+        font-size:16px;
+        color:#3e2b24;
+      }
+      .panel-close{
+        width:32px;
+        height:32px;
+        border-radius:999px;
+        background:#f2e4cc;
+        color:#4e3120;
+        font-size:16px;
+        font-weight:900;
+        display:grid;
+        place-items:center;
+      }
+    }
+
+    @media(max-height:670px) and (max-width:860px){
+      .bowl-zone{height:106px}
+      .bowl{width:106px;height:96px}
+      .die{width:46px;height:46px}
+      .art{width:min(100%,54px)}
+      .tile{padding:5px 4px}
+    }
+
+    @media(prefers-reduced-motion:reduce){
+      *,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+    }
   </style>
 </head>
 <body>
   <main class="shell">
     <section class="board" aria-label="Bàn Bầu Cua Tôm Cá">
       <div class="content">
-        <div class="topline"><span class="brand">BẦU CUA TÔM CÁ</span><span class="round" id="round">VÁN 1</span></div>
-        <h1>Bầu Cua Tôm Cá</h1><p class="subtitle">Chọn hình, lắc bát, mở kết quả!</p><button class="quick-players" id="players-shortcut">1 người · Đổi số người</button>
-        <div class="bowl-zone" aria-label="Bát lắc ba viên xúc xắc">
-          <div class="dice" id="dice"><div class="die question">?</div><div class="die question">?</div><div class="die question">?</div></div>
-          <div class="bowl" id="bowl" aria-hidden="true"><span>✿</span></div>
-          <div class="result-line" id="result-line">Đặt xu lên ô anh chọn</div>
+        <!-- Compact Top HUD -->
+        <div class="hud">
+          <div class="hud-left">
+            <span class="pill pill-round" id="round">VÁN 1</span>
+            <span class="pill pill-balance" aria-label="Xu còn đặt được">
+              💰 <strong id="balance">100</strong> xu
+            </span>
+          </div>
+          <div class="hud-right">
+            <button type="button" class="pill pill-btn" id="players-shortcut" aria-label="Người chơi và cài đặt">
+              👥 <span id="players-label">1 người</span> ⚙
+            </button>
+            <button type="button" class="pill pill-btn pill-icon" id="sound" aria-pressed="false" title="Bật/tắt âm thanh" aria-label="Âm thanh: Tắt">🔇</button>
+          </div>
         </div>
+
+        <!-- Desktop Title -->
+        <div class="title-row">
+          <h1>Bầu Cua Tôm Cá</h1>
+        </div>
+
+        <!-- Multiplayer Turn Strip (only shown when > 1 player) -->
+        <div class="turn-strip" id="turn-strip" hidden>
+          <span id="turn-name">Lượt của Người chơi 1</span>
+          <span id="turn-progress">1 / 1</span>
+        </div>
+
+        <!-- Bowl & Dice Stage (cleanly separated from status line) -->
+        <div class="bowl-stage">
+          <div class="bowl-zone" id="bowl-zone" aria-label="Bát lắc ba viên xúc xắc">
+            <div class="dice" id="dice">
+              <div class="die question">?</div>
+              <div class="die question">?</div>
+              <div class="die question">?</div>
+            </div>
+            <button type="button" class="bowl" id="bowl" aria-label="Chạm vào bát để lắc và mở kết quả">
+              <span>✿</span>
+            </button>
+          </div>
+          <div class="result-line" id="result-line" role="status" aria-live="polite">Chọn mức xu rồi chạm hình để đặt</div>
+        </div>
+
+        <!-- 6 Mascot Betting Grid -->
         <div class="tiles" id="tiles"></div>
-        <p class="hint" id="board-hint">Chạm vào hình để đặt xu ảo</p>
+
+        <!-- Integrated Quick Action Dock (zero scroll on mobile!) -->
+        <div class="dock">
+          <div class="dock-row">
+            <div class="chips" id="chips" role="group" aria-label="Chọn mức xu mỗi lần chạm">
+              <button type="button" class="chip selected" data-value="1" aria-pressed="true">+1</button>
+              <button type="button" class="chip" data-value="5" aria-pressed="false">+5</button>
+              <button type="button" class="chip" data-value="10" aria-pressed="false">+10</button>
+              <button type="button" class="chip" data-value="20" aria-pressed="false">+20</button>
+            </div>
+            <button type="button" class="dock-clear" id="clear" title="Xóa xu đã đặt">↺ Xóa</button>
+          </div>
+          <div class="dock-cta-row">
+            <button type="button" class="dock-edit" id="edit-last" hidden>Sửa lượt</button>
+            <button type="button" class="primary" id="roll">
+              <span id="roll-label">Lắc & mở bát</span>
+              <span class="bet-tag" id="total">0 xu</span>
+            </button>
+          </div>
+        </div>
       </div>
     </section>
-    <aside class="panel">
-      <div class="setup" id="setup"><h2>Người chơi</h2><p class="setup-note">Chơi luân phiên trên cùng một máy. Mỗi người bắt đầu với 100 xu ảo. Đổi số người sẽ bắt đầu ván mới.</p><div class="count-row"><label for="player-count">Số người</label><select id="player-count"><option value="1">1 người</option><option value="2">2 người</option><option value="3">3 người</option><option value="4">4 người</option><option value="5">5 người</option><option value="6">6 người</option></select></div><div class="name-fields" id="name-fields"></div><button class="setup-button" id="apply-players">Lưu tên người chơi</button></div>
-      <div class="turn-label"><span id="turn-name">Lượt của Người chơi 1</span><span id="turn-progress">1 / 1</span></div>
-      <div class="roster" id="roster"></div>
-      <h2>Điều khiển ván chơi</h2>
-      <div class="balance"><span>Xu còn đặt được</span><strong id="balance">100</strong></div>
-      <span class="label">Chọn mức xu mỗi lần chạm</span>
-      <div class="chips" id="chips"><button class="chip selected" data-value="1" aria-pressed="true">1</button><button class="chip" data-value="5" aria-pressed="false">5</button><button class="chip" data-value="10" aria-pressed="false">10</button><button class="chip" data-value="20" aria-pressed="false">20</button></div>
-      <div class="totals"><span>Đã đặt ván này</span><strong id="total">0 xu</strong></div>
-      <div class="actions"><button class="primary" id="roll">Lắc bát</button><button class="secondary" id="edit-last" hidden>Sửa lượt cuối trước khi lắc</button><div class="row-actions"><button class="secondary" id="clear">Xóa xu đã đặt</button><button class="secondary" id="new-game">Chơi lại</button></div><button class="secondary" id="sound" aria-pressed="false">Âm thanh: Tắt</button></div>
+
+    <!-- Backdrop for Mobile Slide-Up Drawer -->
+    <div class="drawer-backdrop" id="drawer-backdrop"></div>
+
+    <!-- Side Panel on Desktop / Slide-Up Settings & Roster Sheet on Mobile -->
+    <aside class="panel" id="panel" aria-label="Cài đặt người chơi và lịch sử">
+      <div class="panel-header">
+        <strong>Người chơi & Cài đặt</strong>
+        <button type="button" class="panel-close" id="panel-close" aria-label="Đóng">✕</button>
+      </div>
+
       <p class="status" id="status" role="status" aria-live="polite">Chọn mức xu rồi chạm một hoặc nhiều hình trên bàn.</p>
-      <div class="history"><h2>Ván gần đây</h2><ol id="history"><li>Chưa có ván nào.</li></ol></div>
-      <details class="rules"><summary>Cách chơi và tính xu</summary><p>Mỗi người tự chọn hình và mức xu trong lượt của mình, rồi chốt. Khi tất cả đã chốt, bấm Lắc bát một lần để mở kết quả chung của ván. Thắng thua và số dư được tính riêng cho từng người. Hình không xuất hiện sẽ mất xu; hình xuất hiện 1, 2 hoặc 3 lần được hoàn xu đã đặt và nhận thêm 1, 2 hoặc 3 lần số xu đó. Đây chỉ là trò chơi giải trí với xu ảo, không có tiền thật hay đổi thưởng.</p></details>
+
+      <div class="setup" id="setup">
+        <h2>Người chơi</h2>
+        <p class="setup-note">Chơi luân phiên trên cùng một máy. Mỗi người bắt đầu với 100 xu ảo.</p>
+        <div class="count-row">
+          <label for="player-count">Số người chơi</label>
+          <select id="player-count">
+            <option value="1">1 người</option>
+            <option value="2">2 người</option>
+            <option value="3">3 người</option>
+            <option value="4">4 người</option>
+            <option value="5">5 người</option>
+            <option value="6">6 người</option>
+          </select>
+        </div>
+        <div class="name-fields" id="name-fields"></div>
+        <div class="setup-actions">
+          <button type="button" class="secondary" id="apply-players">Lưu tên người chơi</button>
+          <button type="button" class="secondary" id="new-game">Chơi lại</button>
+        </div>
+      </div>
+
+      <h2>Bảng xu hiện tại</h2>
+      <div class="roster" id="roster"></div>
+
+      <div class="history">
+        <h2>Ván gần đây</h2>
+        <ol id="history"><li>Chưa có ván nào.</li></ol>
+      </div>
+
+      <details class="rules">
+        <summary>Cách chơi và tính xu</summary>
+        <p>Chọn mức xu (+1, +5, +10, +20) rồi chạm vào hình muốn đặt. Bấm <strong>Lắc &amp; mở bát</strong> (hoặc chạm thẳng vào bát) để mở kết quả. Hình xuất hiện 1, 2 hoặc 3 lần được hoàn xu đã đặt và nhận thêm 1, 2 hoặc 3 lần số xu đó. Xu ảo chỉ dùng giải trí trong trang này.</p>
+      </details>
     </aside>
   </main>
   <p class="foot">Game HTML chơi offline trên điện thoại và máy tính. Xu ảo chỉ dùng trong trang này.</p>
+
   <script>
-    const art = {
-      nai: '<svg viewBox="0 0 100 90" aria-hidden="true"><path d="M34 21 24 5m10 16L12 14m53 7L75 5M65 21l23-7" fill="none" stroke="#875025" stroke-width="6" stroke-linecap="round"/><path d="M26 26Q50 10 74 26L69 62Q50 83 31 62Z" fill="#dba44b" stroke="#774521" stroke-width="3"/><path d="M24 36 5 24l9 31 17-4m45-15 19-12-9 31-17-4" fill="#c88339" stroke="#774521" stroke-width="3"/><ellipse cx="38" cy="45" rx="4" ry="5"/><ellipse cx="62" cy="45" rx="4" ry="5"/><ellipse cx="50" cy="61" rx="7" ry="5" fill="#483025"/></svg>',
-      bau: '<svg viewBox="0 0 100 90" aria-hidden="true"><path d="M50 24c-6-10-5-16 2-19m0 13c9-10 23-11 28-8" fill="none" stroke="#367443" stroke-width="6" stroke-linecap="round"/><path d="M40 23c-17-11-27 7-20 18 7 9 13 9 10 22-3 12 9 22 20 22s23-10 20-22c-3-13 3-13 10-22 7-11-3-29-20-18-6 4-14 4-20 0Z" fill="#d44f33" stroke="#7a2824" stroke-width="3"/><path d="M31 41q19 12 38 0" fill="none" stroke="#ee9a63" stroke-width="4"/><path d="M29 61q21 11 42 0" fill="none" stroke="#a4342b" stroke-width="3"/></svg>',
-      ga: '<svg viewBox="0 0 100 90" aria-hidden="true"><path d="M66 58Q93 17 80 13 70 38 62 41 85 19 70 10 54 29 53 42" fill="#e6b735" stroke="#a35a23" stroke-width="3"/><path d="M30 42Q20 29 30 24q-4-15 5-12 4-11 10-3l4 15Q68 28 68 53 65 73 42 73 19 72 20 54Z" fill="#e9c148" stroke="#8a4524" stroke-width="3"/><circle cx="38" cy="32" r="3"/><path d="m25 36-16 5 17 5" fill="#e9772c" stroke="#8a4524" stroke-width="2"/><path d="m41 72-3 12m17-13 2 13m-22 0h10m8 0h10" stroke="#8a4524" stroke-width="3" stroke-linecap="round"/></svg>',
-      ca: '<svg viewBox="0 0 100 90" aria-hidden="true"><path d="M68 36 95 16 92 70 68 56" fill="#e8b647" stroke="#87542d" stroke-width="3"/><path d="M8 45Q30 7 72 29q16 16 0 32Q30 82 8 45Z" fill="#4caea8" stroke="#2b6971" stroke-width="3"/><path d="M37 30 48 12 59 27M38 60 49 77 59 62" fill="#79c9bd" stroke="#2b6971" stroke-width="2"/><circle cx="27" cy="41" r="4" fill="#193e4b"/><path d="M15 53q14 5 23-2m14-21q-10 15 0 30m10-34q-11 17 0 39" fill="none" stroke="#2b6971" stroke-width="2"/></svg>',
-      cua: '<svg viewBox="0 0 100 90" aria-hidden="true"><path d="M25 48 7 37l-1-18 12 6 5 13m52 10 18-11 1-18-12 6-5 13" fill="#df5c3e" stroke="#803025" stroke-width="4" stroke-linejoin="round"/><path d="M28 60 12 70m21-6L24 82m48-22 16 10m-21-6 9 18" stroke="#9d3c2c" stroke-width="5" stroke-linecap="round"/><path d="M18 50Q25 35 50 36q25-1 32 14 2 25-32 27Q16 75 18 50Z" fill="#da563d" stroke="#833124" stroke-width="3"/><path d="M38 37 35 25m27 12 3-12" stroke="#833124" stroke-width="3"/><circle cx="35" cy="23" r="6" fill="#fff" stroke="#833124" stroke-width="2"/><circle cx="65" cy="23" r="6" fill="#fff" stroke="#833124" stroke-width="2"/><circle cx="36" cy="23" r="2.5"/><circle cx="64" cy="23" r="2.5"/><path d="M39 57q11 10 22 0" fill="none" stroke="#fff3d6" stroke-width="3"/></svg>',
-      tom: '<svg viewBox="0 0 100 90" aria-hidden="true"><path d="M71 17Q88 28 82 48 76 73 42 71 23 69 16 56q18 12 38 3 19-8 12-28Z" fill="#e78a5b" stroke="#a83f31" stroke-width="3"/><path d="M46 70 22 84l8-22M58 66l-7 18M37 69l-18 8" fill="#e77c56" stroke="#a83f31" stroke-width="3"/><path d="M70 21q-12 28-4 43M60 32q-12 24-3 35M49 43q-5 12 0 22M38 53q-1 8 4 14" fill="none" stroke="#ad4b34" stroke-width="3"/><circle cx="78" cy="31" r="3"/><path d="M80 22Q89 8 95 7M81 23Q90 16 99 17" fill="none" stroke="#a83f31" stroke-width="2"/></svg>'
-    };
-    const faces = [{id:'nai',name:'Nai'},{id:'bau',name:'Bầu'},{id:'ga',name:'Gà'},{id:'ca',name:'Cá'},{id:'cua',name:'Cua'},{id:'tom',name:'Tôm'}];
+    const faces = [
+      {id:'nai',name:'Nai'},
+      {id:'bau',name:'Bầu'},
+      {id:'ga',name:'Gà'},
+      {id:'ca',name:'Cá'},
+      {id:'cua',name:'Cua'},
+      {id:'tom',name:'Tôm'}
+    ];
     const $ = id => document.getElementById(id);
     const tiles = $('tiles');
     const blankStakes = () => Object.fromEntries(faces.map(face => [face.id,0]));
     const makePlayer = name => ({name,balance:100,stakes:blankStakes(),lastNet:null});
+
     faces.forEach(face => {
-      const button=document.createElement('button');
-      button.className='tile';button.type='button';button.dataset.face=face.id;
-      button.setAttribute('aria-label',`Đặt xu vào ${face.name}`);
-      button.innerHTML=`<span class="art ${face.id}" aria-hidden="true"></span><b>${face.name}</b><span class="stake" hidden></span>`;
+      const button = document.createElement('button');
+      button.className = 'tile';
+      button.type = 'button';
+      button.dataset.face = face.id;
+      button.setAttribute('aria-label', `Đặt xu vào ${face.name}`);
+      button.innerHTML = `<span class="art ${face.id}" aria-hidden="true"></span><b>${face.name}</b><span class="stake" hidden></span>`;
       tiles.append(button);
     });
-    let players=[makePlayer('Người chơi 1')],active=0,chip=1,round=1,phase='betting',sound=false,audio;
+
+    let players = [makePlayer('Người chơi 1')];
+    let active = 0;
+    let chip = 1;
+    let round = 1;
+    let phase = 'betting';
+    let sound = false;
+    let audio;
+
     const current = () => players[active];
-    const total = player => Object.values(player.stakes).reduce((sum,value)=>sum+value,0);
-    const allStakes = () => players.reduce((sum,player)=>sum+total(player),0);
-    function say(message){$('status').textContent=message}
-    function beep(frequency,duration=.1){if(!sound)return;try{audio??=new (window.AudioContext||window.webkitAudioContext)();const osc=audio.createOscillator(),gain=audio.createGain();osc.type='sine';osc.frequency.value=frequency;gain.gain.setValueAtTime(.07,audio.currentTime);gain.gain.exponentialRampToValueAtTime(.001,audio.currentTime+duration);osc.connect(gain).connect(audio.destination);osc.start();osc.stop(audio.currentTime+duration)}catch{}}
-    function randomFace(){const bytes=new Uint8Array(1);do{crypto.getRandomValues(bytes)}while(bytes[0]>=252);return faces[bytes[0]%6]}
+    const total = player => Object.values(player.stakes).reduce((sum,v)=>sum+v,0);
+    const allStakes = () => players.reduce((sum,p)=>sum+total(p),0);
+
+    function say(message){ $('status').textContent = message; }
+
+    function beep(frequency, duration = .1){
+      if(!sound) return;
+      try{
+        audio ??= new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audio.createOscillator(), gain = audio.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = frequency;
+        gain.gain.setValueAtTime(.07, audio.currentTime);
+        gain.gain.exponentialRampToValueAtTime(.001, audio.currentTime + duration);
+        osc.connect(gain).connect(audio.destination);
+        osc.start();
+        osc.stop(audio.currentTime + duration);
+      }catch{}
+    }
+
+    function randomFace(){
+      const bytes = new Uint8Array(1);
+      do{ crypto.getRandomValues(bytes); } while(bytes[0] >= 252);
+      return faces[bytes[0] % 6];
+    }
+
+    function openDrawer(){
+      $('panel').classList.add('open');
+      $('drawer-backdrop').classList.add('open');
+    }
+    function closeDrawer(){
+      $('panel').classList.remove('open');
+      $('drawer-backdrop').classList.remove('open');
+    }
+
     function renderNameFields(){
-      const existing=Array.from($('name-fields').querySelectorAll('input')).map(input=>input.value);
-      const count=Number($('player-count').value);
+      const existing = Array.from($('name-fields').querySelectorAll('input')).map(i => i.value);
+      const count = Number($('player-count').value);
       $('name-fields').replaceChildren();
-      for(let index=0;index<count;index++){
-        const label=document.createElement('label');label.textContent=`Người ${index+1}`;
-        const input=document.createElement('input');input.type='text';input.maxLength=20;
-        input.value=existing[index]??players[index]?.name??`Người chơi ${index+1}`;
-        input.setAttribute('aria-label',`Tên người chơi ${index+1}`);
-        label.append(input);$('name-fields').append(label);
+      for(let i = 0; i < count; i++){
+        const label = document.createElement('label');
+        label.textContent = `Người ${i+1}`;
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.maxLength = 20;
+        input.value = existing[i] ?? players[i]?.name ?? `Người chơi ${i+1}`;
+        input.setAttribute('aria-label', `Tên người chơi ${i+1}`);
+        label.append(input);
+        $('name-fields').append(label);
       }
     }
+
     function renderRoster(){
-      const list=$('roster');list.replaceChildren();
-      players.forEach((player,index)=>{
-        const row=document.createElement('div');row.className='player'+(phase==='betting'&&index===active?' current':'');
-        const name=document.createElement('strong');name.textContent=`${index+1}. ${player.name}`;
-        const score=document.createElement('span');score.className='score'+(player.balance===0?' low':'');score.textContent=`${player.balance} xu`;
-        const meta=document.createElement('span');meta.className='meta';
-        const picks=faces.filter(face=>player.stakes[face.id]).map(face=>`${face.name} ${player.stakes[face.id]}`).join(' · ');
-        meta.textContent=phase==='revealed'&&player.lastNet!==null
-          ?(player.lastNet>0?`Ván này +${player.lastNet} xu`:player.lastNet<0?`Ván này ${player.lastNet} xu`:'Ván này hòa vốn')
-          :(total(player)?`Đã đặt ${total(player)} xu: ${picks}`:(phase==='ready'||phase==='betting'&&index<active)?'Bỏ lượt':'Chưa đặt xu');
-        row.append(name,score,meta);list.append(row);
+      const list = $('roster');
+      list.replaceChildren();
+      players.forEach((player, index) => {
+        const row = document.createElement('div');
+        row.className = 'player' + (phase === 'betting' && index === active ? ' current' : '');
+        const name = document.createElement('strong');
+        name.textContent = `${index+1}. ${player.name}`;
+        const score = document.createElement('span');
+        score.className = 'score' + (player.balance === 0 ? ' low' : '');
+        score.textContent = `${player.balance} xu`;
+        const meta = document.createElement('span');
+        meta.className = 'meta';
+        const picks = faces.filter(f => player.stakes[f.id]).map(f => `${f.name} ${player.stakes[f.id]}`).join(' · ');
+        meta.textContent = phase === 'revealed' && player.lastNet !== null
+          ? (player.lastNet > 0 ? `Ván này +${player.lastNet} xu` : player.lastNet < 0 ? `Ván này ${player.lastNet} xu` : 'Ván này hòa vốn')
+          : (total(player) ? `Đã đặt ${total(player)} xu: ${picks}` : (phase === 'ready' || (phase === 'betting' && index < active)) ? 'Bỏ lượt' : 'Chưa đặt xu');
+        row.append(name, score, meta);
+        list.append(row);
       });
     }
+
     function render(){
-      const player=current(),betting=phase==='betting',last=active===players.length-1;
-      $('balance').textContent=player.balance;$('total').textContent=total(player)+' xu';$('round').textContent='VÁN '+round;
-      $('players-shortcut').textContent=`${players.length} người · Đổi số người`;
-      $('turn-name').textContent=phase==='revealed'?`Kết quả ván ${round}`:phase==='rolling'?'Đang lắc bát':phase==='ready'?'Tất cả đã chốt':`Lượt của ${player.name}`;
-      $('turn-progress').textContent=phase==='betting'?`${active+1} / ${players.length}`:`${players.length} người`;
-      $('board-hint').textContent=betting?`${player.name}: chạm hình để đặt xu ảo`:phase==='ready'?'Cả nhóm đã chốt. Bấm Lắc bát để mở kết quả.':'Ba viên xúc xắc là kết quả chung của cả nhóm';
-      for(const tile of tiles.children){const amount=betting?player.stakes[tile.dataset.face]:0,badge=tile.querySelector('.stake');badge.textContent=amount;badge.hidden=!amount;tile.disabled=!betting;}
-      $('roll').textContent=phase==='revealed'?'Chơi ván tiếp':phase==='ready'?'Lắc bát · Mở kết quả':!last?(total(player)?'Chốt lượt · Người tiếp':'Bỏ lượt · Người tiếp'):players.length>1?(total(player)?'Chốt lượt cuối':'Bỏ lượt cuối'):'Lắc & mở bát';
-      $('roll').disabled=phase==='rolling'||(betting&&last&&allStakes()===0);
-      $('edit-last').hidden=phase!=='ready';
-      $('clear').disabled=!betting||total(player)===0;
-      $('new-game').disabled=phase==='rolling';$('apply-players').disabled=phase==='rolling';$('player-count').disabled=phase==='rolling';
-      for(const input of $('name-fields').querySelectorAll('input'))input.disabled=phase==='rolling';
-      for(const button of $('chips').children){const selected=Number(button.dataset.value)===chip;button.classList.toggle('selected',selected);button.setAttribute('aria-pressed',String(selected));button.disabled=!betting;}
+      const player = current();
+      const betting = phase === 'betting';
+      const last = active === players.length - 1;
+      const myBet = total(player);
+
+      $('balance').textContent = player.balance;
+      $('total').textContent = (phase === 'ready' ? allStakes() : myBet) + ' xu';
+      $('total').hidden = phase === 'revealed' || phase === 'rolling';
+      $('round').textContent = 'VÁN ' + round;
+      $('players-label').textContent = `${players.length} người`;
+
+      // Show turn strip only when multiplayer
+      const multi = players.length > 1;
+      $('turn-strip').hidden = !multi;
+      if(multi){
+        $('turn-name').textContent = phase === 'revealed'
+          ? `Kết quả ván ${round}`
+          : phase === 'rolling'
+            ? 'Đang lắc bát...'
+            : phase === 'ready'
+              ? 'Tất cả đã chốt lượt'
+              : `Lượt: ${player.name}`;
+        $('turn-progress').textContent = phase === 'betting'
+          ? `${active+1} / ${players.length}`
+          : `${players.length} người`;
+      }
+
+      for(const tile of tiles.children){
+        const amount = betting ? player.stakes[tile.dataset.face] : 0;
+        const badge = tile.querySelector('.stake');
+        badge.textContent = amount;
+        badge.hidden = !amount;
+        tile.classList.toggle('has-stake', amount > 0);
+        tile.disabled = !betting;
+      }
+
+      const rollLabel = phase === 'revealed'
+        ? '✨ Chơi ván tiếp'
+        : phase === 'rolling'
+          ? 'Đang lắc bát...'
+          : phase === 'ready'
+            ? '🎲 Lắc bát · Mở kết quả'
+            : !last
+              ? (myBet ? 'Chốt lượt · Người tiếp →' : 'Bỏ lượt · Người tiếp →')
+              : multi
+                ? (myBet ? 'Chốt lượt cuối' : 'Bỏ lượt cuối')
+                : '🎲 Lắc & mở bát';
+
+      $('roll-label').textContent = rollLabel;
+      const canRoll = !(phase === 'rolling' || (betting && last && allStakes() === 0));
+      $('roll').disabled = !canRoll;
+
+      // Bowl subtle pulse when ready to shake directly by tapping the bowl
+      const canTapBowl = (phase === 'ready') || (betting && !multi && allStakes() > 0);
+      $('bowl').classList.toggle('ready-tap', canTapBowl);
+
+      $('edit-last').hidden = phase !== 'ready';
+      $('clear').disabled = !betting || myBet === 0;
+      $('new-game').disabled = phase === 'rolling';
+      $('apply-players').disabled = phase === 'rolling';
+      $('player-count').disabled = phase === 'rolling';
+      for(const input of $('name-fields').querySelectorAll('input')) input.disabled = phase === 'rolling';
+      for(const button of $('chips').children){
+        const selected = Number(button.dataset.value) === chip;
+        button.classList.toggle('selected', selected);
+        button.setAttribute('aria-pressed', String(selected));
+        button.disabled = !betting;
+      }
+
       renderRoster();
     }
+
     function resetBoard(){
-      $('bowl').classList.remove('open','shaking');
-      $('dice').innerHTML='<div class="die question">?</div><div class="die question">?</div><div class="die question">?</div>';
-      $('result-line').textContent='Đặt xu lên ô anh chọn';
-      for(const tile of tiles.children)tile.classList.remove('winner','loser');
+      $('bowl-zone').classList.remove('revealed');
+      $('bowl').classList.remove('open','shaking','ready-tap');
+      $('dice').innerHTML = '<div class="die question">?</div><div class="die question">?</div><div class="die question">?</div>';
+      $('result-line').className = 'result-line';
+      $('result-line').textContent = 'Chọn mức xu rồi chạm hình để đặt';
+      for(const tile of tiles.children) tile.classList.remove('winner','loser','has-stake');
     }
+
     function startGame(names){
-      players=names.map(makePlayer);active=0;chip=1;round=1;phase='betting';resetBoard();
-      $('history').innerHTML='<li>Chưa có ván nào.</li>';
-      say(`Đã bắt đầu với ${players.length} người. ${current().name} đặt xu trước.`);render();
+      players = names.map(makePlayer);
+      active = 0;
+      chip = 1;
+      round = 1;
+      phase = 'betting';
+      resetBoard();
+      $('history').innerHTML = '<li>Chưa có ván nào.</li>';
+      say(`Đã bắt đầu với ${players.length} người. ${current().name} đặt xu trước.`);
+      render();
     }
-    tiles.addEventListener('click',event=>{
-      const tile=event.target.closest('.tile');if(!tile||phase!=='betting')return;
-      if(current().balance<chip){say(`${current().name} không đủ xu. Chọn mức thấp hơn hoặc bỏ lượt.`);return}
-      current().stakes[tile.dataset.face]+=chip;current().balance-=chip;beep(440,.06);
-      say(`${current().name} đặt ${chip} xu vào ${faces.find(face=>face.id===tile.dataset.face).name}.`);render();
-    });
-    $('chips').addEventListener('click',event=>{const button=event.target.closest('.chip');if(!button||phase!=='betting')return;chip=Number(button.dataset.value);render()});
-    $('clear').addEventListener('click',()=>{if(phase!=='betting')return;current().balance+=total(current());current().stakes=blankStakes();say(`Đã trả lại xu đặt cho ${current().name}.`);render()});
-    $('roll').addEventListener('click',()=>{
-      if(phase==='rolling')return;
-      if(phase==='revealed'){
-        round++;active=0;phase='betting';players.forEach(player=>{player.stakes=blankStakes();player.lastNet=null});
-        resetBoard();say(`Ván ${round}: ${current().name} đặt xu trước.`);render();return;
+
+    function triggerRollAction(){
+      if(phase === 'rolling') return;
+      if(phase === 'revealed'){
+        round++;
+        active = 0;
+        phase = 'betting';
+        players.forEach(p => { p.stakes = blankStakes(); p.lastNet = null; });
+        resetBoard();
+        say(`Ván ${round}: ${current().name} đặt xu trước.`);
+        render();
+        return;
       }
-      if(active<players.length-1){active++;say(`Đến lượt ${current().name}. Xu đặt của những người trước đã được giữ riêng.`);render();return}
-      if(allStakes()===0){say('Cần ít nhất một người đặt xu trước khi lắc.');return}
-      if(players.length>1&&phase==='betting'){phase='ready';say('Tất cả đã chốt. Kiểm tra lựa chọn từng người rồi bấm Lắc bát.');render();return}
-      phase='rolling';render();$('bowl').classList.remove('open');$('bowl').classList.add('shaking');
-      $('result-line').textContent='Đang lắc...';say('Bát đang lắc. Chờ kết quả chung!');beep(330,.12);
-      const result=Array.from({length:3},randomFace);
-      setTimeout(()=>{
-        const counts=blankStakes();result.forEach(face=>counts[face.id]++);
-        players.forEach(player=>{
-          const spent=total(player);
-          const returned=faces.reduce((sum,face)=>sum+(counts[face.id]?player.stakes[face.id]*(counts[face.id]+1):0),0);
-          player.balance+=returned;player.lastNet=returned-spent;player.stakes=blankStakes();
+      if(active < players.length - 1){
+        active++;
+        $('result-line').textContent = `Đến lượt ${current().name} đặt xu`;
+        say(`Đến lượt ${current().name}. Xu đặt của những người trước đã được giữ riêng.`);
+        render();
+        return;
+      }
+      if(allStakes() === 0){
+        $('result-line').textContent = 'Chạm ít nhất 1 hình để đặt xu trước!';
+        say('Cần ít nhất một người đặt xu trước khi lắc.');
+        return;
+      }
+      if(players.length > 1 && phase === 'betting'){
+        phase = 'ready';
+        $('result-line').textContent = 'Tất cả đã chốt · Chạm bát để mở!';
+        say('Tất cả đã chốt. Kiểm tra lựa chọn từng người rồi bấm Lắc bát.');
+        render();
+        return;
+      }
+
+      phase = 'rolling';
+      render();
+      $('bowl').classList.remove('open','ready-tap');
+      $('bowl').classList.add('shaking');
+      $('result-line').className = 'result-line';
+      $('result-line').textContent = 'Đang lắc bát...';
+      say('Bát đang lắc. Chờ kết quả chung!');
+      beep(330, .12);
+
+      const result = Array.from({length:3}, randomFace);
+      setTimeout(() => {
+        const counts = blankStakes();
+        result.forEach(f => counts[f.id]++);
+        players.forEach(player => {
+          const spent = total(player);
+          const returned = faces.reduce((sum,f) => sum + (counts[f.id] ? player.stakes[f.id] * (counts[f.id] + 1) : 0), 0);
+          player.balance += returned;
+          player.lastNet = returned - spent;
+          player.stakes = blankStakes();
         });
-        $('dice').innerHTML=result.map(face=>`<div class="die" role="img" aria-label="${face.name}"><span class="art ${face.id}" aria-hidden="true"></span></div>`).join('');
-        $('bowl').classList.remove('shaking');$('bowl').classList.add('open');
-        $('result-line').textContent=result.map(face=>face.name).join(' · ');
-        for(const tile of tiles.children){tile.classList.toggle('winner',counts[tile.dataset.face]>0);tile.classList.toggle('loser',counts[tile.dataset.face]===0)}
-        const summary=players.map(player=>`${player.name} ${player.lastNet>0?'+':''}${player.lastNet}`).join(' · ');
-        say(`${result.map(face=>face.name).join(' - ')}. ${summary} xu. Xem bảng xu của từng người bên dưới.`);
-        const history=$('history');if(history.firstElementChild?.textContent==='Chưa có ván nào.')history.replaceChildren();
-        const entry=document.createElement('li');entry.textContent=`Ván ${round}: ${result.map(face=>face.name).join(' / ')} · ${summary}`;
-        history.prepend(entry);while(history.children.length>8)history.lastElementChild.remove();
-        phase='revealed';beep(players.some(player=>player.lastNet>0)?660:250,.18);render();
-      },1400);
+
+        $('dice').innerHTML = result.map(f => `<div class="die" role="img" aria-label="${f.name}"><span class="art ${f.id}" aria-hidden="true"></span></div>`).join('');
+        $('bowl-zone').classList.add('revealed');
+        $('bowl').classList.remove('shaking');
+        $('bowl').classList.add('open');
+
+        const resultNames = result.map(f => f.name).join(' · ');
+        const singleNet = players.length === 1 ? players[0].lastNet : null;
+        if(singleNet !== null){
+          const tag = singleNet > 0 ? `+${singleNet} xu` : singleNet < 0 ? `${singleNet} xu` : 'Hòa vốn';
+          $('result-line').textContent = `${resultNames}  (${tag})`;
+          $('result-line').className = 'result-line ' + (singleNet > 0 ? 'win' : singleNet < 0 ? 'lose' : '');
+        } else {
+          $('result-line').textContent = resultNames;
+          $('result-line').className = 'result-line win';
+        }
+
+        for(const tile of tiles.children){
+          tile.classList.toggle('winner', counts[tile.dataset.face] > 0);
+          tile.classList.toggle('loser', counts[tile.dataset.face] === 0);
+        }
+
+        const summary = players.map(p => `${p.name} ${p.lastNet > 0 ? '+' : ''}${p.lastNet}`).join(' · ');
+        say(`${result.map(f => f.name).join(' - ')}. ${summary} xu.`);
+
+        const history = $('history');
+        if(history.firstElementChild?.textContent === 'Chưa có ván nào.') history.replaceChildren();
+        const entry = document.createElement('li');
+        entry.textContent = `Ván ${round}: ${result.map(f => f.name).join(' / ')} · ${summary}`;
+        history.prepend(entry);
+        while(history.children.length > 8) history.lastElementChild.remove();
+
+        phase = 'revealed';
+        beep(players.some(p => p.lastNet > 0) ? 660 : 250, .18);
+        render();
+      }, 1200);
+    }
+
+    tiles.addEventListener('click', event => {
+      const tile = event.target.closest('.tile');
+      if(!tile || phase !== 'betting') return;
+      if(current().balance < chip){
+        $('result-line').textContent = `Không đủ ${chip} xu · Chọn mức nhỏ hơn`;
+        say(`${current().name} không đủ xu. Chọn mức thấp hơn hoặc bỏ lượt.`);
+        return;
+      }
+      current().stakes[tile.dataset.face] += chip;
+      current().balance -= chip;
+      beep(440, .06);
+      const faceName = faces.find(f => f.id === tile.dataset.face).name;
+      $('result-line').className = 'result-line';
+      $('result-line').textContent = `Đã đặt ${current().stakes[tile.dataset.face]} xu vào ${faceName} · Chạm bát để lắc`;
+      say(`${current().name} đặt ${chip} xu vào ${faceName}.`);
+      render();
     });
-    $('player-count').addEventListener('change',()=>{
-      if(phase==='rolling'){$('player-count').value=String(players.length);return}
-      const changed=Number($('player-count').value)!==players.length;
-      if(!changed)return;
-      const inProgress=round>1||phase!=='betting'||active>0||players.some(player=>player.balance!==100||total(player)>0);
-      if(inProgress&&!window.confirm('Đổi số người sẽ bắt đầu ván mới, đặt lại xu và xóa lịch sử. Anh có muốn tiếp tục?')){
-        $('player-count').value=String(players.length);renderNameFields();return;
+
+    $('chips').addEventListener('click', event => {
+      const button = event.target.closest('.chip');
+      if(!button || phase !== 'betting') return;
+      chip = Number(button.dataset.value);
+      beep(520, .04);
+      render();
+    });
+
+    $('clear').addEventListener('click', () => {
+      if(phase !== 'betting') return;
+      current().balance += total(current());
+      current().stakes = blankStakes();
+      $('result-line').className = 'result-line';
+      $('result-line').textContent = 'Đã hoàn xu · Chạm hình để đặt lại';
+      say(`Đã trả lại xu đặt cho ${current().name}.`);
+      render();
+    });
+
+    $('roll').addEventListener('click', triggerRollAction);
+    $('bowl').addEventListener('click', () => {
+      if(phase === 'ready' || (phase === 'betting' && players.length === 1 && allStakes() > 0)){
+        triggerRollAction();
+      } else if(phase === 'betting' && allStakes() === 0){
+        $('result-line').textContent = 'Chạm vào 1 trong 6 hình bên dưới trước!';
+      }
+    });
+
+    $('player-count').addEventListener('change', () => {
+      if(phase === 'rolling'){ $('player-count').value = String(players.length); return; }
+      const changed = Number($('player-count').value) !== players.length;
+      if(!changed) return;
+      const inProgress = round > 1 || phase !== 'betting' || active > 0 || players.some(p => p.balance !== 100 || total(p) > 0);
+      if(inProgress && !window.confirm('Đổi số người sẽ bắt đầu ván mới, đặt lại xu và xóa lịch sử. Tiếp tục?')){
+        $('player-count').value = String(players.length);
+        renderNameFields();
+        return;
       }
       renderNameFields();
-      const names=Array.from($('name-fields').querySelectorAll('input'),(input,index)=>input.value.trim().slice(0,20)||`Người chơi ${index+1}`);
+      const names = Array.from($('name-fields').querySelectorAll('input'), (input, i) => input.value.trim().slice(0,20) || `Người chơi ${i+1}`);
       startGame(names);
     });
-    $('edit-last').addEventListener('click',()=>{if(phase!=='ready')return;phase='betting';say(`${current().name} có thể sửa lượt cuối trước khi lắc.`);render()});
-    $('players-shortcut').addEventListener('click',()=>$('setup').scrollIntoView({behavior:'smooth',block:'start'}));
-    $('apply-players').addEventListener('click',()=>{
-      if(phase==='rolling')return;
-      const names=Array.from($('name-fields').querySelectorAll('input'),(input,index)=>input.value.trim().slice(0,20)||`Người chơi ${index+1}`);
-      players.forEach((player,index)=>{player.name=names[index]});
-      say('Đã lưu tên người chơi. Xu và lượt hiện tại được giữ nguyên.');render();
+
+    $('edit-last').addEventListener('click', () => {
+      if(phase !== 'ready') return;
+      phase = 'betting';
+      $('result-line').textContent = `${current().name} đang sửa lượt cuối`;
+      say(`${current().name} có thể sửa lượt cuối trước khi lắc.`);
+      render();
     });
-    $('new-game').addEventListener('click',()=>{if(phase!=='rolling')startGame(players.map(player=>player.name))});
-    $('sound').addEventListener('click',()=>{sound=!sound;$('sound').textContent='Âm thanh: '+(sound?'Bật':'Tắt');$('sound').setAttribute('aria-pressed',String(sound));beep(540,.1)});
-    renderNameFields();render();
+
+    $('players-shortcut').addEventListener('click', () => {
+      if(window.innerWidth <= 860){
+        openDrawer();
+      } else {
+        $('setup').scrollIntoView({behavior:'smooth',block:'start'});
+      }
+    });
+    $('panel-close').addEventListener('click', closeDrawer);
+    $('drawer-backdrop').addEventListener('click', closeDrawer);
+
+    $('apply-players').addEventListener('click', () => {
+      if(phase === 'rolling') return;
+      const names = Array.from($('name-fields').querySelectorAll('input'), (input, i) => input.value.trim().slice(0,20) || `Người chơi ${i+1}`);
+      players.forEach((p, i) => { p.name = names[i]; });
+      say('Đã lưu tên người chơi. Xu và lượt hiện tại được giữ nguyên.');
+      render();
+      if(window.innerWidth <= 860) closeDrawer();
+    });
+
+    $('new-game').addEventListener('click', () => {
+      if(phase === 'rolling') return;
+      startGame(players.map(p => p.name));
+      if(window.innerWidth <= 860) closeDrawer();
+    });
+
+    $('sound').addEventListener('click', () => {
+      sound = !sound;
+      $('sound').textContent = sound ? '🔊' : '🔇';
+      $('sound').setAttribute('aria-pressed', String(sound));
+      $('sound').setAttribute('aria-label', 'Âm thanh: ' + (sound ? 'Bật' : 'Tắt'));
+      beep(540, .1);
+    });
+
+    renderNameFields();
+    render();
   </script>
 <script data-aimo-i18n>
 (function(){
@@ -251,30 +1307,48 @@
   if (!lang) { var m = document.cookie.match(/(?:^|; )aimo-lang=([^;]*)/); if (m) lang = decodeURIComponent(m[1]); }
   if (lang !== 'en') return;
   document.documentElement.lang = 'en';
-  var DICT = {"Bầu Cua Tôm Cá - Game xu ảo":"Bau Cua Tom Ca - Virtual Coin Game","BẦU CUA TÔM CÁ":"BAU CUA TOM CA","Bầu Cua Tôm Cá":"Bau Cua Tom Ca","Chọn hình, lắc bát, mở kết quả!":"Pick mascots, shake the bowl, reveal!","Đặt xu lên ô anh chọn":"Place coins on your picks","Chạm vào hình để đặt xu ảo":"Tap a mascot to bet virtual coins","Người chơi":"Players","Số người":"Players","Lưu tên người chơi":"Save Names","Điều khiển ván chơi":"Round Controls","Xu còn đặt được":"Available Coins","Chọn mức xu mỗi lần chạm":"Coin per tap","Đã đặt ván này":"Bet this round","Lắc bát":"Shake Bowl","Mở bát":"Open Bowl","Sửa lượt cuối trước khi lắc":"Undo last bet","Xóa xu đã đặt":"Clear Bets","Chơi lại":"Play Again","Âm thanh: Tắt":"Sound: Off","Âm thanh: Bật":"Sound: On","Chọn mức xu rồi chạm một hoặc nhiều hình trên bàn.":"Select coin size then tap one or more mascots.","Ván gần đây":"Recent Rounds","Chưa có ván nào.":"No rounds yet.","Cách chơi và tính xu":"How to Play & Payouts"};
+  var DICT = {
+    "Bầu Cua Tôm Cá - Game xu ảo":"Bau Cua Tom Ca - Virtual Coin Game",
+    "Bầu Cua Tôm Cá":"Bau Cua Tom Ca",
+    "Chọn mức xu rồi chạm hình để đặt":"Pick coin size & tap a mascot to bet",
+    "Người chơi & Cài đặt":"Players & Settings",
+    "Bảng xu hiện tại":"Live Balances",
+    "Người chơi":"Players",
+    "Số người chơi":"Players",
+    "Lưu tên người chơi":"Save Names",
+    "🎲 Lắc & mở bát":"🎲 Shake & Reveal",
+    "🎲 Lắc bát · Mở kết quả":"🎲 Shake & Reveal",
+    "✨ Chơi ván tiếp":"✨ Next Round",
+    "Đang lắc bát...":"Shaking bowl...",
+    "↺ Xóa":"↺ Clear",
+    "Sửa lượt":"Edit turn",
+    "Chơi lại":"Reset",
+    "Chốt lượt · Người tiếp →":"Lock · Next Player →",
+    "Bỏ lượt · Người tiếp →":"Skip · Next Player →",
+    "Chốt lượt cuối":"Lock Final Turn",
+    "Bỏ lượt cuối":"Skip Final Turn",
+    "Tất cả đã chốt lượt":"All players locked in",
+    "Tất cả đã chốt · Chạm bát để mở!":"All locked in · Tap bowl to reveal!",
+    "Đã hoàn xu · Chạm hình để đặt lại":"Bets cleared · Tap mascots to bet",
+    "Chạm vào 1 trong 6 hình bên dưới trước!":"Tap one of the 6 mascots below first!",
+    "Chọn mức xu rồi chạm một hoặc nhiều hình trên bàn.":"Select coin size then tap one or more mascots.",
+    "Ván gần đây":"Recent Rounds",
+    "Chưa có ván nào.":"No rounds yet.",
+    "Cách chơi và tính xu":"How to Play & Payouts",
+    "Hòa vốn":"Break-even"
+  };
   var KEYS = Object.keys(DICT).sort(function(a,b){ return b.length - a.length; });
   function translateStr(s) {
     if (!s || typeof s !== 'string') return s;
     var trimmed = s.trim();
     if (!trimmed) return s;
     if (DICT[trimmed]) return s.replace(trimmed, DICT[trimmed]);
-    var out = s;
-    out = out
+    var out = s
       .replace(/Người chơi\s+(\d+)/g, 'Player $1')
       .replace(/VÁN\s+(\d+)/g, 'ROUND $1')
       .replace(/Ván\s+(\d+)/g, 'Round $1')
-      .replace(/Vòng\s+(\d+)/g, 'Round $1')
-      .replace(/Chặng\s+(\d+)/g, 'Stage $1')
-      .replace(/CHẶNG\s+(\d+)/g, 'STAGE $1')
-      .replace(/Lượt của\s+/g, 'Turn: ')
-      .replace(/Lượt\s+(\d+)/g, 'Turn $1')
-      .replace(/(\d+)\s+người cùng chơi/g, '$1 players')
-      .replace(/(\d+)\s+người/g, '$1 players')
-      .replace(/(\d+)\s+răng/g, '$1 teeth')
-      .replace(/(\d+)\s+số/g, '$1 numbers')
-      .replace(/(\d+)\s+vành/g, '$1 rings')
-      .replace(/(\d+)\s+lượt/g, '$1 runs')
-      .replace(/(\d+)\s+nhầm/g, '$1 miss');
+      .replace(/Lượt:\s+/g, 'Turn: ')
+      .replace(/(\d+)\s+người/g, '$1P');
     for (var i = 0; i < KEYS.length; i++) {
       var k = KEYS[i];
       if (out.indexOf(k) !== -1) out = out.split(k).join(DICT[k]);
@@ -289,8 +1363,6 @@
       return;
     }
     if (node.nodeType !== 1 || node.tagName === 'SCRIPT' || node.tagName === 'STYLE') return;
-    if (node.title) { var nt = translateStr(node.title); if (nt !== node.title) node.title = nt; }
-    if (node.placeholder) { var np = translateStr(node.placeholder); if (np !== node.placeholder) node.placeholder = np; }
     for (var c = node.firstChild; c; c = c.nextSibling) walk(c);
   }
   document.title = translateStr(document.title);
