@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight, Sparkles } from "lucide-react";
 import { CatalogPage } from "@/components/catalog";
+import { MobileOpsHero } from "@/components/mobileops-hero";
 import { HTML_APPS } from "@/lib/apps-data";
 import type { Metadata } from "next";
 
@@ -18,6 +19,7 @@ export default function ProductsPage() {
 
   return (
     <div className="space-y-2">
+      <MobileOpsHero />
       <CatalogPage
         title="Sản phẩm số & Tài nguyên thực chiến"
         eyebrow="TOOL · PROMPT · SKILL · TEMPLATE · BỘ GIẢI PHÁP · KHÓA CƠ BẢN"
