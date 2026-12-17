@@ -45,6 +45,8 @@
       color-scheme:dark;
     }
     *{box-sizing:border-box}
+    [hidden]{display:none !important}
+    a{color:inherit;text-decoration:none}
     html,body{margin:0;padding:0;background:var(--bg);color:var(--text)}
     body{font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
     button,select,input{font:inherit;color:inherit}
@@ -229,6 +231,21 @@
     }
     .privacy-line svg{color:var(--good);flex-shrink:0}
 
+    /* ── QUIET ECOSYSTEM BANNER (UNSLOPPED) ─────────────────────── */
+    .upsell{
+      display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+      padding:12px 16px;border-radius:12px;
+      background:var(--surface);border:1px solid var(--border);
+    }
+    .upsell-text{display:flex;flex-direction:column;gap:2px;min-width:0}
+    .upsell-title{font-size:13.5px;font-weight:600;color:var(--text)}
+    .upsell-sub{font-size:12px;color:var(--secondary)}
+    .upsell-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .btn-gold{
+      background:#f3c462;color:#141008;
+    }
+    .btn-gold:hover{background:#e5b44e}
+
     @media(max-width:680px){
       .wrap{padding:14px 12px 18px}
       .compress-grid{grid-template-columns:1fr}
@@ -341,6 +358,18 @@
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>
       <span>Ảnh được xử lý ngay trên trình duyệt của bạn. Không tải lên máy chủ, không lưu lại.</span>
     </div>
+
+    <!-- Clean AI Mo Studio Ecosystem Banner -->
+    <section class="upsell" aria-label="Tài nguyên miễn phí từ AI Mở Studio">
+      <div class="upsell-text">
+        <div class="upsell-title">Làm content &amp; bán hàng nhanh hơn với AI Mở Studio</div>
+        <div class="upsell-sub">Nhận miễn phí Bộ 18 Skill Content Mạng Xã Hội hoặc xem MobileOps Pro cho chủ shop.</div>
+      </div>
+      <div class="upsell-actions">
+        <a class="btn btn-gold btn-sm" href="/products/social-media-content?source=remove-ai" target="_top">Nhận 18 Skill Content Free</a>
+        <a class="btn btn-secondary btn-sm" href="/products/mobileops-pro?source=remove-ai" target="_top">Xem MobileOps Pro</a>
+      </div>
+    </section>
   </div>
 
   <script>
@@ -364,6 +393,22 @@
       }catch(e){}
     }
     syncTheme();
+    // Auto-resize parent iframe to exact content height (zero empty gap on desktop & mobile)
+    function syncIframeHeight(){
+      try{
+        if(window.self !== window.top && window.frameElement){
+          const wrap = document.querySelector('.wrap');
+          const h = Math.ceil((wrap ? wrap.getBoundingClientRect().height : document.body.scrollHeight) + 2);
+          if(h > 100) window.frameElement.style.height = h + 'px';
+        }
+      }catch(e){}
+    }
+    syncIframeHeight();
+    window.addEventListener('resize', syncIframeHeight);
+    if(typeof ResizeObserver !== 'undefined'){
+      const wrapEl = document.querySelector('.wrap');
+      if(wrapEl) new ResizeObserver(syncIframeHeight).observe(wrapEl);
+    }
     try{
       if(window.self !== window.top){
         const pObs = new MutationObserver(syncTheme);

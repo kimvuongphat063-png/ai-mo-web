@@ -295,7 +295,7 @@ export default async function AppDetailPage({
           src={playUrl}
           title={app.title}
           className={`w-full border-0 block ${
-            isCompactTool ? "h-[520px] sm:h-[560px]" : "h-[640px] sm:h-[740px]"
+            isCompactTool ? "h-[450px] sm:h-[430px]" : "h-[640px] sm:h-[740px]"
           }`}
           sandbox="allow-scripts allow-forms allow-downloads allow-modals allow-same-origin"
         />
