@@ -1,0 +1,1061 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Xóa Nhãn AI &amp; Nén Ảnh Offline — AI Mở Studio</title>
+  <style>
+    :root{
+      --bg:#0b0f19;
+      --surface:#121826;
+      --surface-2:#182135;
+      --border:rgba(255,255,255,0.11);
+      --text:#f8fafc;
+      --muted:#94a3b8;
+      --accent:#10b981;
+      --accent-2:#34d399;
+      --gold:#f3c462;
+      --danger:#f87171;
+      --radius:16px;
+      font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+      color-scheme:dark;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;min-height:100%;background:var(--bg);color:var(--text)}
+    body{
+      background:
+        radial-gradient(circle at 12% 0%,rgba(16,185,129,0.14),transparent 42%),
+        radial-gradient(circle at 88% 8%,rgba(56,189,248,0.10),transparent 38%),
+        var(--bg);
+      line-height:1.5;
+    }
+    a{color:inherit;text-decoration:none}
+    button,select,input{font:inherit;color:inherit}
+    button{cursor:pointer}
+    button:disabled{opacity:.5;cursor:not-allowed}
+
+    .wrap{max-width:980px;margin:0 auto;padding:20px 16px 40px;display:flex;flex-direction:column;gap:18px}
+
+    /* ── TOP BAR ──────────────────────────────────────────────── */
+    .topbar{
+      display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+      padding:12px 16px;border-radius:16px;
+      background:rgba(18,24,38,0.88);border:1px solid var(--border);
+      backdrop-filter:blur(10px);
+    }
+    .brand{display:flex;align-items:center;gap:10px}
+    .brand-dot{
+      width:34px;height:34px;border-radius:10px;
+      background:linear-gradient(135deg,#10b981,#059669);
+      display:grid;place-items:center;font-weight:900;font-size:15px;color:#052016;
+      box-shadow:0 6px 18px rgba(16,185,129,0.32);
+    }
+    .brand-title{font-weight:800;font-size:14.5px;letter-spacing:-0.01em}
+    .brand-sub{font-size:11.5px;color:var(--muted)}
+    .badges{display:flex;flex-wrap:wrap;gap:6px}
+    .badge{
+      display:inline-flex;align-items:center;gap:5px;
+      padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:700;
+      background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.32);color:#6ee7b7;
+    }
+
+    /* ── HERO ─────────────────────────────────────────────────── */
+    .hero{text-align:center;padding:8px 8px 2px;display:flex;flex-direction:column;align-items:center;gap:8px}
+    .hero h1{
+      margin:0;font-size:clamp(24px,4.5vw,36px);font-weight:900;letter-spacing:-0.02em;line-height:1.15;
+    }
+    .hero h1 span{color:var(--accent-2)}
+    .hero p{
+      margin:0;max-width:680px;font-size:14px;color:var(--muted);
+    }
+
+    /* ── UPLOAD DROPZONE ──────────────────────────────────────── */
+    .card{
+      background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+      padding:18px;box-shadow:0 14px 34px rgba(0,0,0,0.32);
+    }
+    .dropzone{
+      position:relative;border:2px dashed rgba(52,211,153,0.45);border-radius:14px;
+      background:rgba(16,185,129,0.05);padding:28px 18px;text-align:center;
+      transition:border-color .15s ease,background .15s ease,transform .15s ease;
+      cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:10px;
+    }
+    .dropzone:hover,.dropzone.dragover{
+      border-color:var(--accent-2);background:rgba(16,185,129,0.11);transform:translateY(-1px);
+    }
+    .drop-icon{
+      width:52px;height:52px;border-radius:14px;
+      background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.35);
+      display:grid;place-items:center;font-size:24px;
+    }
+    .drop-title{font-size:16px;font-weight:800;color:#fff}
+    .drop-sub{font-size:12.5px;color:var(--muted);max-width:520px}
+    .drop-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:2px}
+    .btn{
+      display:inline-flex;align-items:center;justify-content:center;gap:7px;
+      padding:10px 16px;border-radius:11px;border:1px solid transparent;
+      font-size:13px;font-weight:800;transition:all .15s ease;
+    }
+    .btn-primary{
+      background:linear-gradient(135deg,#10b981,#059669);color:#041c13;
+      box-shadow:0 6px 18px rgba(16,185,129,0.28);
+    }
+    .btn-primary:hover:not(:disabled){filter:brightness(1.08)}
+    .btn-gold{
+      background:var(--gold);color:#141008;
+    }
+    .btn-gold:hover:not(:disabled){filter:brightness(1.06)}
+    .btn-ghost{
+      background:rgba(255,255,255,0.06);border-color:var(--border);color:#e2e8f0;
+    }
+    .btn-ghost:hover:not(:disabled){background:rgba(255,255,255,0.12)}
+    .btn-sm{padding:7px 12px;font-size:12px;border-radius:9px}
+
+    /* ── OPTIONS BAR ──────────────────────────────────────────── */
+    .options-box{
+      margin-top:14px;padding:14px;border-radius:12px;
+      background:var(--surface-2);border:1px solid var(--border);
+      display:flex;flex-direction:column;gap:12px;
+    }
+    .switch-row{
+      display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+    }
+    .switch-label{display:flex;align-items:center;gap:10px;cursor:pointer}
+    .switch{
+      position:relative;width:44px;height:24px;border-radius:999px;
+      background:rgba(255,255,255,0.16);border:1px solid var(--border);
+      transition:background .18s ease;flex-shrink:0;
+    }
+    .switch:after{
+      content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;
+      background:#fff;transition:transform .18s ease;
+    }
+    .switch[aria-checked="true"]{background:var(--accent)}
+    .switch[aria-checked="true"]:after{transform:translateX(20px)}
+    .switch-title{font-size:13.5px;font-weight:800;color:#fff}
+    .switch-desc{font-size:12px;color:var(--muted)}
+    .compress-grid{
+      display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;
+      padding-top:12px;border-top:1px solid var(--border);
+    }
+    .compress-grid[hidden]{display:none}
+    .field{display:flex;flex-direction:column;gap:6px}
+    .field label{font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+    .radio-group{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+    .radio-btn{
+      padding:7px 6px;border-radius:8px;font-size:12px;font-weight:800;
+      background:rgba(255,255,255,0.05);border:1px solid var(--border);color:#cbd5e1;
+    }
+    .radio-btn.active{
+      background:rgba(16,185,129,0.2);border-color:var(--accent-2);color:#ecfdf5;
+    }
+    .field select,.field input[type="range"]{
+      width:100%;height:34px;border-radius:8px;padding:0 10px;
+      background:#0e1422;border:1px solid var(--border);color:#fff;font-size:12.5px;font-weight:700;
+    }
+    .field input[type="range"]{padding:0;background:transparent;border:0;accent-color:var(--accent)}
+    .range-val{color:var(--accent-2);font-weight:900;float:right}
+
+    /* ── RESULTS LIST ─────────────────────────────────────────── */
+    .results-head{
+      display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+      margin-bottom:12px;
+    }
+    .stats-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:12.5px}
+    .stat-pill{
+      padding:4px 10px;border-radius:999px;background:rgba(255,255,255,0.06);
+      border:1px solid var(--border);color:#e2e8f0;font-weight:700;
+    }
+    .stat-pill strong{color:var(--accent-2)}
+    .file-list{display:flex;flex-direction:column;gap:10px}
+    .file-item{
+      display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;
+      padding:12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--border);
+    }
+    .thumb{
+      width:64px;height:64px;border-radius:10px;object-fit:cover;background:#0a0e17;
+      border:1px solid var(--border);
+    }
+    .file-info{min-width:0;display:flex;flex-direction:column;gap:5px}
+    .file-name{font-size:13.5px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .file-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:11.5px;color:var(--muted)}
+    .size-save{color:var(--accent-2);font-weight:800}
+    .tags{display:flex;flex-wrap:wrap;gap:5px}
+    .tag{
+      padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:800;
+      background:rgba(248,113,113,0.14);border:1px solid rgba(248,113,113,0.35);color:#fca5a5;
+    }
+    .tag.clean{
+      background:rgba(16,185,129,0.14);border-color:rgba(16,185,129,0.35);color:#6ee7b7;
+    }
+    .tag.mode{
+      background:rgba(56,189,248,0.14);border-color:rgba(56,189,248,0.35);color:#7dd3fc;
+    }
+
+    /* ── INFO GRID & FAQ ──────────────────────────────────────── */
+    .info-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+    .info-card{
+      background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:15px;
+      display:flex;flex-direction:column;gap:6px;
+    }
+    .info-card h3{margin:0;font-size:13.5px;font-weight:800;color:#fff}
+    .info-card p{margin:0;font-size:12px;color:var(--muted);line-height:1.5}
+
+    .faq details{
+      padding:12px 0;border-bottom:1px solid var(--border);
+    }
+    .faq details:last-child{border-bottom:0;padding-bottom:0}
+    .faq summary{cursor:pointer;font-size:13.5px;font-weight:800;color:#fff}
+    .faq p{margin:8px 0 0;font-size:12.5px;color:var(--muted);line-height:1.55}
+
+    /* ── SUBTLE AI MO CONVERSION BANNER ───────────────────────── */
+    .upsell{
+      display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+      padding:16px 18px;border-radius:16px;
+      background:linear-gradient(135deg,rgba(243,196,98,0.12),rgba(16,185,129,0.10));
+      border:1px solid rgba(243,196,98,0.35);
+    }
+    .upsell-text h3{margin:0 0 3px;font-size:14.5px;font-weight:900;color:#fff}
+    .upsell-text p{margin:0;font-size:12.5px;color:#cbd5e1}
+    .upsell-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+    .foot{text-align:center;font-size:11.5px;color:var(--muted);padding-top:4px}
+
+    @media(max-width:740px){
+      .compress-grid,.info-grid{grid-template-columns:1fr}
+      .file-item{grid-template-columns:52px minmax(0,1fr);grid-template-rows:auto auto}
+      .thumb{width:52px;height:52px}
+      .file-item .btn{grid-column:1/-1;width:100%}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- Top Brand Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-dot">AI</div>
+        <div>
+          <div class="brand-title">AI Mở Studio · Xóa Nhãn AI &amp; Nén Ảnh</div>
+          <div class="brand-sub">Chạy 100% cục bộ trên trình duyệt · Không upload máy chủ</div>
+        </div>
+      </div>
+      <div class="badges">
+        <span class="badge">✓ Miễn phí 100%</span>
+        <span class="badge">✓ Không quảng cáo</span>
+        <span class="badge">✓ Hoạt động Offline</span>
+      </div>
+    </header>
+
+    <!-- Hero -->
+    <section class="hero">
+      <h1>Xóa nhãn <span>"Thông tin AI"</span> khỏi ảnh siêu tốc</h1>
+      <p>
+        Gỡ sạch metadata C2PA, IPTC, XMP, EXIF &amp; prompt ẩn (ChatGPT, Gemini, Midjourney, Stable Diffusion…) mà Facebook, Instagram, Threads, TikTok dùng để gắn nhãn AI. Giữ nguyên 100% điểm ảnh hoặc nén nhẹ WebP/JPG trong 1 bước.
+      </p>
+    </section>
+
+    <!-- Main Processor Card -->
+    <section class="card">
+      <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Chọn hoặc thả ảnh vào đây">
+        <div class="drop-icon">🛡️</div>
+        <div class="drop-title" id="drop-title">Thả ảnh vào đây, bấm chọn hoặc nhấn Ctrl+V để dán</div>
+        <div class="drop-sub">
+          Hỗ trợ JPG, PNG, WebP (gỡ metadata ở mức byte không giảm chất lượng) và HEIC, AVIF, GIF. Xử lý hàng loạt không giới hạn số lượng.
+        </div>
+        <div class="drop-actions">
+          <button type="button" class="btn btn-primary" id="pick-btn">📁 Chọn nhiều ảnh từ máy</button>
+          <button type="button" class="btn btn-ghost" id="demo-btn">⚡ Tạo ảnh mẫu có nhãn AI để thử ngay</button>
+        </div>
+        <input type="file" id="file-input" accept="image/*,.heic,.heif,.avif" multiple hidden>
+      </div>
+
+      <!-- Optional Compression Controls -->
+      <div class="options-box">
+        <div class="switch-row">
+          <div class="switch-label" id="compress-toggle-wrap">
+            <button type="button" class="switch" id="compress-switch" role="switch" aria-checked="false" aria-label="Bật nén ảnh luôn"></button>
+            <div>
+              <div class="switch-title">Nén ảnh luôn (giảm 60–90% dung lượng)</div>
+              <div class="switch-desc" id="mode-desc">Đang tắt: giữ nguyên 100% điểm ảnh gốc (lossless) cho JPG, PNG, WebP.</div>
+            </div>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" id="reprocess-btn" hidden>↻ Áp dụng cài đặt mới</button>
+        </div>
+
+        <div class="compress-grid" id="compress-grid" hidden>
+          <div class="field">
+            <label>Định dạng đầu ra</label>
+            <div class="radio-group" id="fmt-group">
+              <button type="button" class="radio-btn" data-fmt="keep">Giữ nguyên</button>
+              <button type="button" class="radio-btn active" data-fmt="webp">WebP</button>
+              <button type="button" class="radio-btn" data-fmt="jpeg">JPG</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Chất lượng <span class="range-val" id="quality-val">82%</span></label>
+            <input type="range" id="quality-range" min="30" max="100" step="1" value="82">
+          </div>
+
+          <div class="field">
+            <label for="max-edge">Cạnh dài tối đa</label>
+            <select id="max-edge">
+              <option value="0">Giữ nguyên kích thước</option>
+              <option value="3840">3840 px (4K)</option>
+              <option value="2560">2560 px</option>
+              <option value="2048" selected>2048 px (Chuẩn Facebook)</option>
+              <option value="1920">1920 px (Full HD)</option>
+              <option value="1600">1600 px</option>
+              <option value="1280">1280 px</option>
+              <option value="1080">1080 px (TikTok/IG)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Results Card -->
+    <section class="card" id="results-card" hidden>
+      <div class="results-head">
+        <div class="stats-bar">
+          <span class="stat-pill">Đã xử lý: <strong id="stat-count">0</strong> ảnh</span>
+          <span class="stat-pill">Đã gỡ: <strong id="stat-tags">0</strong> nhãn metadata</span>
+          <span class="stat-pill">Tiết kiệm: <strong id="stat-saved">0 KB</strong></span>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn btn-primary btn-sm" id="download-zip-btn">📦 Tải tất cả (.ZIP)</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="clear-btn">🗑 Xóa danh sách</button>
+        </div>
+      </div>
+      <div class="file-list" id="file-list"></div>
+    </section>
+
+    <!-- What It Strips -->
+    <section class="info-grid">
+      <div class="info-card">
+        <h3>🔍 Gỡ đúng 5 nhóm metadata AI</h3>
+        <p>Cắt sạch C2PA / Content Credentials (APP11, caBX, C2PA), IPTC DigitalSourceType, XMP, EXIF (giữ lại hướng xoay ảnh) và prompt ẩn trong PNG.</p>
+      </div>
+      <div class="info-card">
+        <h3>⚡ Không mất nét · Tắt mạng vẫn chạy</h3>
+        <p>Khi tắt nén ảnh, công cụ cắt metadata trực tiếp ở mức byte nhị phân mà không nén lại điểm ảnh. Không upload ảnh lên bất kỳ máy chủ nào.</p>
+      </div>
+      <div class="info-card">
+        <h3>⚠️ Giới hạn minh bạch cần biết</h3>
+        <p>Công cụ chỉ gỡ metadata kỹ thuật — không xóa logo góc nhìn thấy bằng mắt và không gỡ được thủy vân ẩn cấp điểm ảnh như Google SynthID.</p>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="card faq">
+      <h2 style="margin:0 0 8px;font-size:16px;font-weight:900">Câu hỏi thường gặp</h2>
+      <details>
+        <summary>1. Xóa nhãn AI có làm mờ hay giảm chất lượng ảnh không?</summary>
+        <p>Không. Với JPG, PNG và WebP ở chế độ mặc định, công cụ đọc cấu trúc file nhị phân ở mức byte và chỉ bỏ các khối metadata (C2PA, XMP, IPTC, EXIF, prompt), giữ nguyên 100% dữ liệu điểm ảnh gốc.</p>
+      </details>
+      <details>
+        <summary>2. Ảnh có bị gửi lên máy chủ của AI Mở Studio không?</summary>
+        <p>Tuyệt đối không. Toàn bộ quá trình tách byte, nén ảnh và đóng gói file ZIP chạy bằng JavaScript ngay trong trình duyệt của bạn. Bạn có thể ngắt Wi-Fi sau khi tải trang và app vẫn hoạt động bình thường.</p>
+      </details>
+      <details>
+        <summary>3. Facebook / Instagram có chắc chắn 100% không gắn nhãn AI nữa không?</summary>
+        <p>Công cụ gỡ bỏ toàn bộ metadata kỹ thuật (C2PA, IPTC, XMP) — nguồn chính khiến nền tảng tự gắn nhãn "Thông tin AI". Tuy nhiên các nền tảng vẫn có thể dùng thủy vân điểm ảnh (như SynthID) hoặc mô hình nhận diện riêng. Với nội dung tin tức, chính trị hoặc người thật, hãy tuân thủ chính sách minh bạch của nền tảng.</p>
+      </details>
+      <details>
+        <summary>4. Hỗ trợ ảnh từ công cụ AI nào?</summary>
+        <p>Hỗ trợ ảnh tạo từ ChatGPT / DALL·E / Sora, Google Gemini / Imagen, Midjourney, Adobe Firefly, Stable Diffusion, ComfyUI, FLUX, Ideogram, Leonardo, Grok, Canva AI…</p>
+      </details>
+    </section>
+
+    <!-- Subtle AI Mo Ecosystem CTA -->
+    <section class="upsell">
+      <div class="upsell-text">
+        <h3>Làm content &amp; bán hàng nhanh hơn với hệ sinh thái AI Mở Studio</h3>
+        <p>Nhận miễn phí Bộ 18 Skill Content Mạng Xã Hội hoặc khám phá MobileOps Pro cho chủ shop.</p>
+      </div>
+      <div class="upsell-actions">
+        <a class="btn btn-gold btn-sm" href="/products/social-media-content?source=remove-ai" target="_top">🎁 Nhận 18 Skill Content Free</a>
+        <a class="btn btn-ghost btn-sm" href="/products/mobileops-pro?source=remove-ai" target="_top">📱 Xem MobileOps Pro</a>
+      </div>
+    </section>
+
+    <p class="foot">AI Mở Studio · 100% Local Offline Tool · Không lưu ảnh · Không quảng cáo</p>
+  </div>
+
+  <script>
+  (function(){
+    'use strict';
+
+    const $ = id => document.getElementById(id);
+    const state = {
+      items: [], // { id, file, origBytes, origName, outBlob, outName, outUrl, removedTags, mode, width, height }
+      compress: false,
+      format: 'webp',
+      quality: 82,
+      maxEdge: 2048,
+      seq: 1
+    };
+
+    const td = new TextDecoder('latin1');
+    const te = new TextEncoder();
+
+    function fmtBytes(n){
+      if(n < 1024) return n + ' B';
+      if(n < 1024 * 1024) return (n / 1024).toFixed(1) + ' KB';
+      return (n / (1024 * 1024)).toFixed(2) + ' MB';
+    }
+
+    function readU16BE(u8, o){ return (u8[o] << 8) | u8[o+1]; }
+    function readU32BE(u8, o){ return ((u8[o]<<24)|(u8[o+1]<<16)|(u8[o+2]<<8)|u8[o+3]) >>> 0; }
+    function readU32LE(u8, o){ return (u8[o]|(u8[o+1]<<8)|(u8[o+2]<<16)|(u8[o+3]<<24)) >>> 0; }
+    function writeU32LE(u8, o, v){ u8[o]=v&255; u8[o+1]=(v>>>8)&255; u8[o+2]=(v>>>16)&255; u8[o+3]=(v>>>24)&255; }
+    function writeU16LE(u8, o, v){ u8[o]=v&255; u8[o+1]=(v>>>8)&255; }
+
+    function concatU8(chunks){
+      let total = 0;
+      for(const c of chunks) total += c.length;
+      const out = new Uint8Array(total);
+      let pos = 0;
+      for(const c of chunks){ out.set(c, pos); pos += c.length; }
+      return out;
+    }
+
+    /* ── EXTRACT EXIF ORIENTATION FROM JPEG APP1 ──────────────── */
+    function readExifOrientation(seg){
+      // seg starts with 0xFF 0xE1 [lenHi lenLo] "Exif\0\0" [TIFF header]
+      if(seg.length < 18) return 1;
+      if(td.decode(seg.subarray(4, 10)) !== 'Exif\0\0') return 1;
+      const tiff = 10;
+      const le = seg[tiff] === 0x49 && seg[tiff+1] === 0x49;
+      const r16 = o => le ? (seg[o] | (seg[o+1]<<8)) : ((seg[o]<<8) | seg[o+1]);
+      const r32 = o => le
+        ? ((seg[o]|(seg[o+1]<<8)|(seg[o+2]<<16)|(seg[o+3]<<24))>>>0)
+        : (((seg[o]<<24)|(seg[o+1]<<16)|(seg[o+2]<<8)|seg[o+3])>>>0);
+      if(r16(tiff + 2) !== 42) return 1;
+      const ifdOff = tiff + r32(tiff + 4);
+      if(ifdOff + 2 > seg.length) return 1;
+      const count = r16(ifdOff);
+      for(let i = 0; i < count; i++){
+        const ent = ifdOff + 2 + i * 12;
+        if(ent + 12 > seg.length) break;
+        if(r16(ent) === 0x0112){
+          const val = r16(ent + 8);
+          return (val >= 1 && val <= 8) ? val : 1;
+        }
+      }
+      return 1;
+    }
+
+    function buildMinimalOrientationApp1(orientation){
+      // Minimal valid EXIF APP1 containing ONLY Orientation tag (0x0112)
+      const body = new Uint8Array([
+        0x45,0x78,0x69,0x66,0x00,0x00, // Exif\0\0
+        0x4D,0x4D,0x00,0x2A,           // Big-endian TIFF
+        0x00,0x00,0x00,0x08,           // IFD0 offset = 8
+        0x00,0x01,                     // 1 entry
+        0x01,0x12,                     // Tag Orientation
+        0x00,0x03,                     // SHORT
+        0x00,0x00,0x00,0x01,           // Count = 1
+        0x00,orientation,0x00,0x00,    // Value
+        0x00,0x00,0x00,0x00            // Next IFD = 0
+      ]);
+      const len = body.length + 2;
+      const seg = new Uint8Array(2 + len);
+      seg[0] = 0xFF; seg[1] = 0xE1;
+      seg[2] = (len >> 8) & 255; seg[3] = len & 255;
+      seg.set(body, 4);
+      return seg;
+    }
+
+    /* ── LOSSLESS JPEG METADATA STRIPPER ──────────────────────── */
+    function stripJpeg(u8){
+      const removed = new Set();
+      if(u8.length < 4 || u8[0] !== 0xFF || u8[1] !== 0xD8) return null;
+      const kept = [u8.subarray(0, 2)];
+      let pos = 2;
+      let savedOrientation = 1;
+
+      while(pos < u8.length){
+        if(u8[pos] !== 0xFF){
+          kept.push(u8.subarray(pos));
+          break;
+        }
+        while(pos < u8.length && u8[pos] === 0xFF) pos++;
+        if(pos >= u8.length) break;
+        const marker = u8[pos++];
+        // Standalone markers without length
+        if(marker === 0xD9){ kept.push(new Uint8Array([0xFF, 0xD9])); break; }
+        if(marker === 0x01 || (marker >= 0xD0 && marker <= 0xD7)){
+          kept.push(new Uint8Array([0xFF, marker]));
+          continue;
+        }
+        // Start of Scan: copy all remaining image scan bytes verbatim (lossless!)
+        if(marker === 0xDA){
+          kept.push(u8.subarray(pos - 2));
+          break;
+        }
+        if(pos + 2 > u8.length) break;
+        const segLen = readU16BE(u8, pos);
+        const segStart = pos - 2;
+        const segEnd = pos + segLen;
+        if(segEnd > u8.length){
+          kept.push(u8.subarray(segStart));
+          break;
+        }
+        const seg = u8.subarray(segStart, segEnd);
+
+        if(marker === 0xEB){
+          // APP11: C2PA / JUMBF Content Credentials
+          removed.add('C2PA (APP11)');
+        } else if(marker === 0xED){
+          // APP13: Photoshop IRB / IPTC DigitalSourceType
+          const txt = td.decode(seg.subarray(4, Math.min(seg.length, 4096)));
+          if(txt.includes('trainedAlgorithmicMedia') || txt.includes('DigitalSourceType')){
+            removed.add('IPTC AI Source');
+          } else {
+            removed.add('IPTC / Photoshop');
+          }
+        } else if(marker === 0xE1){
+          // APP1: EXIF or XMP
+          const head = td.decode(seg.subarray(4, Math.min(seg.length, 64)));
+          if(head.startsWith('http://ns.adobe.com/xap/') || head.startsWith('http://ns.adobe.com/xmp/')){
+            removed.add('XMP Metadata');
+          } else if(head.startsWith('Exif\0\0')){
+            const ori = readExifOrientation(seg);
+            if(ori > 1) savedOrientation = ori;
+            removed.add('EXIF');
+          } else {
+            removed.add('APP1 Metadata');
+          }
+        } else if(marker === 0xFE){
+          removed.add('JPEG Comment');
+        } else if(marker >= 0xE3 && marker <= 0xEF && marker !== 0xE2){
+          // Keep APP0 (JFIF) and APP2 (ICC color profile); strip other APP metadata
+          removed.add('APP' + (marker - 0xE0) + ' Metadata');
+        } else {
+          kept.push(seg);
+        }
+        pos = segEnd;
+      }
+
+      if(savedOrientation > 1){
+        kept.splice(1, 0, buildMinimalOrientationApp1(savedOrientation));
+      }
+      return { bytes: concatU8(kept), removed: Array.from(removed), mime: 'image/jpeg', ext: 'jpg' };
+    }
+
+    /* ── LOSSLESS PNG METADATA STRIPPER ───────────────────────── */
+    function stripPng(u8){
+      const sig = [0x89,0x50,0x4E,0x47,0x0D,0x0A,0x1A,0x0A];
+      if(u8.length < 16) return null;
+      for(let i = 0; i < 8; i++) if(u8[i] !== sig[i]) return null;
+
+      const removed = new Set();
+      const kept = [u8.subarray(0, 8)];
+      let pos = 8;
+
+      while(pos + 12 <= u8.length){
+        const len = readU32BE(u8, pos);
+        const type = td.decode(u8.subarray(pos + 4, pos + 8));
+        const total = 12 + len;
+        if(pos + total > u8.length){ kept.push(u8.subarray(pos)); break; }
+        const chunk = u8.subarray(pos, pos + total);
+
+        if(type === 'caBX'){
+          removed.add('C2PA (caBX)');
+        } else if(type === 'eXIf'){
+          removed.add('EXIF');
+        } else if(type === 'tEXt' || type === 'iTXt' || type === 'zTXt'){
+          const sample = td.decode(u8.subarray(pos + 8, pos + 8 + Math.min(len, 128)));
+          if(sample.includes('XML:com.adobe.xmp')) removed.add('XMP Metadata');
+          else if(/parameters|prompt|workflow|Description|Software|Comment/i.test(sample)) removed.add('PNG AI Prompt');
+          else removed.add('PNG Text (' + type + ')');
+        } else if(type === 'tIME'){
+          removed.add('Timestamp');
+        } else {
+          kept.push(chunk);
+        }
+        pos += total;
+        if(type === 'IEND') break;
+      }
+
+      return { bytes: concatU8(kept), removed: Array.from(removed), mime: 'image/png', ext: 'png' };
+    }
+
+    /* ── LOSSLESS WEBP (RIFF) METADATA STRIPPER ───────────────── */
+    function stripWebp(u8){
+      if(u8.length < 16) return null;
+      if(td.decode(u8.subarray(0, 4)) !== 'RIFF' || td.decode(u8.subarray(8, 12)) !== 'WEBP') return null;
+
+      const removed = new Set();
+      const chunks = [];
+      let pos = 12;
+
+      while(pos + 8 <= u8.length){
+        const fourcc = td.decode(u8.subarray(pos, pos + 4));
+        const size = readU32LE(u8, pos + 4);
+        const padded = size + (size & 1);
+        const end = pos + 8 + padded;
+        if(end > u8.length){ chunks.push(u8.subarray(pos)); break; }
+
+        if(fourcc === 'C2PA'){
+          removed.add('C2PA');
+        } else if(fourcc === 'EXIF'){
+          removed.add('EXIF');
+        } else if(fourcc === 'XMP '){
+          removed.add('XMP Metadata');
+        } else if(fourcc === 'VP8X'){
+          // Clear EXIF (bit 3 = 0x08) and XMP (bit 2 = 0x04) flags in VP8X payload byte 0
+          const copy = new Uint8Array(u8.subarray(pos, end));
+          if(copy.length >= 9) copy[8] = copy[8] & ~(0x08 | 0x04);
+          chunks.push(copy);
+        } else {
+          chunks.push(u8.subarray(pos, end));
+        }
+        pos = end;
+      }
+
+      const payload = concatU8(chunks);
+      const out = new Uint8Array(12 + payload.length);
+      out.set(te.encode('RIFF'), 0);
+      writeU32LE(out, 4, 4 + payload.length);
+      out.set(te.encode('WEBP'), 8);
+      out.set(payload, 12);
+      return { bytes: out, removed: Array.from(removed), mime: 'image/webp', ext: 'webp' };
+    }
+
+    /* ── CANVAS REDRAW / COMPRESS MODE ────────────────────────── */
+    async function redrawWithCanvas(file, targetFmt, quality, maxEdge){
+      const url = URL.createObjectURL(file);
+      try{
+        const img = new Image();
+        img.decoding = 'async';
+        await new Promise((res, rej) => {
+          img.onload = res;
+          img.onerror = () => rej(new Error('Trình duyệt không hỗ trợ đọc định dạng ảnh này (VD: Chrome chưa hỗ trợ HEIC).'));
+          img.src = url;
+        });
+        let w = img.naturalWidth || img.width;
+        let h = img.naturalHeight || img.height;
+        if(maxEdge > 0 && Math.max(w, h) > maxEdge){
+          const ratio = maxEdge / Math.max(w, h);
+          w = Math.max(1, Math.round(w * ratio));
+          h = Math.max(1, Math.round(h * ratio));
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        let mime = 'image/webp', ext = 'webp';
+        if(targetFmt === 'jpeg'){ mime = 'image/jpeg'; ext = 'jpg'; }
+        else if(targetFmt === 'png'){ mime = 'image/png'; ext = 'png'; }
+        else if(targetFmt === 'keep'){
+          if(file.type === 'image/png'){ mime = 'image/png'; ext = 'png'; }
+          else if(file.type === 'image/webp'){ mime = 'image/webp'; ext = 'webp'; }
+          else { mime = 'image/jpeg'; ext = 'jpg'; }
+        }
+        if(mime === 'image/jpeg'){
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, w, h);
+        }
+        ctx.drawImage(img, 0, 0, w, h);
+        const blob = await new Promise(res => canvas.toBlob(res, mime, quality / 100));
+        return { blob, mime, ext, width: w, height: h };
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    }
+
+    function detectKind(u8){
+      if(u8.length >= 3 && u8[0]===0xFF && u8[1]===0xD8) return 'jpeg';
+      if(u8.length >= 8 && u8[0]===0x89 && u8[1]===0x50 && u8[2]===0x4E && u8[3]===0x47) return 'png';
+      if(u8.length >= 12 && td.decode(u8.subarray(0,4))==='RIFF' && td.decode(u8.subarray(8,12))==='WEBP') return 'webp';
+      return 'other';
+    }
+
+    function replaceExt(name, ext){
+      const base = name.replace(/\.[^.]+$/, '');
+      return base + '-clean.' + ext;
+    }
+
+    async function processFile(file){
+      const buf = await file.arrayBuffer();
+      const u8 = new Uint8Array(buf);
+      const kind = detectKind(u8);
+
+      // First run lossless scanner to detect exact metadata tags present
+      let scan = null;
+      if(kind === 'jpeg') scan = stripJpeg(u8);
+      else if(kind === 'png') scan = stripPng(u8);
+      else if(kind === 'webp') scan = stripWebp(u8);
+
+      const removedTags = scan ? scan.removed : ['Metadata (Chuyển đổi)'];
+
+      if(!state.compress && scan){
+        const outBlob = new Blob([scan.bytes], { type: scan.mime });
+        return {
+          outBlob,
+          outName: replaceExt(file.name, scan.ext),
+          removedTags,
+          mode: 'Lossless · Giữ nguyên điểm ảnh'
+        };
+      }
+
+      // Compress mode or HEIC/AVIF/GIF fallback
+      const targetFmt = state.compress ? state.format : (kind === 'other' ? 'png' : 'keep');
+      const res = await redrawWithCanvas(file, targetFmt, state.quality, state.compress ? state.maxEdge : 0);
+      return {
+        outBlob: res.blob,
+        outName: replaceExt(file.name, res.ext),
+        removedTags,
+        mode: state.compress
+          ? `Nén ${res.ext.toUpperCase()} (${state.quality}% · ${res.width}×${res.height})`
+          : `Chuyển đổi sạch → ${res.ext.toUpperCase()}`
+      };
+    }
+
+    /* ── PURE-JS OFFLINE ZIP BUILDER (CRC32 + STORE) ──────────── */
+    const crcTable = new Uint32Array(256);
+    for(let i = 0; i < 256; i++){
+      let c = i;
+      for(let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      crcTable[i] = c >>> 0;
+    }
+    function crc32(u8){
+      let c = 0xFFFFFFFF;
+      for(let i = 0; i < u8.length; i++) c = crcTable[(c ^ u8[i]) & 0xFF] ^ (c >>> 8);
+      return (c ^ 0xFFFFFFFF) >>> 0;
+    }
+    async function buildZipBlob(items){
+      const localParts = [];
+      const centralParts = [];
+      let offset = 0;
+      const usedNames = new Set();
+
+      for(const it of items){
+        let name = it.outName;
+        let idx = 2;
+        while(usedNames.has(name)){
+          name = it.outName.replace(/(\.[^.]+)$/, `-${idx++}$1`);
+        }
+        usedNames.add(name);
+        const nameBytes = te.encode(name);
+        const data = new Uint8Array(await it.outBlob.arrayBuffer());
+        const crc = crc32(data);
+
+        const local = new Uint8Array(30 + nameBytes.length);
+        writeU32LE(local, 0, 0x04034b50);
+        writeU16LE(local, 4, 20);
+        writeU16LE(local, 6, 0x0800); // UTF-8
+        writeU16LE(local, 8, 0);      // STORE
+        writeU32LE(local, 14, crc);
+        writeU32LE(local, 18, data.length);
+        writeU32LE(local, 22, data.length);
+        writeU16LE(local, 26, nameBytes.length);
+        local.set(nameBytes, 30);
+        localParts.push(local, data);
+
+        const central = new Uint8Array(46 + nameBytes.length);
+        writeU32LE(central, 0, 0x02014b50);
+        writeU16LE(central, 4, 20);
+        writeU16LE(central, 6, 20);
+        writeU16LE(central, 8, 0x0800);
+        writeU16LE(central, 10, 0);
+        writeU32LE(central, 16, crc);
+        writeU32LE(central, 20, data.length);
+        writeU32LE(central, 24, data.length);
+        writeU16LE(central, 28, nameBytes.length);
+        writeU32LE(central, 42, offset);
+        central.set(nameBytes, 46);
+        centralParts.push(central);
+
+        offset += local.length + data.length;
+      }
+
+      const centralBytes = concatU8(centralParts);
+      const eocd = new Uint8Array(22);
+      writeU32LE(eocd, 0, 0x06054b50);
+      writeU16LE(eocd, 8, items.length);
+      writeU16LE(eocd, 10, items.length);
+      writeU32LE(eocd, 12, centralBytes.length);
+      writeU32LE(eocd, 16, offset);
+
+      return new Blob([...localParts, centralBytes, eocd], { type: 'application/zip' });
+    }
+
+    function downloadBlob(blob, filename){
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }
+
+    function renderList(){
+      const card = $('results-card');
+      const list = $('file-list');
+      card.hidden = state.items.length === 0;
+      $('reprocess-btn').hidden = state.items.length === 0;
+      if(state.items.length === 0){ list.replaceChildren(); return; }
+
+      let totalOrig = 0, totalOut = 0, totalTags = 0;
+      list.replaceChildren();
+
+      for(const item of state.items){
+        totalOrig += item.origBytes;
+        totalOut += item.outBlob.size;
+        totalTags += item.removedTags.length;
+
+        const diff = item.origBytes - item.outBlob.size;
+        const pct = item.origBytes > 0 ? Math.round((diff / item.origBytes) * 100) : 0;
+
+        const row = document.createElement('div');
+        row.className = 'file-item';
+
+        const img = document.createElement('img');
+        img.className = 'thumb';
+        img.src = item.outUrl;
+        img.alt = item.outName;
+
+        const info = document.createElement('div');
+        info.className = 'file-info';
+
+        const name = document.createElement('div');
+        name.className = 'file-name';
+        name.textContent = item.outName;
+
+        const meta = document.createElement('div');
+        meta.className = 'file-meta';
+        meta.innerHTML = `${fmtBytes(item.origBytes)} → <strong>${fmtBytes(item.outBlob.size)}</strong>` +
+          (diff > 0 ? ` <span class="size-save">(-${pct}%)</span>` : '');
+
+        const tags = document.createElement('div');
+        tags.className = 'tags';
+        if(item.removedTags.length > 0){
+          for(const t of item.removedTags){
+            const span = document.createElement('span');
+            span.className = 'tag';
+            span.textContent = '✕ Đã gỡ ' + t;
+            tags.append(span);
+          }
+        } else {
+          const span = document.createElement('span');
+          span.className = 'tag clean';
+          span.textContent = '✓ Ảnh đã sạch metadata';
+          tags.append(span);
+        }
+        const modeSpan = document.createElement('span');
+        modeSpan.className = 'tag mode';
+        modeSpan.textContent = item.mode;
+        tags.append(modeSpan);
+
+        info.append(name, meta, tags);
+
+        const dl = document.createElement('button');
+        dl.type = 'button';
+        dl.className = 'btn btn-primary btn-sm';
+        dl.textContent = '⬇ Tải ảnh sạch';
+        dl.addEventListener('click', () => downloadBlob(item.outBlob, item.outName));
+
+        row.append(img, info, dl);
+        list.append(row);
+      }
+
+      $('stat-count').textContent = String(state.items.length);
+      $('stat-tags').textContent = String(totalTags);
+      const saved = Math.max(0, totalOrig - totalOut);
+      const savedPct = totalOrig > 0 ? Math.round((saved / totalOrig) * 100) : 0;
+      $('stat-saved').textContent = `${fmtBytes(saved)} (${savedPct}%)`;
+      $('download-zip-btn').hidden = state.items.length < 2;
+    }
+
+    async function handleFiles(fileList){
+      const files = Array.from(fileList || []).filter(f => f && (f.type.startsWith('image/') || /\.(jpe?g|png|webp|heic|heif|avif|gif)$/i.test(f.name)));
+      if(files.length === 0) return;
+
+      for(const file of files){
+        try{
+          const res = await processFile(file);
+          const outUrl = URL.createObjectURL(res.outBlob);
+          state.items.unshift({
+            id: state.seq++,
+            file,
+            origBytes: file.size,
+            origName: file.name,
+            outBlob: res.outBlob,
+            outName: res.outName,
+            outUrl,
+            removedTags: res.removedTags,
+            mode: res.mode
+          });
+        } catch(err){
+          alert(`Không thể xử lý "${file.name}": ${err.message || err}`);
+        }
+      }
+      renderList();
+    }
+
+    async function reprocessAll(){
+      const oldFiles = state.items.map(i => i.file);
+      for(const it of state.items) URL.revokeObjectURL(it.outUrl);
+      state.items = [];
+      await handleFiles(oldFiles.reverse());
+    }
+
+    /* ── CREATE REAL DEMO JPEG WITH C2PA + XMP + EXIF MARKERS ─── */
+    async function createDemoAiImage(){
+      const c = document.createElement('canvas');
+      c.width = 960; c.height = 600;
+      const ctx = c.getContext('2d');
+      const g = ctx.createLinearGradient(0, 0, 960, 600);
+      g.addColorStop(0, '#0f172a');
+      g.addColorStop(0.5, '#064e3b');
+      g.addColorStop(1, '#1e293b');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 960, 600);
+      ctx.fillStyle = '#34d399';
+      ctx.font = 'bold 42px system-ui, sans-serif';
+      ctx.fillText('AI MỞ STUDIO · DEMO IMAGE', 70, 260);
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = '24px system-ui, sans-serif';
+      ctx.fillText('Ảnh mẫu chứa sẵn metadata C2PA + XMP + IPTC AI', 70, 315);
+
+      const baseBlob = await new Promise(res => c.toBlob(res, 'image/jpeg', 0.92));
+      const baseU8 = new Uint8Array(await baseBlob.arrayBuffer());
+
+      // Inject fake C2PA (APP11), XMP (APP1), and IPTC DigitalSourceType (APP13)
+      const makeSeg = (marker, str) => {
+        const body = te.encode(str);
+        const seg = new Uint8Array(4 + body.length);
+        seg[0] = 0xFF; seg[1] = marker;
+        const len = body.length + 2;
+        seg[2] = (len >> 8) & 255; seg[3] = len & 255;
+        seg.set(body, 4);
+        return seg;
+      };
+      const c2pa = makeSeg(0xEB, 'JP\0\0c2pa.manifest\0ContentCredentials-ChatGPT-Demo');
+      const xmp = makeSeg(0xE1, 'http://ns.adobe.com/xap/1.0/\0<x:xmpmeta>DigitalSourceType=trainedAlgorithmicMedia</x:xmpmeta>');
+      const iptc = makeSeg(0xED, 'Photoshop 3.0\0trainedAlgorithmicMedia');
+
+      const withMeta = concatU8([baseU8.subarray(0, 2), c2pa, xmp, iptc, baseU8.subarray(2)]);
+      const demoFile = new File([withMeta], 'anh-tao-bang-ai-demo.jpg', { type: 'image/jpeg' });
+      await handleFiles([demoFile]);
+    }
+
+    /* ── EVENT WIRING ─────────────────────────────────────────── */
+    const dropzone = $('dropzone');
+    const fileInput = $('file-input');
+
+    $('pick-btn').addEventListener('click', e => { e.stopPropagation(); fileInput.click(); });
+    $('demo-btn').addEventListener('click', e => { e.stopPropagation(); createDemoAiImage(); });
+    dropzone.addEventListener('click', () => fileInput.click());
+    dropzone.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInput.click(); } });
+    fileInput.addEventListener('change', e => { handleFiles(e.target.files); fileInput.value = ''; });
+
+    dropzone.addEventListener('dragover', e => { e.preventDefault(); dropzone.classList.add('dragover'); });
+    dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+    dropzone.addEventListener('drop', e => {
+      e.preventDefault();
+      dropzone.classList.remove('dragover');
+      handleFiles(e.dataTransfer.files);
+    });
+
+    window.addEventListener('paste', e => {
+      const items = e.clipboardData?.items;
+      if(!items) return;
+      const pasted = [];
+      for(const it of items){
+        if(it.type.startsWith('image/')){
+          const f = it.getAsFile();
+          if(f) pasted.push(new File([f], `clipboard-${Date.now()}.${f.type.split('/')[1] || 'png'}`, { type: f.type }));
+        }
+      }
+      if(pasted.length) handleFiles(pasted);
+    });
+
+    $('compress-toggle-wrap').addEventListener('click', () => {
+      state.compress = !state.compress;
+      $('compress-switch').setAttribute('aria-checked', String(state.compress));
+      $('compress-grid').hidden = !state.compress;
+      $('mode-desc').textContent = state.compress
+        ? 'Đang bật: vừa xóa sạch metadata AI vừa nén nhẹ ảnh theo cấu hình bên dưới.'
+        : 'Đang tắt: giữ nguyên 100% điểm ảnh gốc (lossless) cho JPG, PNG, WebP.';
+    });
+
+    $('fmt-group').addEventListener('click', e => {
+      const btn = e.target.closest('.radio-btn');
+      if(!btn) return;
+      state.format = btn.dataset.fmt;
+      for(const b of $('fmt-group').children) b.classList.toggle('active', b === btn);
+    });
+
+    $('quality-range').addEventListener('input', e => {
+      state.quality = Number(e.target.value);
+      $('quality-val').textContent = state.quality + '%';
+    });
+
+    $('max-edge').addEventListener('change', e => {
+      state.maxEdge = Number(e.target.value);
+    });
+
+    $('reprocess-btn').addEventListener('click', reprocessAll);
+
+    $('download-zip-btn').addEventListener('click', async () => {
+      if(state.items.length === 0) return;
+      const zipBlob = await buildZipBlob(state.items);
+      downloadBlob(zipBlob, `aimo-anh-sach-ai-${state.items.length}.zip`);
+    });
+
+    $('clear-btn').addEventListener('click', () => {
+      for(const it of state.items) URL.revokeObjectURL(it.outUrl);
+      state.items = [];
+      renderList();
+    });
+  })();
+  </script>
+
+  <script data-aimo-i18n>
+  (function(){
+    'use strict';
+    var lang = window.__AIMO_LANG__ || new URLSearchParams(location.search).get('lang');
+    if (!lang) { try { lang = localStorage.getItem('aimo-lang'); } catch(e) {} }
+    if (!lang) { var m = document.cookie.match(/(?:^|; )aimo-lang=([^;]*)/); if (m) lang = decodeURIComponent(m[1]); }
+    if (lang !== 'en') return;
+    document.documentElement.lang = 'en';
+    var DICT = {
+      "Xóa Nhãn AI & Nén Ảnh Offline — AI Mở Studio": "Remove AI Metadata & Compress Images Offline — AI Mo Studio",
+      "AI Mở Studio · Xóa Nhãn AI & Nén Ảnh": "AI Mo Studio · Remove AI Metadata & Compress",
+      "Chạy 100% cục bộ trên trình duyệt · Không upload máy chủ": "100% local in your browser · Zero server upload",
+      "✓ Miễn phí 100%": "✓ 100% Free",
+      "✓ Không quảng cáo": "✓ No Ads",
+      "✓ Hoạt động Offline": "✓ Works Offline",
+      "Thả ảnh vào đây, bấm chọn hoặc nhấn Ctrl+V để dán": "Drop images here, click to browse, or press Ctrl+V",
+      "📁 Chọn nhiều ảnh từ máy": "📁 Select Images",
+      "⚡ Tạo ảnh mẫu có nhãn AI để thử ngay": "⚡ Try with Sample AI Image",
+      "Nén ảnh luôn (giảm 60–90% dung lượng)": "Also compress images (60–90% smaller)",
+      "Đang tắt: giữ nguyên 100% điểm ảnh gốc (lossless) cho JPG, PNG, WebP.": "Off: lossless byte-level metadata removal for JPG, PNG, WebP.",
+      "Định dạng đầu ra": "Output format",
+      "Giữ nguyên": "Keep original",
+      "Chất lượng": "Quality",
+      "Cạnh dài tối đa": "Max long edge",
+      "📦 Tải tất cả (.ZIP)": "📦 Download All (.ZIP)",
+      "🗑 Xóa danh sách": "🗑 Clear All",
+      "⬇ Tải ảnh sạch": "⬇ Download Clean",
+      "Câu hỏi thường gặp": "Frequently Asked Questions"
+    };
+    function walk(node){
+      if(!node) return;
+      if(node.nodeType === 3){
+        var t = node.nodeValue.trim();
+        if(DICT[t]) node.nodeValue = node.nodeValue.replace(t, DICT[t]);
+        return;
+      }
+      if(node.nodeType !== 1 || node.tagName === 'SCRIPT' || node.tagName === 'STYLE') return;
+      for(var c = node.firstChild; c; c = c.nextSibling) walk(c);
+    }
+    document.title = DICT[document.title] || document.title;
+    walk(document.body);
+  })();
+  </script>
+</body>
+</html>

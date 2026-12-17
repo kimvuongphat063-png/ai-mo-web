@@ -225,6 +225,28 @@ export const HTML_APPS: HtmlAppItem[] = [
     "engineSpec": "21-Day Commitment & Habit Streak Heatmap OS"
   },
   {
+    "slug": "xoa-nhan-ai-anh",
+    "title": "Xóa Nhãn AI & Nén Ảnh Offline (C2PA · XMP · IPTC)",
+    "category": "marketing",
+    "categoryLabel": "Tiếp thị & Tăng trưởng",
+    "suite": "marketing",
+    "suiteLabel": "Tiếp thị & Tăng trưởng",
+    "summary": "Gỡ sạch metadata C2PA, IPTC, XMP, EXIF & prompt ẩn khỏi ảnh ChatGPT, Gemini, Midjourney không giảm chất lượng + nén nhẹ WebP/JPG hàng loạt, tải ZIP 1 chạm, 100% cục bộ.",
+    "description": "Công cụ xóa nhãn \"Thông tin AI\" / \"Made with AI\" chạy 100% cục bộ trên trình duyệt, đóng gói bởi AI Mở Studio. Ở chế độ mặc định, ứng dụng cắt trực tiếp các khối metadata (C2PA APP11/caBX, IPTC DigitalSourceType, XMP, EXIF, prompt PNG) ở mức byte nhị phân mà không nén lại điểm ảnh (giữ nguyên hướng xoay ảnh). Tích hợp thêm chế độ Nén ảnh WebP/JPG, đổi kích thước cạnh dài, dán ảnh Ctrl+V và đóng gói ZIP 100% offline.",
+    "suitableFor": "Người làm content, chủ shop bán hàng online, chạy Ads Facebook/TikTok/Instagram, designer cần làm sạch metadata và tối ưu dung lượng ảnh nhanh.",
+    "highlights": [
+      "Gỡ C2PA, IPTC, XMP, EXIF & PNG prompt ở mức byte (lossless 100%)",
+      "Tùy chọn Nén ảnh WebP/JPG (30–100%) & giới hạn cạnh dài chuẩn Facebook/TikTok",
+      "Kéo thả nhiều ảnh, dán Ctrl+V & đóng gói tải tất cả (.ZIP) offline",
+      "Miễn phí 100%, không quảng cáo, không gửi ảnh lên máy chủ"
+    ],
+    "fileName": "xoa-nhan-ai-anh.html",
+    "status": "ready",
+    "badge": "Miễn phí · Hot",
+    "isFeatured": false,
+    "engineSpec": "Byte-Level C2PA/XMP/IPTC Stripper & Offline ZIP Engine"
+  },
+  {
     "slug": "ai-mo-nghien-cuu",
     "title": "AI Mở Nghiên Cứu — Phân Tích Thị Trường 9 Nền Tảng",
     "category": "marketing",

@@ -125,6 +125,7 @@ export function AppsClientView({ apps, isLoggedIn = false }: Props) {
 
   const quickTags = [
     { label: "🛒 Tính lãi Shopee / TikTok", query: "lãi thật", suite: "commercial" },
+    { label: "🛡️ Xóa nhãn AI ảnh", query: "xóa nhãn ai", suite: "marketing" },
     { label: "💎 Finance360 Pro", query: "Finance360", suite: "finance" },
     { label: "💰 Dòng tiền 13 tuần", query: "dòng tiền", suite: "finance" },
     { label: "🧾 Bảng kê hóa đơn", query: "hóa đơn", suite: "finance" },

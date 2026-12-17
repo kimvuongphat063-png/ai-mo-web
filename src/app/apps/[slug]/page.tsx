@@ -73,9 +73,71 @@ export default async function AppDetailPage({
   const manifest = getAppManifest(app);
   const otherApps = HTML_APPS.filter((a) => a.slug !== slug).slice(0, 3);
   const playUrl = `/html-apps/${app.fileName}${isEn ? "?lang=en" : ""}`;
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        name: app.title,
+        url: `https://heyaimo.com/apps/${app.slug}`,
+        description: app.description,
+        applicationCategory: "UtilitiesApplication",
+        operatingSystem: "Any (Web Browser / Offline HTML)",
+        inLanguage: isEn ? "en" : "vi",
+        offers: {
+          "@type": "Offer",
+          price: app.coffeePrice ? String(app.coffeePrice) : "0",
+          priceCurrency: "VND",
+        },
+        featureList: app.highlights,
+        publisher: {
+          "@type": "Organization",
+          name: "AI Mở Studio",
+          url: "https://heyaimo.com",
+        },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Trang chủ", item: "https://heyaimo.com" },
+          { "@type": "ListItem", position: 2, name: "Kho App Offline", item: "https://heyaimo.com/apps" },
+          { "@type": "ListItem", position: 3, name: app.title, item: `https://heyaimo.com/apps/${app.slug}` },
+        ],
+      },
+      ...(app.slug === "xoa-nhan-ai-anh"
+        ? [
+            {
+              "@type": "FAQPage",
+              mainEntity: [
+                {
+                  "@type": "Question",
+                  name: "Xóa nhãn AI có làm mờ hay giảm chất lượng ảnh không?",
+                  acceptedAnswer: {
+                    "@type": "Answer",
+                    text: "Không. Với JPG, PNG và WebP ở chế độ mặc định, công cụ cắt metadata C2PA, IPTC, XMP, EXIF ở mức byte nhị phân và giữ nguyên 100% điểm ảnh gốc.",
+                  },
+                },
+                {
+                  "@type": "Question",
+                  name: "Ảnh có bị gửi lên máy chủ không?",
+                  acceptedAnswer: {
+                    "@type": "Answer",
+                    text: "Không. Toàn bộ quá trình tách metadata, nén ảnh và tạo file ZIP chạy 100% bằng JavaScript trên trình duyệt của bạn, hoạt động cả khi tắt mạng.",
+                  },
+                },
+              ],
+            },
+          ]
+        : []),
+    ],
+  };
 
   return (
     <main id="main-content" className="container py-8 sm:py-12 space-y-10">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       {/* ── BREADCRUMBS & NAVIGATION ───────────────────────────────────── */}
       <div className="flex items-center gap-2 text-xs text-neutral-500 font-medium">
         <Link href="/" className="hover:text-neutral-900 transition-colors">
