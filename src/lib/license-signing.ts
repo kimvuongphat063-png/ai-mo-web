@@ -15,7 +15,7 @@ import {
  * and correspond to LICENSE_PRIVATE_KEY_B64 in the server environment.
  */
 export const LICENSE_PUBLIC_KEY_B64 =
-  "MCowBQYDK2VwAyEA9YZF+jbPq5Jl85urg6j4NFrMCxdAWNNeUx8Y29Acftw=";
+  "MCowBQYDK2VwAyEAAzICDkPO6QAvX6Lcsx3CFy7iRKjSBFfPzpKYtHbk7zk=";
 
 export interface LicenseTokenPayload {
   /** Product slug, e.g. "voice-studio" */
