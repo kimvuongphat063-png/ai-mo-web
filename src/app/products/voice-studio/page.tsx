@@ -18,6 +18,8 @@ import {
   Zap,
 } from "lucide-react";
 import { CONTACT_INFO } from "@/lib/organization";
+import { VoiceStudioCheckoutButton } from "@/components/voice-studio-checkout";
+import type { VoiceStudioPlanId } from "@/lib/voice-studio-plans";
 
 export const metadata: Metadata = {
   title: "Voice Studio — TTS CapCut & Ghép Voiceover .SRT Tự Động | AI MỞ Studio",
@@ -61,7 +63,19 @@ const FEATURES = [
   },
 ];
 
-const PRICING_TIERS = [
+const PRICING_TIERS: {
+  id: VoiceStudioPlanId;
+  badge: string;
+  name: string;
+  subtitle: string;
+  compareAt: string;
+  price: string;
+  unit: string;
+  highlight: boolean;
+  hook: string;
+  features: string[];
+  cta: string;
+}[] = [
   {
     id: "starter",
     badge: "TRẢI NGHIỆM NHANH · 1 MÁY",
@@ -408,19 +422,22 @@ export default function VoiceStudioProductPage() {
                 </ul>
               </div>
 
-              <a
-                href={CONTACT_INFO.hotline.zaloLink}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={`w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl font-black text-sm transition-all ${
-                  tier.highlight
-                    ? "bg-cyan-400 hover:bg-cyan-300 text-slate-950 shadow-lg shadow-cyan-400/20"
-                    : "mobileops-btn-dark border"
-                }`}
-              >
-                <MessageCircle className="w-4 h-4 shrink-0" />
-                <span>{tier.cta}</span>
-              </a>
+              <div className="space-y-2">
+                <VoiceStudioCheckoutButton
+                  planId={tier.id}
+                  label={tier.cta}
+                  highlight={tier.highlight}
+                />
+                <a
+                  href={CONTACT_INFO.hotline.zaloLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full inline-flex items-center justify-center gap-1.5 py-2 text-xs font-semibold text-slate-400 hover:text-cyan-300 transition-colors"
+                >
+                  <MessageCircle className="w-3.5 h-3.5" />
+                  <span>Hoặc tư vấn trực tiếp qua Zalo {CONTACT_INFO.hotline.display}</span>
+                </a>
+              </div>
             </div>
           ))}
         </div>
