@@ -693,3 +693,53 @@ model CoffeeOrder {
   @@index([status, expiresAt])
   @@index([appSlug])
 }
+
+// Desktop app license keys & per-device activations (e.g. Voice Studio)
+enum LicenseStatus {
+  active
+  suspended
+  revoked
+}
+
+model License {
+  id           String              @id @default(cuid())
+  key          String              @unique
+  productSlug  String              @default("voice-studio")
+  planName     String?
+  maxDevices   Int                 @default(2)
+  expiresAt    DateTime?
+  status       LicenseStatus       @default(active)
+  buyerName    String?
+  buyerEmail   String?
+  orderId      String?
+  note         String?
+  offlineHours Int                 @default(168) // 7 days offline grace period
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+  deletedAt    DateTime?
+  activations  LicenseActivation[]
+
+  @@index([productSlug, status])
+  @@index([buyerEmail])
+  @@index([createdAt])
+}
+
+model LicenseActivation {
+  id            String   @id @default(cuid())
+  licenseId     String
+  hwidHash      String
+  deviceName    String?
+  osInfo        String?
+  appVersion    String?
+  lastIpHash    String?
+  firstSeenAt   DateTime @default(now())
+  lastSeenAt    DateTime @default(now())
+  revoked       Boolean  @default(false)
+  revokedReason String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  license       License  @relation(fields: [licenseId], references: [id], onDelete: Cascade)
+
+  @@unique([licenseId, hwidHash])
+  @@index([licenseId, revoked])
+}

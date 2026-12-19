@@ -196,3 +196,13 @@ export type PromptKichBanDocument = Prisma.PromptKichBanDocumentModel
  * 
  */
 export type CoffeeOrder = Prisma.CoffeeOrderModel
+/**
+ * Model License
+ * 
+ */
+export type License = Prisma.LicenseModel
+/**
+ * Model LicenseActivation
+ * 
+ */
+export type LicenseActivation = Prisma.LicenseActivationModel

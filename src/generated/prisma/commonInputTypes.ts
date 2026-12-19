@@ -538,6 +538,23 @@ export type FloatWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedFloatFilter<$PrismaModel>
 }
 
+export type EnumLicenseStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.LicenseStatus | Prisma.EnumLicenseStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.LicenseStatus[] | Prisma.ListEnumLicenseStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LicenseStatus[] | Prisma.ListEnumLicenseStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLicenseStatusFilter<$PrismaModel> | $Enums.LicenseStatus
+}
+
+export type EnumLicenseStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.LicenseStatus | Prisma.EnumLicenseStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.LicenseStatus[] | Prisma.ListEnumLicenseStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LicenseStatus[] | Prisma.ListEnumLicenseStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLicenseStatusWithAggregatesFilter<$PrismaModel> | $Enums.LicenseStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumLicenseStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumLicenseStatusFilter<$PrismaModel>
+}
+
 export type NestedStringFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -997,6 +1014,23 @@ export type NestedFloatWithAggregatesFilter<$PrismaModel = never> = {
   _sum?: Prisma.NestedFloatFilter<$PrismaModel>
   _min?: Prisma.NestedFloatFilter<$PrismaModel>
   _max?: Prisma.NestedFloatFilter<$PrismaModel>
+}
+
+export type NestedEnumLicenseStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.LicenseStatus | Prisma.EnumLicenseStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.LicenseStatus[] | Prisma.ListEnumLicenseStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LicenseStatus[] | Prisma.ListEnumLicenseStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLicenseStatusFilter<$PrismaModel> | $Enums.LicenseStatus
+}
+
+export type NestedEnumLicenseStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.LicenseStatus | Prisma.EnumLicenseStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.LicenseStatus[] | Prisma.ListEnumLicenseStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LicenseStatus[] | Prisma.ListEnumLicenseStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLicenseStatusWithAggregatesFilter<$PrismaModel> | $Enums.LicenseStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumLicenseStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumLicenseStatusFilter<$PrismaModel>
 }
 
 

@@ -100,3 +100,12 @@ export const AuditAction = {
 } as const
 
 export type AuditAction = (typeof AuditAction)[keyof typeof AuditAction]
+
+
+export const LicenseStatus = {
+  active: 'active',
+  suspended: 'suspended',
+  revoked: 'revoked'
+} as const
+
+export type LicenseStatus = (typeof LicenseStatus)[keyof typeof LicenseStatus]

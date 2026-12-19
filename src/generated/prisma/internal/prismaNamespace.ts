@@ -414,7 +414,9 @@ export const ModelName = {
   StudioAiUsage: 'StudioAiUsage',
   StudioGenerationJob: 'StudioGenerationJob',
   PromptKichBanDocument: 'PromptKichBanDocument',
-  CoffeeOrder: 'CoffeeOrder'
+  CoffeeOrder: 'CoffeeOrder',
+  License: 'License',
+  LicenseActivation: 'LicenseActivation'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -430,7 +432,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "passwordResetToken" | "account" | "session" | "verificationToken" | "category" | "product" | "productVariant" | "productAsset" | "productAssetVariant" | "order" | "orderItem" | "downloadToken" | "coupon" | "couponUsage" | "review" | "referral" | "payout" | "payoutItem" | "legalPage" | "auditLog" | "studioBrandProfile" | "studioProduct" | "studioScript" | "studioCampaign" | "studioCampaignItem" | "studioPerformanceMetric" | "studioAiUsage" | "studioGenerationJob" | "promptKichBanDocument" | "coffeeOrder"
+    modelProps: "user" | "passwordResetToken" | "account" | "session" | "verificationToken" | "category" | "product" | "productVariant" | "productAsset" | "productAssetVariant" | "order" | "orderItem" | "downloadToken" | "coupon" | "couponUsage" | "review" | "referral" | "payout" | "payoutItem" | "legalPage" | "auditLog" | "studioBrandProfile" | "studioProduct" | "studioScript" | "studioCampaign" | "studioCampaignItem" | "studioPerformanceMetric" | "studioAiUsage" | "studioGenerationJob" | "promptKichBanDocument" | "coffeeOrder" | "license" | "licenseActivation"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2728,6 +2730,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    License: {
+      payload: Prisma.$LicensePayload<ExtArgs>
+      fields: Prisma.LicenseFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.LicenseFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LicensePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.LicenseFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LicensePayload>
+        }
+        findFirst: {
+          args: Prisma.LicenseFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LicensePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.LicenseFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LicensePayload>
+        }
+        findMany: {
+          args: Prisma.LicenseFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LicensePayload>[]
+        }
+        create: {
+          args: Prisma.LicenseCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LicensePayload>
+        }
+        createMany: {
+          args: Prisma.LicenseCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.LicenseCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LicensePayload>[]
+        }
+        delete: {
+          args: Prisma.LicenseDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LicensePayload>
+        }
+        update: {
+          args: Prisma.LicenseUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LicensePayload>
+        }
+        deleteMany: {
+          args: Prisma.LicenseDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.LicenseUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.LicenseUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LicensePayload>[]
+        }
+        upsert: {
+          args: Prisma.LicenseUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LicensePayload>
+        }
+        aggregate: {
+          args: Prisma.LicenseAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateLicense>
+        }
+        groupBy: {
+          args: Prisma.LicenseGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LicenseGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.LicenseCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LicenseCountAggregateOutputType> | number
+        }
+      }
+    }
+    LicenseActivation: {
+      payload: Prisma.$LicenseActivationPayload<ExtArgs>
+      fields: Prisma.LicenseActivationFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.LicenseActivationFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LicenseActivationPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.LicenseActivationFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LicenseActivationPayload>
+        }
+        findFirst: {
+          args: Prisma.LicenseActivationFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LicenseActivationPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.LicenseActivationFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LicenseActivationPayload>
+        }
+        findMany: {
+          args: Prisma.LicenseActivationFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LicenseActivationPayload>[]
+        }
+        create: {
+          args: Prisma.LicenseActivationCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LicenseActivationPayload>
+        }
+        createMany: {
+          args: Prisma.LicenseActivationCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.LicenseActivationCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LicenseActivationPayload>[]
+        }
+        delete: {
+          args: Prisma.LicenseActivationDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LicenseActivationPayload>
+        }
+        update: {
+          args: Prisma.LicenseActivationUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LicenseActivationPayload>
+        }
+        deleteMany: {
+          args: Prisma.LicenseActivationDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.LicenseActivationUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.LicenseActivationUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LicenseActivationPayload>[]
+        }
+        upsert: {
+          args: Prisma.LicenseActivationUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LicenseActivationPayload>
+        }
+        aggregate: {
+          args: Prisma.LicenseActivationAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateLicenseActivation>
+        }
+        groupBy: {
+          args: Prisma.LicenseActivationGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LicenseActivationGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.LicenseActivationCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LicenseActivationCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -3301,6 +3451,46 @@ export const CoffeeOrderScalarFieldEnum = {
 export type CoffeeOrderScalarFieldEnum = (typeof CoffeeOrderScalarFieldEnum)[keyof typeof CoffeeOrderScalarFieldEnum]
 
 
+export const LicenseScalarFieldEnum = {
+  id: 'id',
+  key: 'key',
+  productSlug: 'productSlug',
+  planName: 'planName',
+  maxDevices: 'maxDevices',
+  expiresAt: 'expiresAt',
+  status: 'status',
+  buyerName: 'buyerName',
+  buyerEmail: 'buyerEmail',
+  orderId: 'orderId',
+  note: 'note',
+  offlineHours: 'offlineHours',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  deletedAt: 'deletedAt'
+} as const
+
+export type LicenseScalarFieldEnum = (typeof LicenseScalarFieldEnum)[keyof typeof LicenseScalarFieldEnum]
+
+
+export const LicenseActivationScalarFieldEnum = {
+  id: 'id',
+  licenseId: 'licenseId',
+  hwidHash: 'hwidHash',
+  deviceName: 'deviceName',
+  osInfo: 'osInfo',
+  appVersion: 'appVersion',
+  lastIpHash: 'lastIpHash',
+  firstSeenAt: 'firstSeenAt',
+  lastSeenAt: 'lastSeenAt',
+  revoked: 'revoked',
+  revokedReason: 'revokedReason',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type LicenseActivationScalarFieldEnum = (typeof LicenseActivationScalarFieldEnum)[keyof typeof LicenseActivationScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -3571,6 +3761,20 @@ export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'J
 export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>
     
 
+
+/**
+ * Reference to a field of type 'LicenseStatus'
+ */
+export type EnumLicenseStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LicenseStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'LicenseStatus[]'
+ */
+export type ListEnumLicenseStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LicenseStatus[]'>
+    
+
 /**
  * Batch Payload for updateMany & deleteMany & createMany
  */
@@ -3712,6 +3916,8 @@ export type GlobalOmitConfig = {
   studioGenerationJob?: Prisma.StudioGenerationJobOmit
   promptKichBanDocument?: Prisma.PromptKichBanDocumentOmit
   coffeeOrder?: Prisma.CoffeeOrderOmit
+  license?: Prisma.LicenseOmit
+  licenseActivation?: Prisma.LicenseActivationOmit
 }
 
 /* Types for Logging */

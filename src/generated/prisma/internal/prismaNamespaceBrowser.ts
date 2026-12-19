@@ -81,7 +81,9 @@ export const ModelName = {
   StudioAiUsage: 'StudioAiUsage',
   StudioGenerationJob: 'StudioGenerationJob',
   PromptKichBanDocument: 'PromptKichBanDocument',
-  CoffeeOrder: 'CoffeeOrder'
+  CoffeeOrder: 'CoffeeOrder',
+  License: 'License',
+  LicenseActivation: 'LicenseActivation'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -632,6 +634,46 @@ export const CoffeeOrderScalarFieldEnum = {
 } as const
 
 export type CoffeeOrderScalarFieldEnum = (typeof CoffeeOrderScalarFieldEnum)[keyof typeof CoffeeOrderScalarFieldEnum]
+
+
+export const LicenseScalarFieldEnum = {
+  id: 'id',
+  key: 'key',
+  productSlug: 'productSlug',
+  planName: 'planName',
+  maxDevices: 'maxDevices',
+  expiresAt: 'expiresAt',
+  status: 'status',
+  buyerName: 'buyerName',
+  buyerEmail: 'buyerEmail',
+  orderId: 'orderId',
+  note: 'note',
+  offlineHours: 'offlineHours',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  deletedAt: 'deletedAt'
+} as const
+
+export type LicenseScalarFieldEnum = (typeof LicenseScalarFieldEnum)[keyof typeof LicenseScalarFieldEnum]
+
+
+export const LicenseActivationScalarFieldEnum = {
+  id: 'id',
+  licenseId: 'licenseId',
+  hwidHash: 'hwidHash',
+  deviceName: 'deviceName',
+  osInfo: 'osInfo',
+  appVersion: 'appVersion',
+  lastIpHash: 'lastIpHash',
+  firstSeenAt: 'firstSeenAt',
+  lastSeenAt: 'lastSeenAt',
+  revoked: 'revoked',
+  revokedReason: 'revokedReason',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type LicenseActivationScalarFieldEnum = (typeof LicenseActivationScalarFieldEnum)[keyof typeof LicenseActivationScalarFieldEnum]
 
 
 export const SortOrder = {
