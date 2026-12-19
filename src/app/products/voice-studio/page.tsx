@@ -6,6 +6,7 @@ import {
   AudioWaveform,
   CheckCircle2,
   Cpu,
+  Download,
   FileText,
   KeyRound,
   Layers,
@@ -19,7 +20,10 @@ import {
 } from "lucide-react";
 import { CONTACT_INFO } from "@/lib/organization";
 import { VoiceStudioCheckoutButton } from "@/components/voice-studio-checkout";
-import type { VoiceStudioPlanId } from "@/lib/voice-studio-plans";
+import {
+  DEFAULT_VOICE_STUDIO_DOWNLOAD_URL,
+  type VoiceStudioPlanId,
+} from "@/lib/voice-studio-plans";
 
 export const metadata: Metadata = {
   title: "Voice Studio — TTS CapCut & Ghép Voiceover .SRT Tự Động | AI MỞ Studio",
@@ -268,12 +272,21 @@ export default function VoiceStudioProductPage() {
               </div>
             </div>
 
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
+            <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3 pt-2">
               <a
                 href="#bang-gia"
                 className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-black text-sm whitespace-nowrap transition-all shadow-lg shadow-cyan-400/20"
               >
-                <span>Xem 3 Gói Giá (từ 99k)</span>
+                <span>Mua Key tự động (từ 99k)</span>
+              </a>
+              <a
+                href={DEFAULT_VOICE_STUDIO_DOWNLOAD_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/45 text-emerald-300 font-bold text-sm whitespace-nowrap transition-all"
+              >
+                <Download className="w-4 h-4" />
+                <span>Tải bộ cài Windows (.exe)</span>
               </a>
               <a
                 href={CONTACT_INFO.hotline.zaloLink}
@@ -282,7 +295,7 @@ export default function VoiceStudioProductPage() {
                 className="mobileops-btn-dark inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl border font-bold text-sm whitespace-nowrap transition-all"
               >
                 <MessageCircle className="w-4 h-4" />
-                <span>Nhận Video Demo &amp; Mua Key · Zalo {CONTACT_INFO.hotline.display}</span>
+                <span>Zalo {CONTACT_INFO.hotline.display}</span>
               </a>
             </div>
           </div>

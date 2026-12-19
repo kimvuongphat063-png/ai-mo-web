@@ -65,15 +65,18 @@ export function getVoiceStudioPlanByAppSlug(
   );
 }
 
+export const DEFAULT_VOICE_STUDIO_DOWNLOAD_URL =
+  "https://github.com/kimvuongphat063-png/ai-mo-web/releases/download/voice-studio-v1.0.0/AI_MO_STUDIO_Setup_v1.0.0.exe";
+
 /**
  * Direct download URL for AI_MO_STUDIO_Setup_v1.0.0.exe.
- * Set VOICE_STUDIO_DOWNLOAD_URL in Vercel Environment Variables once uploaded
- * to Google Drive / Cloudflare R2 / GitHub Releases.
+ * Defaults to the official GitHub Release asset; overridable via
+ * VOICE_STUDIO_DOWNLOAD_URL in Vercel Environment Variables.
  */
-export function getVoiceStudioDownloadUrl(): string | null {
+export function getVoiceStudioDownloadUrl(): string {
   const url =
     process.env.VOICE_STUDIO_DOWNLOAD_URL?.trim() ||
     process.env.NEXT_PUBLIC_VOICE_STUDIO_DOWNLOAD_URL?.trim() ||
     "";
-  return url || null;
+  return url || DEFAULT_VOICE_STUDIO_DOWNLOAD_URL;
 }
