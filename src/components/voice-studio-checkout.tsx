@@ -189,7 +189,8 @@ function VoiceStudioCheckoutModal({
           <p className="text-sm text-emerald-300 font-bold">
             {plan.price.toLocaleString("vi-VN")}đ{" "}
             <span className="text-xs text-slate-400 font-normal">
-              ({plan.maxDevices} máy · {plan.durationDays} ngày)
+              (1–{plan.maxDevices} máy ·{" "}
+              {plan.durationDays ? `${plan.durationDays} ngày` : "Trọn đời — Không hết hạn"})
             </span>
           </p>
         </div>
@@ -398,7 +399,7 @@ function VoiceStudioCheckoutModal({
                 {license.planName} · Tối đa {license.maxDevices} máy
                 {license.expiresAt
                   ? ` · Hạn dùng đến ${new Date(license.expiresAt).toLocaleDateString("vi-VN")}`
-                  : ""}
+                  : " · Trọn đời (Không hết hạn)"}
               </div>
             </div>
 

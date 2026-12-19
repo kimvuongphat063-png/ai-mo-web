@@ -4,24 +4,21 @@ import { createVoiceStudioOrder } from "@/lib/coffee-orders";
 import { PAID_APP_ACCOUNT } from "@/lib/coffee-payment";
 
 const CreateOrderSchema = z.object({
-  planId: z.enum(["starter", "creator-pro", "studio-team"]),
+  planId: z.enum(["lifetime"]).default("lifetime"),
 });
 
 export async function POST(request: Request) {
-  let body: unknown;
+  let body: unknown = {};
   try {
     body = await request.json();
   } catch {
-    return NextResponse.json(
-      { error: "Dữ liệu yêu cầu không hợp lệ." },
-      { status: 400 },
-    );
+    body = {};
   }
 
   const parsed = CreateOrderSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
-      { error: "Vui lòng chọn gói bản quyền hợp lệ." },
+      { error: "Gói bản quyền không hợp lệ." },
       { status: 400 },
     );
   }

@@ -20,8 +20,8 @@ export default function ProductsPage() {
 
   return (
     <div className="space-y-2">
-      <VoiceStudioHero />
       <MobileOpsHero />
+      <VoiceStudioHero />
       <CatalogPage
         title="Sản phẩm số & Tài nguyên thực chiến"
         eyebrow="TOOL · PROMPT · SKILL · TEMPLATE · BỘ GIẢI PHÁP · KHÓA CƠ BẢN"

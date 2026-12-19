@@ -20,15 +20,12 @@ import {
 } from "lucide-react";
 import { CONTACT_INFO } from "@/lib/organization";
 import { VoiceStudioCheckoutButton } from "@/components/voice-studio-checkout";
-import {
-  DEFAULT_VOICE_STUDIO_DOWNLOAD_URL,
-  type VoiceStudioPlanId,
-} from "@/lib/voice-studio-plans";
+import { DEFAULT_VOICE_STUDIO_DOWNLOAD_URL } from "@/lib/voice-studio-plans";
 
 export const metadata: Metadata = {
-  title: "Voice Studio — TTS CapCut & Ghép Voiceover .SRT Tự Động | AI MỞ Studio",
+  title: "Voice Studio — TTS CapCut & Ghép Voiceover .SRT Trọn Đời 199k | AI MỞ Studio",
   description:
-    "Ứng dụng desktop tạo giọng đọc AI CapCut (9 giọng Việt + 2 giọng Mỹ) không cần CapCut Pro, nhập file phụ đề .SRT tự động khớp timestamp từng giây và kết nối Voice Clone local 0đ API. Ưu đãi 50 suất tiên phong từ 99.000đ.",
+    "Ứng dụng desktop tạo giọng đọc AI CapCut (9 giọng Việt + 2 giọng Mỹ) không cần CapCut Pro, nhập file phụ đề .SRT tự động khớp timestamp từng giây và kết nối Voice Clone local 0đ API. Bán đứt 199.000đ trọn đời cho 1–2 máy.",
   alternates: {
     canonical: "https://www.heyaimo.com/products/voice-studio",
   },
@@ -63,105 +60,40 @@ const FEATURES = [
   {
     icon: KeyRound,
     title: "Chuyển máy & Quản lý slot linh hoạt",
-    desc: "Hỗ trợ gỡ giấy phép ngay trong app khi muốn đổi sang máy tính khác — tự động giải phóng slot trên hệ thống bản quyền của AI MỞ mà không cần chờ đợi.",
+    desc: "Bản quyền kích hoạt cho 1–2 máy. Khi cần đổi máy tính mới, chỉ cần bấm Gỡ giấy phép trong app để tự động giải phóng slot mà không cần chờ đợi.",
   },
 ];
 
-const PRICING_TIERS: {
-  id: VoiceStudioPlanId;
-  badge: string;
-  name: string;
-  subtitle: string;
-  compareAt: string;
-  price: string;
-  unit: string;
-  highlight: boolean;
-  hook: string;
-  features: string[];
-  cta: string;
-}[] = [
-  {
-    id: "starter",
-    badge: "TRẢI NGHIỆM NHANH · 1 MÁY",
-    name: "Gói 1 — STARTER",
-    subtitle: "Thuê bao tháng · Đầy đủ tính năng",
-    compareAt: "129.000đ",
-    price: "99.000đ",
-    unit: "/ tháng",
-    highlight: false,
-    hook: "Phù hợp để test thực tế trên kênh TikTok / YouTube của bạn trước khi nâng cấp lên gói năm tiết kiệm hơn.",
-    features: [
-      "Kích hoạt trên 1 máy tính Windows",
-      "Đầy đủ Text → Speech 11 giọng CapCut",
-      "Nhập file .SRT xuất Voiceover tự khớp timeline",
-      "Kết nối Voice Clone local (OmniVoice Studio)",
-      "Không giới hạn số lượng ký tự & số lần xuất file",
-      "Cập nhật bản vá giao thức trong suốt thời hạn gói",
-    ],
-    cta: "Đăng ký Gói Starter (99k/tháng)",
-  },
-  {
-    id: "creator-pro",
-    badge: "50 SUẤT TIÊN PHONG · BÁN CHẠY NHẤT",
-    name: "Gói 2 — CREATOR PRO",
-    subtitle: "Bản quyền 12 tháng · Kích hoạt 2 máy",
-    compareAt: "499.000đ/năm",
-    price: "249.000đ",
-    unit: "/ năm",
-    highlight: true,
-    hook: "Chỉ ~21k/tháng — rẻ bằng 1/10 CapCut Pro & Vbee! Cài song song 2 máy (PC văn phòng + Laptop ở nhà).",
-    features: [
-      "Kích hoạt đồng thời 2 máy tính (hỗ trợ gỡ/đổi máy)",
-      "Trọn bộ Text → Speech 11 giọng CapCut không giới hạn",
-      "SRT → Voiceover tự căn timestamp bằng FFmpeg",
-      "Tích hợp Voice Clone local qua OmniVoice Studio",
-      "Bao gồm toàn bộ bản cập nhật & vá giao thức trong 12 tháng",
-      "Hỗ trợ cài đặt FFmpeg & kích hoạt nhanh qua Zalo",
-    ],
-    cta: "Giữ suất Creator Pro (249k/năm)",
-  },
-  {
-    id: "studio-team",
-    badge: "CHO TEAM EDIT & AGENCY · 5 MÁY",
-    name: "Gói 3 — STUDIO / TEAM",
-    subtitle: "Bản quyền 12 tháng · Kích hoạt 5 máy + Setup 1-1",
-    compareAt: "1.190.000đ/năm",
-    price: "699.000đ",
-    unit: "/ năm",
-    highlight: false,
-    hook: "Chỉ ~140k/máy/năm cho cả đội dựng video — tặng kèm hỗ trợ cài đặt OmniVoice Voice Clone 1-1 qua UltraView.",
-    features: [
-      "Kích hoạt đồng thời tối đa 5 máy tính trong team",
-      "Toàn bộ tính năng của Gói Creator Pro",
-      "Hỗ trợ cài đặt trọn gói FFmpeg + OmniVoice Voice Clone 1-1",
-      "Ưu tiên xử lý sự cố & bản cập nhật mới sớm nhất",
-      "Quản lý & reset thiết bị nhanh khi thay đổi nhân sự",
-      "Hỗ trợ kỹ thuật trực tiếp qua Zalo ưu tiên",
-    ],
-    cta: "Đăng ký Gói Studio / Team (699k/năm)",
-  },
+const LIFETIME_PERKS = [
+  "Thanh toán 1 lần duy nhất 199.000đ — dùng trọn đời, không gia hạn hàng tháng",
+  "Kích hoạt song song cho 1–2 máy tính Windows (PC + Laptop)",
+  "Đầy đủ Text → Speech 11 giọng CapCut (9 Việt, 2 Anh US) không giới hạn ký tự",
+  "Nhập file .SRT tự động ghép Voiceover khớp từng giây bằng FFmpeg",
+  "Tích hợp Voice Clone local qua OmniVoice Studio 0đ phí API",
+  "Quét mã QR nhận ngay License Key tự động 24/7 + tải thẳng file .exe",
+  "Hỗ trợ gỡ giấy phép để đổi máy mới bất cứ lúc nào",
 ];
 
 const FAQS = [
   {
-    q: "Tôi có cần mua tài khoản CapCut Pro hay trả thêm phí API ký tự không?",
-    a: "Không cần. Voice Studio không yêu cầu đăng nhập tài khoản CapCut Pro và không tính phí theo ký tự. Bạn mua bản quyền 1 lần theo gói và tạo giọng đọc thoải mái phục vụ công việc.",
+    q: "Tôi có cần mua tài khoản CapCut Pro hay trả thêm phí hàng tháng không?",
+    a: "Không cần. Bạn chỉ thanh toán 1 lần duy nhất 199.000đ để sở hữu bản quyền trọn đời cho 1–2 máy, không tốn phí CapCut Pro và không giới hạn số lượng ký tự tạo giọng.",
   },
   {
     q: "Tính năng SRT → Voiceover hoạt động như thế nào?",
     a: "Bạn chỉ cần xuất file phụ đề .SRT (từ CapCut, Whisper hoặc tool dịch phụ đề), kéo thả vào tab SRT của Voice Studio, chọn giọng đọc rồi bấm tạo. App tự động đọc từng câu và dùng FFmpeg căn chỉnh tốc độ sao cho file audio xuất ra khớp chính xác từng mốc thời gian.",
   },
   {
-    q: "Nếu sau này CapCut thay đổi giao thức kỹ thuật thì sao?",
-    a: "Mọi gói bản quyền đều bao gồm cam kết cập nhật bản vá miễn phí trong suốt thời hạn gói (12 tháng với gói Năm). Đây cũng là lý do AI MỞ bán gói 12 tháng minh bạch thay vì hứa 'trọn đời' thiếu thực tế.",
+    q: "Sau khi chuyển khoản QR xong, bao lâu tôi nhận được Key và file cài đặt?",
+    a: "Chỉ mất 3–10 giây! Hệ thống SePay tự động xác nhận chuyển khoản, lập tức hiển thị Mã License Key (VS-XXXX-XXXX-XXXX-XXXX) kèm nút tải thẳng bộ cài AI_MO_STUDIO_Setup_v1.0.0.exe ngay trên màn hình.",
   },
   {
-    q: "Tôi đổi máy tính mới thì có chuyển được bản quyền sang máy mới không?",
-    a: "Có. Bạn chỉ cần bấm nút Gỡ giấy phép (Deactivate) trên máy cũ để giải phóng slot, sau đó nhập lại đúng mã Key đó trên máy mới là dùng tiếp bình thường.",
+    q: "Tôi cài trên cả máy bàn ở nhà và laptop mang đi làm được không?",
+    a: "Được! Mỗi mã bản quyền 199k hỗ trợ kích hoạt đồng thời tối đa 2 máy tính. Nếu sau này bạn đổi máy mới, chỉ cần bấm nút Gỡ giấy phép trên máy cũ rồi nhập lại Key trên máy mới.",
   },
   {
-    q: "Sau khi thanh toán, tôi nhận phần mềm và mã kích hoạt trong bao lâu?",
-    a: "Ngay sau khi xác nhận chuyển khoản qua Zalo 0988.366.917, AI MỞ gửi ngay bộ cài Voice Studio (.exe) kèm mã License Key riêng được cấp trực tiếp từ hệ thống www.heyaimo.com (mất chưa tới 2 phút).",
+    q: "Nếu gặp khó khăn khi cài đặt FFmpeg hoặc kích hoạt Key thì sao?",
+    a: "Bạn chỉ cần nhắn Zalo 0988.366.917, đội ngũ AI MỞ sẽ hỗ trợ trực tiếp cho bạn cài đặt và chạy mượt trong vài phút.",
   },
 ];
 
@@ -173,11 +105,10 @@ export default function VoiceStudioProductPage() {
     operatingSystem: "Windows 10, Windows 11",
     applicationCategory: "MultimediaApplication",
     offers: {
-      "@type": "AggregateOffer",
+      "@type": "Offer",
       priceCurrency: "VND",
-      lowPrice: "99000",
-      highPrice: "699000",
-      offerCount: "3",
+      price: "199000",
+      availability: "https://schema.org/InStock",
     },
     publisher: {
       "@type": "Organization",
@@ -227,10 +158,10 @@ export default function VoiceStudioProductPage() {
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/45 text-cyan-300 text-xs font-extrabold uppercase tracking-wide">
                 <Sparkles className="w-3.5 h-3.5" />
-                Ưu đãi 50 suất tiên phong · Giảm 50%
+                Bán đứt trọn đời · 199.000đ (1–2 máy)
               </span>
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-xs font-bold">
-                Windows 10/11 (.exe) · Cấp Key tức thì
+                Windows 10/11 (.exe) · Cấp Key tự động 24/7
               </span>
             </div>
 
@@ -245,7 +176,7 @@ export default function VoiceStudioProductPage() {
               Công cụ làm giọng đọc AI chuyên dụng cho <strong className="text-white">Creator, Review phim, TikTok, Reels &amp; Affiliate</strong>:
               chuyển văn bản thành <strong className="text-white">11 giọng CapCut</strong> tự nhiên không cần tài khoản CapCut Pro,
               kéo thả file <strong className="text-white">.SRT tự động căn khớp từng giây</strong> và hỗ trợ{" "}
-              <strong className="text-white">Voice Clone local 0đ API</strong>.
+              <strong className="text-white">Voice Clone local 0đ API</strong>. Mua 1 lần dùng trọn đời cho 1–2 máy.
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
@@ -266,18 +197,18 @@ export default function VoiceStudioProductPage() {
               <div className="rounded-2xl bg-white/[0.04] border border-white/10 p-3.5 flex items-center gap-3">
                 <Cpu className="w-5 h-5 text-emerald-400 shrink-0" />
                 <div>
-                  <div className="text-xs font-extrabold text-white">0đ phí ký tự</div>
-                  <div className="text-[11px] text-slate-400">Tích hợp Voice Clone</div>
+                  <div className="text-xs font-extrabold text-white">199k Trọn Đời</div>
+                  <div className="text-[11px] text-slate-400">Dùng cho 1–2 máy</div>
                 </div>
               </div>
             </div>
 
             <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3 pt-2">
               <a
-                href="#bang-gia"
+                href="#mua-ngay"
                 className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-black text-sm whitespace-nowrap transition-all shadow-lg shadow-cyan-400/20"
               >
-                <span>Mua Key tự động (từ 99k)</span>
+                <span>Mua trọn đời 199k · Nhận Key ngay</span>
               </a>
               <a
                 href={DEFAULT_VOICE_STUDIO_DOWNLOAD_URL}
@@ -355,104 +286,87 @@ export default function VoiceStudioProductPage() {
         </div>
       </section>
 
-      {/* ── SECTION 3: BẢNG GIÁ 3 GÓI TIÊN PHONG ─────────────────────── */}
-      <section id="bang-gia" className="scroll-mt-24 space-y-8">
+      {/* ── SECTION 3: 1 GÓI DUY NHẤT — 199K TRỌN ĐỜI (1–2 MÁY) ─────── */}
+      <section id="mua-ngay" className="scroll-mt-24 space-y-8">
         <div className="text-center max-w-2xl mx-auto space-y-2.5">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/40 text-cyan-600 dark:text-cyan-300 text-xs font-extrabold uppercase tracking-wide">
             <Sparkles className="w-3.5 h-3.5" />
-            Ưu đãi 50 suất tiên phong
+            Giá bán đứt đơn giản · Không thu phí định kỳ
           </span>
           <h2 className="text-2xl sm:text-4xl font-black tracking-tight text-slate-900 dark:text-white">
-            Chọn gói bản quyền phù hợp nhu cầu của bạn
+            Mua 1 lần — Dùng trọn đời cho 1–2 máy
           </h2>
           <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-            Kích hoạt ngay qua mã License Key chính chủ trên <strong className="text-slate-900 dark:text-white">www.heyaimo.com</strong>.
-            Hết 50 suất tiên phong sẽ quay về giá niêm yết.
+            Quét mã QR thanh toán tự động qua SePay, nhận ngay <strong className="text-slate-900 dark:text-white">License Key</strong> và{" "}
+            <strong className="text-slate-900 dark:text-white">Link tải file .exe</strong> trong 3–10 giây.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
-          {PRICING_TIERS.map((tier) => (
-            <div
-              key={tier.id}
-              className={`rounded-3xl p-6 sm:p-7 flex flex-col justify-between gap-6 border transition-all ${
-                tier.highlight
-                  ? "bg-[#101420] text-white border-cyan-400 shadow-[0_20px_50px_rgba(34,211,238,0.18)] ring-2 ring-cyan-400/50"
-                  : "bg-[#121826] text-white border-white/10 shadow-sm"
-              }`}
-            >
-              <div className="space-y-5">
-                <div className="space-y-2">
-                  <span
-                    className={`inline-block px-2.5 py-1 rounded-full text-[10.5px] font-extrabold uppercase tracking-wider ${
-                      tier.highlight
-                        ? "bg-cyan-400/20 text-cyan-300 border border-cyan-400/45"
-                        : "bg-white/10 text-slate-200 border border-white/10"
-                    }`}
-                  >
-                    {tier.badge}
-                  </span>
-                  <h3 className="text-xl font-black text-white">{tier.name}</h3>
-                  <p className="text-xs font-medium text-slate-300">
-                    {tier.subtitle}
-                  </p>
-                </div>
-
-                {/* Price Block */}
-                <div className="rounded-2xl p-4 border bg-white/[0.04] border-white/10">
-                  <div className="text-xs font-semibold line-through text-slate-400">
-                    Giá gốc: {tier.compareAt}
-                  </div>
-                  <div className="mt-1 flex items-baseline gap-1.5">
-                    <span
-                      className={`text-3xl sm:text-4xl font-black tracking-tight ${
-                        tier.highlight ? "text-cyan-300" : "text-white"
-                      }`}
-                    >
-                      {tier.price}
-                    </span>
-                    <span className="text-xs font-bold text-slate-300">
-                      {tier.unit}
-                    </span>
-                  </div>
-                  <p className="mt-2 text-xs leading-relaxed font-medium text-emerald-300">
-                    {tier.hook}
-                  </p>
-                </div>
-
-                {/* Features */}
-                <ul className="space-y-2.5 text-xs sm:text-[13px]">
-                  {tier.features.map((feat) => (
-                    <li key={feat} className="flex items-start gap-2.5">
-                      <CheckCircle2
-                        className={`w-4 h-4 shrink-0 mt-0.5 ${
-                          tier.highlight ? "text-cyan-400" : "text-emerald-400"
-                        }`}
-                      />
-                      <span className="text-slate-200">{feat}</span>
-                    </li>
-                  ))}
-                </ul>
+        <div className="max-w-2xl mx-auto rounded-3xl p-6 sm:p-9 bg-[#101420] text-white border border-cyan-400 shadow-[0_24px_60px_rgba(34,211,238,0.18)] ring-2 ring-cyan-400/40 space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-white/10">
+            <div className="space-y-1.5">
+              <span className="inline-block px-2.5 py-1 rounded-full text-[10.5px] font-extrabold uppercase tracking-wider bg-cyan-400/20 text-cyan-300 border border-cyan-400/45">
+                BẢN QUYỀN TRỌN ĐỜI · 1–2 MÁY
+              </span>
+              <h3 className="text-2xl font-black text-white">
+                Voice Studio — Full Tính Năng
+              </h3>
+              <p className="text-xs text-slate-300">
+                Mua đứt 1 lần · Kích hoạt tối đa 2 máy tính Windows · Không hết hạn
+              </p>
+            </div>
+            <div className="sm:text-right">
+              <div className="text-xs font-semibold line-through text-slate-400">
+                Giá gốc: 499.000đ
               </div>
-
-              <div className="space-y-2">
-                <VoiceStudioCheckoutButton
-                  planId={tier.id}
-                  label={tier.cta}
-                  highlight={tier.highlight}
-                />
-                <a
-                  href={CONTACT_INFO.hotline.zaloLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full inline-flex items-center justify-center gap-1.5 py-2 text-xs font-semibold text-slate-400 hover:text-cyan-300 transition-colors"
-                >
-                  <MessageCircle className="w-3.5 h-3.5" />
-                  <span>Hoặc tư vấn trực tiếp qua Zalo {CONTACT_INFO.hotline.display}</span>
-                </a>
+              <div className="flex items-baseline sm:justify-end gap-1.5 mt-0.5">
+                <span className="text-4xl sm:text-5xl font-black tracking-tight text-cyan-300">
+                  199.000đ
+                </span>
+              </div>
+              <div className="text-xs font-bold text-emerald-300 mt-0.5">
+                Trọn đời · 0đ phí hàng tháng
               </div>
             </div>
-          ))}
+          </div>
+
+          <ul className="space-y-3 text-xs sm:text-sm">
+            {LIFETIME_PERKS.map((perk) => (
+              <li key={perk} className="flex items-start gap-2.5">
+                <CheckCircle2 className="w-4 h-4 text-cyan-400 shrink-0 mt-0.5" />
+                <span className="text-slate-200">{perk}</span>
+              </li>
+            ))}
+          </ul>
+
+          <div className="space-y-2.5 pt-2">
+            <VoiceStudioCheckoutButton
+              planId="lifetime"
+              label="Thanh toán QR 199.000đ — Nhận Key trọn đời ngay"
+              highlight
+            />
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-1 text-xs">
+              <a
+                href={DEFAULT_VOICE_STUDIO_DOWNLOAD_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 font-semibold text-emerald-300 hover:text-emerald-200 transition-colors"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>Tải sẵn bộ cài AI_MO_STUDIO_Setup_v1.0.0.exe</span>
+              </a>
+              <span className="hidden sm:inline text-slate-600">·</span>
+              <a
+                href={CONTACT_INFO.hotline.zaloLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 font-semibold text-slate-400 hover:text-cyan-300 transition-colors"
+              >
+                <MessageCircle className="w-3.5 h-3.5" />
+                <span>Hỗ trợ Zalo {CONTACT_INFO.hotline.display}</span>
+              </a>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -463,7 +377,7 @@ export default function VoiceStudioProductPage() {
             Vì sao Creator chọn Voice Studio?
           </span>
           <h2 className="text-xl sm:text-2xl font-black leading-snug text-white">
-            Tiết kiệm 80–90% chi phí làm giọng đọc mỗi năm
+            Rẻ hơn 1 tháng CapCut Pro — nhưng dùng trọn đời cho 2 máy
           </h2>
           <div className="space-y-3 text-xs sm:text-sm text-slate-300">
             <div className="p-3.5 rounded-2xl bg-white/[0.04] border border-white/10">
@@ -475,25 +389,22 @@ export default function VoiceStudioProductPage() {
             <div className="p-3.5 rounded-2xl bg-white/[0.04] border border-white/10">
               <div className="font-bold text-white">So với Vbee / ElevenLabs (150k–500k/tháng):</div>
               <p className="mt-1 text-slate-300 leading-relaxed">
-                Các nền tảng tính phí theo ký tự khiến dân làm video dài/review phim rất nhanh cạn quota. Voice Studio chỉ <strong className="text-white">249k/năm cho 2 máy</strong>, dùng thoải mái không lo đếm ký tự.
+                Các nền tảng tính phí theo ký tự khiến dân làm video dài/review phim rất nhanh cạn quota. Voice Studio chỉ <strong className="text-white">199k mua đứt trọn đời cho 1–2 máy</strong>, dùng thoải mái không lo đếm ký tự.
               </p>
             </div>
           </div>
 
           <div className="pt-1 flex items-center gap-2 text-xs text-emerald-300 font-semibold">
             <ShieldCheck className="w-4 h-4 shrink-0" />
-            <span>Cam kết hỗ trợ &amp; cập nhật bản vá trong suốt 12 tháng</span>
+            <span>Tự động cấp Key 24/7 qua SePay · Hỗ trợ cài đặt qua Zalo</span>
           </div>
 
           <div className="pt-2 flex flex-col sm:flex-row gap-3">
             <a
-              href={CONTACT_INFO.hotline.zaloLink}
-              target="_blank"
-              rel="noopener noreferrer"
+              href="#mua-ngay"
               className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-black text-xs sm:text-sm transition-all"
             >
-              <MessageCircle className="w-4 h-4" />
-              <span>Nhắn Zalo nhận Key ngay</span>
+              <span>Mua trọn đời 199k</span>
             </a>
             <a
               href={CONTACT_INFO.hotline.telLink}

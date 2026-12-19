@@ -1,4 +1,4 @@
-export type VoiceStudioPlanId = "starter" | "creator-pro" | "studio-team";
+export type VoiceStudioPlanId = "lifetime";
 
 export interface VoiceStudioPlan {
   id: VoiceStudioPlanId;
@@ -9,42 +9,21 @@ export interface VoiceStudioPlan {
   compareAt: number;
   unit: string;
   maxDevices: number;
-  durationDays: number;
+  /** null = lifetime / never expires */
+  durationDays: number | null;
 }
 
 export const VOICE_STUDIO_PLANS: Record<VoiceStudioPlanId, VoiceStudioPlan> = {
-  starter: {
-    id: "starter",
-    appSlug: "voice-studio:starter",
-    name: "Gói 1 — STARTER (1 Tháng · 1 Máy)",
-    shortName: "Voice Studio Starter (1 tháng)",
-    price: 99_000,
-    compareAt: 129_000,
-    unit: "/ tháng",
-    maxDevices: 1,
-    durationDays: 30,
-  },
-  "creator-pro": {
-    id: "creator-pro",
-    appSlug: "voice-studio:creator-pro",
-    name: "Gói 2 — CREATOR PRO (1 Năm · 2 Máy)",
-    shortName: "Voice Studio Creator Pro (1 năm)",
-    price: 249_000,
+  lifetime: {
+    id: "lifetime",
+    appSlug: "voice-studio:lifetime",
+    name: "Voice Studio — Bản Quyền Trọn Đời (1–2 Máy)",
+    shortName: "Voice Studio Trọn Đời (1–2 máy)",
+    price: 199_000,
     compareAt: 499_000,
-    unit: "/ năm",
+    unit: "trọn đời",
     maxDevices: 2,
-    durationDays: 365,
-  },
-  "studio-team": {
-    id: "studio-team",
-    appSlug: "voice-studio:studio-team",
-    name: "Gói 3 — STUDIO / TEAM (1 Năm · 5 Máy)",
-    shortName: "Voice Studio Studio/Team (1 năm)",
-    price: 699_000,
-    compareAt: 1_190_000,
-    unit: "/ năm",
-    maxDevices: 5,
-    durationDays: 365,
+    durationDays: null,
   },
 };
 

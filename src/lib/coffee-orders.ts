@@ -355,9 +355,10 @@ export async function ensureLicenseForVoiceStudioOrder(input: {
     key = generateLicenseKey("VS");
   }
 
-  const expiresAt = new Date(
-    Date.now() + plan.durationDays * 24 * 60 * 60 * 1000
-  );
+  const expiresAt =
+    plan.durationDays !== null
+      ? new Date(Date.now() + plan.durationDays * 24 * 60 * 60 * 1000)
+      : null;
 
   const created = await db.license.create({
     data: {
