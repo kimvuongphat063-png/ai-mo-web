@@ -25,7 +25,7 @@ export function VoiceStudioHero() {
           {/* Left: Clean Minimal Copy */}
           <div className="lg:col-span-7 space-y-5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/45 text-cyan-300 text-xs font-extrabold tracking-wide uppercase">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/45 voicestudio-cyan-text text-xs font-extrabold tracking-wide uppercase">
                 <Sparkles className="w-3.5 h-3.5" />
                 Mua đứt trọn đời · Giảm 60%
               </span>
@@ -38,7 +38,7 @@ export function VoiceStudioHero() {
             <div className="space-y-2.5">
               <h2 className="text-2xl sm:text-4xl font-black tracking-tight text-white leading-[1.15]">
                 Voice Studio —{" "}
-                <span className="text-cyan-300">
+                <span className="voicestudio-cyan-text">
                   TTS CapCut &amp; Ghép .SRT Tự Động
                 </span>
               </h2>
@@ -49,7 +49,7 @@ export function VoiceStudioHero() {
 
             {/* Compact Price Strip */}
             <div className="inline-flex flex-wrap items-baseline gap-x-3 gap-y-1 rounded-2xl bg-cyan-500/12 border border-cyan-400/50 px-4 py-3">
-              <span className="text-2xl sm:text-3xl font-black text-cyan-300">
+              <span className="text-2xl sm:text-3xl font-black voicestudio-cyan-text">
                 199.000đ
               </span>
               <span className="text-xs text-slate-400 line-through">
@@ -64,7 +64,7 @@ export function VoiceStudioHero() {
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
               <Link
                 href="/products/voice-studio"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-black text-sm whitespace-nowrap transition-all shadow-lg shadow-cyan-400/20"
+                className="voicestudio-btn-cyan inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl font-black text-sm whitespace-nowrap transition-all shadow-lg shadow-cyan-400/20"
               >
                 <AudioWaveform className="w-4 h-4" />
                 <span>Xem chi tiết &amp; Mua 199k</span>

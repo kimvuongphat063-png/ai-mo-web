@@ -767,7 +767,7 @@ export function Footer() {
               </li>
               <li>
                 <Link href="/apps" className="hover:text-white transition-colors">
-                  {isEn ? "95+ Free Offline HTML Apps" : "95+ App HTML miễn phí"}
+                  {isEn ? "100+ Free Offline HTML Apps" : "100+ App HTML miễn phí"}
                 </Link>
               </li>
               <li>

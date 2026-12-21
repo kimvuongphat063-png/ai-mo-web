@@ -278,7 +278,7 @@ export function AppsClientView({ apps, isLoggedIn = false }: Props) {
                 <X className="w-3.5 h-3.5" />
               </button>
             )}
-            <span className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold text-[#00e5ff] bg-[#d4ff00]/10 border border-[#d4ff00]/20 rounded-lg">
+            <span className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold text-[#00e5ff] bg-[#00e5ff]/10 border border-[#00e5ff]/30 rounded-lg">
               <Sparkles className="w-3 h-3 text-[#00e5ff]" />
               <span>{filteredApps.length} app</span>
             </span>

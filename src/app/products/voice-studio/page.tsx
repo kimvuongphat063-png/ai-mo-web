@@ -128,12 +128,12 @@ export default function VoiceStudioProductPage() {
       <div className="flex items-center justify-between gap-4 text-xs font-semibold">
         <Link
           href="/products"
-          className="inline-flex items-center gap-1.5 text-slate-500 dark:text-slate-300 hover:text-cyan-500 dark:hover:text-white transition-colors"
+          className="inline-flex items-center gap-1.5 text-slate-300 hover:text-white transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Quay lại Kho Sản phẩm số</span>
         </Link>
-        <span className="text-slate-500 dark:text-slate-400 font-mono">
+        <span className="text-slate-400 font-mono">
           AI MỞ STUDIO · VOICE STUDIO (TTS CAPCUT)
         </span>
       </div>
@@ -156,7 +156,7 @@ export default function VoiceStudioProductPage() {
         <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
           <div className="lg:col-span-7 space-y-5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/45 text-cyan-300 text-xs font-extrabold uppercase tracking-wide">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/45 voicestudio-cyan-text text-xs font-extrabold uppercase tracking-wide">
                 <Sparkles className="w-3.5 h-3.5" />
                 Bán đứt trọn đời · 199.000đ (1–2 máy)
               </span>
@@ -167,7 +167,7 @@ export default function VoiceStudioProductPage() {
 
             <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-white leading-[1.12]">
               Voice Studio —{" "}
-              <span className="text-cyan-300">
+              <span className="voicestudio-cyan-text">
                 TTS CapCut &amp; Ghép .SRT Tự Động
               </span>
             </h1>
@@ -206,7 +206,7 @@ export default function VoiceStudioProductPage() {
             <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3 pt-2">
               <a
                 href="#mua-ngay"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-black text-sm whitespace-nowrap transition-all shadow-lg shadow-cyan-400/20"
+                className="voicestudio-btn-cyan inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl font-black text-sm whitespace-nowrap transition-all shadow-lg shadow-cyan-400/20"
               >
                 <span>Mua trọn đời 199k · Nhận Key ngay</span>
               </a>
@@ -214,7 +214,7 @@ export default function VoiceStudioProductPage() {
                 href={DEFAULT_VOICE_STUDIO_DOWNLOAD_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/45 text-emerald-300 font-bold text-sm whitespace-nowrap transition-all"
+                className="voicestudio-btn-emerald inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl border font-bold text-sm whitespace-nowrap transition-all"
               >
                 <Download className="w-4 h-4" />
                 <span>Tải bộ cài Windows (.exe)</span>
@@ -252,13 +252,13 @@ export default function VoiceStudioProductPage() {
       {/* ── SECTION 2: 6 TÍNH NĂNG CỐT LÕI ──────────────────────────── */}
       <section className="space-y-6">
         <div className="max-w-2xl space-y-2">
-          <span className="text-xs font-mono font-bold uppercase tracking-wider text-cyan-500 dark:text-cyan-400">
+          <span className="text-xs font-mono font-bold uppercase tracking-wider voicestudio-cyan-text">
             Tối ưu cho quy trình sản xuất video ngắn
           </span>
-          <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-white">
+          <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
             Trọn bộ công cụ lồng tiếng AI trong 1 ứng dụng desktop
           </h2>
-          <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+          <p className="text-sm text-slate-300 leading-relaxed">
             Không còn cảnh copy từng đoạn nhỏ vào CapCut rồi thu âm lại hay tốn hàng trăm nghìn mỗi tháng cho gói ký tự giới hạn.
           </p>
         </div>
@@ -289,23 +289,23 @@ export default function VoiceStudioProductPage() {
       {/* ── SECTION 3: 1 GÓI DUY NHẤT — 199K TRỌN ĐỜI (1–2 MÁY) ─────── */}
       <section id="mua-ngay" className="scroll-mt-24 space-y-8">
         <div className="text-center max-w-2xl mx-auto space-y-2.5">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/40 text-cyan-600 dark:text-cyan-300 text-xs font-extrabold uppercase tracking-wide">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/40 voicestudio-cyan-text text-xs font-extrabold uppercase tracking-wide">
             <Sparkles className="w-3.5 h-3.5" />
             Giá bán đứt đơn giản · Không thu phí định kỳ
           </span>
-          <h2 className="text-2xl sm:text-4xl font-black tracking-tight text-slate-900 dark:text-white">
+          <h2 className="text-2xl sm:text-4xl font-black tracking-tight text-white">
             Mua 1 lần — Dùng trọn đời cho 1–2 máy
           </h2>
-          <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-            Quét mã QR thanh toán tự động qua SePay, nhận ngay <strong className="text-slate-900 dark:text-white">License Key</strong> và{" "}
-            <strong className="text-slate-900 dark:text-white">Link tải file .exe</strong> trong 3–10 giây.
+          <p className="text-sm text-slate-300 leading-relaxed">
+            Quét mã QR thanh toán tự động qua SePay, nhận ngay <strong className="text-white">License Key</strong> và{" "}
+            <strong className="text-white">Link tải file .exe</strong> trong 3–10 giây.
           </p>
         </div>
 
         <div className="max-w-2xl mx-auto rounded-3xl p-6 sm:p-9 bg-[#101420] text-white border border-cyan-400 shadow-[0_24px_60px_rgba(34,211,238,0.18)] ring-2 ring-cyan-400/40 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-white/10">
             <div className="space-y-1.5">
-              <span className="inline-block px-2.5 py-1 rounded-full text-[10.5px] font-extrabold uppercase tracking-wider bg-cyan-400/20 text-cyan-300 border border-cyan-400/45">
+              <span className="inline-block px-2.5 py-1 rounded-full text-[10.5px] font-extrabold uppercase tracking-wider bg-cyan-400/20 voicestudio-cyan-text border border-cyan-400/45">
                 BẢN QUYỀN TRỌN ĐỜI · 1–2 MÁY
               </span>
               <h3 className="text-2xl font-black text-white">
@@ -320,7 +320,7 @@ export default function VoiceStudioProductPage() {
                 Giá gốc: 499.000đ
               </div>
               <div className="flex items-baseline sm:justify-end gap-1.5 mt-0.5">
-                <span className="text-4xl sm:text-5xl font-black tracking-tight text-cyan-300">
+                <span className="text-4xl sm:text-5xl font-black tracking-tight voicestudio-cyan-text">
                   199.000đ
                 </span>
               </div>
@@ -373,7 +373,7 @@ export default function VoiceStudioProductPage() {
       {/* ── SECTION 4: SO SÁNH & FAQ ─────────────────────────────────── */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div className="lg:col-span-5 rounded-3xl bg-[#101420] border border-cyan-400/40 p-6 sm:p-8 text-white space-y-4">
-          <span className="text-xs font-mono font-bold uppercase tracking-wider text-cyan-300">
+          <span className="text-xs font-mono font-bold uppercase tracking-wider voicestudio-cyan-text">
             Vì sao Creator chọn Voice Studio?
           </span>
           <h2 className="text-xl sm:text-2xl font-black leading-snug text-white">
@@ -402,7 +402,7 @@ export default function VoiceStudioProductPage() {
           <div className="pt-2 flex flex-col sm:flex-row gap-3">
             <a
               href="#mua-ngay"
-              className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-black text-xs sm:text-sm transition-all"
+              className="voicestudio-btn-cyan flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl font-black text-xs sm:text-sm transition-all"
             >
               <span>Mua trọn đời 199k</span>
             </a>

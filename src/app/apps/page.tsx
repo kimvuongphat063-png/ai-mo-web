@@ -8,9 +8,9 @@ import { getServerLocale } from "@/lib/i18n-server";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "95+ App Miễn Phí Chạy Offline — AI MỞ Studio",
+  title: "100+ Ứng dụng độc lập chạy 100% offline — AI MỞ Studio",
   description:
-    "Bộ sưu tập 95+ công cụ số, kế toán quản trị, dòng tiền, sản xuất, kho bãi và động cơ giải toán offline độc lập. Bảo mật dữ liệu 100% trên thiết bị cá nhân, chạy mượt mà không cần internet.",
+    "Bộ sưu tập 100+ ứng dụng độc lập chạy 100% offline: kế toán quản trị, dòng tiền, sản xuất, kho bãi và động cơ giải toán. Bảo mật dữ liệu 100% trên thiết bị cá nhân, chạy mượt mà không cần internet.",
   alternates: {
     canonical: "https://www.heyaimo.com/apps",
   },
@@ -34,13 +34,13 @@ export default async function AppsPage() {
               <span className="w-2 h-2 rounded-full bg-[#00e5ff] animate-mascot-ring" />
               <span>
                 {isEn
-                  ? "95+ Independent Business, Education & Utility Apps"
-                  : "Kho 95+ App Quản Trị, Giáo Dục & Công Cụ Số Độc Lập"}
+                  ? "100+ Independent Business, Education & Utility Apps"
+                  : "Kho 100+ App Quản Trị, Giáo Dục & Công Cụ Số Độc Lập"}
               </span>
             </div>
 
             <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-white leading-[1.15]">
-              {isEn ? "95+ Standalone Apps " : "95+ Ứng dụng độc lập "}
+              {isEn ? "100+ Standalone Apps " : "100+ Ứng dụng độc lập "}
               <span className="text-[#00e5ff] drop-shadow-[0_0_20px_rgba(0,229,255,0.4)]">
                 {isEn ? "running 100% offline" : "chạy 100% offline"}
               </span>
@@ -73,7 +73,7 @@ export default async function AppsPage() {
             {/* Mascot Chat Bubble */}
             <div className="mb-3 px-3.5 py-1.5 rounded-2xl bg-[#090c14]/90 border border-[#00e5ff]/40 text-center shadow-lg backdrop-blur-md animate-fade-in max-w-[260px]">
               <p className="text-[11.5px] font-mono text-[#00e5ff] font-semibold leading-snug">
-                🤖 "95+ app bảo mật 100%, không lưu telemetry trên server!"
+                🤖 "100+ app bảo mật 100%, không lưu telemetry trên server!"
               </p>
             </div>
 

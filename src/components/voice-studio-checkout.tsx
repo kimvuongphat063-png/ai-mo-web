@@ -55,7 +55,7 @@ export function VoiceStudioCheckoutButton({
         onClick={() => setOpen(true)}
         className={`w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl font-black text-sm transition-all cursor-pointer ${
           highlight
-            ? "bg-cyan-400 hover:bg-cyan-300 text-slate-950 shadow-lg shadow-cyan-400/20"
+            ? "voicestudio-btn-cyan shadow-lg shadow-cyan-400/20"
             : "mobileops-btn-dark border"
         }`}
       >
@@ -233,7 +233,7 @@ function VoiceStudioCheckoutModal({
             <button
               type="submit"
               disabled={creating}
-              className="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 disabled:opacity-60 text-slate-950 font-black text-sm transition-all cursor-pointer"
+              className="voicestudio-btn-cyan w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl disabled:opacity-60 font-black text-sm transition-all cursor-pointer"
             >
               {creating ? (
                 <>
@@ -380,7 +380,7 @@ function VoiceStudioCheckoutModal({
                 <button
                   type="button"
                   onClick={() => copyValue("license", license.key)}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-black text-xs shrink-0 cursor-pointer"
+                  className="voicestudio-btn-cyan inline-flex items-center gap-1.5 px-3 py-2 rounded-xl font-black text-xs shrink-0 cursor-pointer"
                 >
                   {copiedField === "license" ? (
                     <>
