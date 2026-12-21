@@ -83,6 +83,22 @@ export const GAMES_DATA: GameItem[] = [
     "featured": true
   },
   {
+    "slug": "vong-quay-may-man",
+    "dir": "games/vong-quay-may-man",
+    "title": "Vòng Quay May Mắn — Quay Số & Chia Quà Sự Kiện",
+    "blurb": "Vòng quay ngẫu nhiên mượt mà cho lớp học, livestream, tiệc công ty & rút thăm trúng thưởng. Hỗ trợ danh sách giải thưởng, chế độ trình chiếu Live Mode và lưu lịch sử.",
+    "collection": "them",
+    "ages": "Mọi lứa tuổi",
+    "voice": true,
+    "android8": true,
+    "template": false,
+    "icon": "games/vong-quay-may-man/icon.svg",
+    "zip": "",
+    "zipBytes": 47923,
+    "badge": "MỚI · SỰ KIỆN & LỚP HỌC",
+    "featured": true
+  },
+  {
     "slug": "ban-trung-khung-long",
     "dir": "games/ban-trung-khung-long",
     "title": "Bắn Trứng Khủng Long — Rừng Trứng Sắc Màu",

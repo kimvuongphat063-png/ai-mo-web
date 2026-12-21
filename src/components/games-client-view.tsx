@@ -63,6 +63,12 @@ const GAME_CARD_THEMES: Record<
     labelColor: "#0ea5e9",
     btnBg: "#93c5fd",
   },
+  "vong-quay-may-man": {
+    eyebrow: "SỰ KIỆN · QUAY SỐ MAY MẮN",
+    rightMeta: "Nhóm & Lớp học",
+    labelColor: "#f43f5e",
+    btnBg: "#fda4af",
+  },
   "ban-trung-khung-long": {
     eyebrow: "BẮN BÓNG · GHÉP MÀU",
     rightMeta: "12 cấp độ",

@@ -23,6 +23,13 @@ export const GAME_EN_MAP: Record<
     eyebrow: "BOARD · RACE HOME",
     rightMeta: "2–4 players",
   },
+  "vong-quay-may-man": {
+    title: "Lucky Spin Wheel — Raffle & Classroom Picker",
+    blurb:
+      "Smooth customizable prize wheel for classrooms, livestreams, team events, and giveaways with Live Presentation mode and winner history.",
+    eyebrow: "EVENT · LUCKY WHEEL",
+    rightMeta: "Groups & Classrooms",
+  },
   "kham-rang-ca-sau": {
     title: "Crocodile Dentist — Turn-Based",
     blurb:
