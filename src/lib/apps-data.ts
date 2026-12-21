@@ -462,6 +462,48 @@ export const HTML_APPS: HtmlAppItem[] = [
     "engineSpec": "Bộ đếm chu kỳ tái mua LTV"
   },
   {
+    "slug": "on-tap-hk1-toan-lop-2",
+    "title": "Ôn Tập HK1 Toán Lớp 2",
+    "category": "hoc-tap",
+    "categoryLabel": "Học tập & Giáo dục",
+    "suite": "education",
+    "suiteLabel": "Giáo dục & Học tập",
+    "summary": "Ứng dụng luyện tập Toán lớp 2 cuối học kì I tương tác trực tiếp: cộng trừ có nhớ trong phạm vi 100, giải toán có lời văn, xem giờ, đo độ dài và chấm điểm tức thì.",
+    "description": "Bộ ôn tập cuối học kì I môn Toán lớp 2 chạy 100% offline trên trình duyệt với giao diện thân thiện cho học sinh tiểu học, phông chữ tiếng Việt rõ nét, chấm điểm tức thì và giải thích dễ hiểu giúp bé tự luyện tập mỗi ngày cùng phụ huynh.",
+    "suitableFor": "Học sinh lớp 2, phụ huynh kèm con ôn thi học kì I và giáo viên tiểu học.",
+    "highlights": [
+      "Bám sát chương trình Toán lớp 2 học kì I",
+      "Tương tác trực tiếp & chấm điểm tức thì",
+      "Giao diện chữ to, dễ đọc, thân thiện trẻ nhỏ",
+      "Chạy 100% offline, không quảng cáo, tải về dùng vĩnh viễn"
+    ],
+    "fileName": "on-tap-hk1-toan-lop-2.html",
+    "status": "ready",
+    "badge": "Mới · Lớp 2 HK1",
+    "engineSpec": "Primary Grade 2 Math Interactive Engine"
+  },
+  {
+    "slug": "on-tap-hk1-tieng-viet-lop-2",
+    "title": "Ôn Tập HK1 Tiếng Việt Lớp 2",
+    "category": "hoc-tap",
+    "categoryLabel": "Học tập & Giáo dục",
+    "suite": "education",
+    "suiteLabel": "Giáo dục & Học tập",
+    "summary": "Ứng dụng ôn tập Tiếng Việt lớp 2 cuối học kì I chạy offline: luyện đọc hiểu, chính tả, từ chỉ sự vật – hoạt động – đặc điểm, đặt câu và kiểm tra nhanh theo từng chuyên đề.",
+    "description": "Công cụ ôn thi cuối học kì I môn Tiếng Việt lớp 2 đóng gói 1 file HTML độc lập chạy 100% offline. Hỗ trợ bé tự làm bài tập trắc nghiệm, luyện chính tả, nhận biết từ loại và câu nêu hoạt động/đặc điểm với phản hồi tức thì.",
+    "suitableFor": "Học sinh lớp 2, phụ huynh kèm con ôn tập Tiếng Việt học kì I và giáo viên tiểu học.",
+    "highlights": [
+      "Bám sát trọng tâm Tiếng Việt lớp 2 học kì I",
+      "Bài tập đọc hiểu, chính tả & luyện từ và câu trực quan",
+      "Chấm điểm ngay sau mỗi câu, khuyến khích bé tự học",
+      "Chạy 100% offline, không quảng cáo, bảo mật tuyệt đối"
+    ],
+    "fileName": "on-tap-hk1-tieng-viet-lop-2.html",
+    "status": "ready",
+    "badge": "Mới · Lớp 2 HK1",
+    "engineSpec": "Primary Grade 2 Vietnamese Interactive Engine"
+  },
+  {
     "slug": "toan-cap-2",
     "title": "Giải & Ra đề Toán Cấp 2 (Lớp 6–9)",
     "category": "hoc-tap",
