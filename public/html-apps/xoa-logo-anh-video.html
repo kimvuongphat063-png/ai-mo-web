@@ -1,0 +1,1635 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Xóa Logo &amp; Vật Thể Ảnh / Video (AI Offline) — AI Mở Studio</title>
+  <style>
+    :root{
+      --bg:#ffffff;
+      --surface:#f8fafc;
+      --surface-2:#f1f5f9;
+      --border:rgba(15,23,42,0.11);
+      --border-strong:rgba(15,23,42,0.22);
+      --text:#0f172a;
+      --secondary:#475569;
+      --muted:#64748b;
+      --accent:#0284c7;
+      --accent-hover:#0369a1;
+      --accent-ink:#ffffff;
+      --accent-soft:rgba(2,132,199,0.10);
+      --good:#15803d;
+      --good-soft:rgba(21,128,61,0.10);
+      --warn:#b45309;
+      --warn-soft:rgba(180,83,9,0.10);
+      --danger:#dc2626;
+      --canvas-bg:#e2e8f0;
+      font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+      color-scheme:light;
+    }
+    html[data-theme="dark"]{
+      --bg:#11141c;
+      --surface:#171c27;
+      --surface-2:#1e2534;
+      --border:rgba(248,250,252,0.10);
+      --border-strong:rgba(248,250,252,0.22);
+      --text:#f1f5f9;
+      --secondary:#94a3b8;
+      --muted:#64748b;
+      --accent:#22d3ee;
+      --accent-hover:#06b6d4;
+      --accent-ink:#04151f;
+      --accent-soft:rgba(34,211,238,0.12);
+      --good:#4ade80;
+      --good-soft:rgba(74,222,128,0.12);
+      --warn:#fbbf24;
+      --warn-soft:rgba(251,191,36,0.12);
+      --danger:#f87171;
+      --canvas-bg:#0b0f17;
+      color-scheme:dark;
+    }
+    *{box-sizing:border-box}
+    [hidden]{display:none !important}
+    a{color:inherit;text-decoration:none}
+    html,body{margin:0;padding:0;background:var(--bg);color:var(--text)}
+    body{font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+    button,select,input{font:inherit;color:inherit}
+    button{cursor:pointer;background:none;border:0}
+    button:disabled{opacity:.45;cursor:not-allowed}
+    button:focus-visible,select:focus-visible,input:focus-visible,.dropzone:focus-visible{
+      outline:2px solid var(--accent);outline-offset:2px;
+    }
+
+    .wrap{
+      max-width:980px;
+      margin:0 auto;
+      padding:18px 18px 24px;
+      display:flex;
+      flex-direction:column;
+      gap:14px;
+    }
+
+    .standalone-head{display:flex;flex-direction:column;gap:4px}
+    .standalone-head h1{margin:0;font-size:22px;font-weight:700;letter-spacing:-0.02em}
+    .standalone-head p{margin:0;font-size:13.5px;color:var(--secondary)}
+
+    /* Mode Tabs (Image vs Video) */
+    .top-bar{
+      display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+    }
+    .mode-tabs{
+      display:inline-flex;padding:4px;border-radius:11px;
+      background:var(--surface);border:1px solid var(--border);gap:4px;
+    }
+    .mode-tab{
+      padding:8px 14px;border-radius:8px;font-size:13px;font-weight:600;
+      color:var(--secondary);display:inline-flex;align-items:center;gap:7px;
+      transition:all 140ms ease;
+    }
+    .mode-tab.active{
+      background:var(--accent);color:var(--accent-ink);
+    }
+    .badge-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .pill{
+      display:inline-flex;align-items:center;gap:6px;
+      padding:5px 10px;border-radius:999px;font-size:11.5px;font-weight:600;
+      background:var(--good-soft);color:var(--good);border:1px solid currentColor;
+    }
+    .pill.ai{background:var(--accent-soft);color:var(--accent)}
+
+    /* Panels */
+    .panel{
+      background:var(--surface);
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:14px 16px;
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+    }
+
+    /* Engine Selector */
+    .engine-grid{
+      display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;
+    }
+    .engine-card{
+      text-align:left;padding:10px 12px;border-radius:10px;
+      border:1px solid var(--border);background:var(--bg);
+      display:flex;flex-direction:column;gap:3px;transition:all 140ms ease;
+    }
+    .engine-card:hover{border-color:var(--border-strong)}
+    .engine-card.active{
+      border-color:var(--accent);background:var(--accent-soft);
+      box-shadow:0 0 0 1px var(--accent);
+    }
+    .engine-title{
+      font-size:12.5px;font-weight:700;color:var(--text);
+      display:flex;align-items:center;justify-content:space-between;gap:6px;
+    }
+    .engine-tag{
+      font-size:10px;font-weight:700;padding:1px 6px;border-radius:99px;
+      background:var(--surface-2);color:var(--secondary);
+    }
+    .engine-card.active .engine-tag{background:var(--accent);color:var(--accent-ink)}
+    .engine-desc{font-size:11.5px;color:var(--secondary);line-height:1.35}
+
+    /* Dropzone */
+    .dropzone{
+      border:1.5px dashed var(--border-strong);
+      border-radius:14px;
+      background:var(--surface);
+      padding:32px 20px;
+      text-align:center;
+      display:flex;flex-direction:column;align-items:center;gap:10px;
+      cursor:pointer;transition:all 150ms ease;
+    }
+    .dropzone:hover,.dropzone.drag{
+      border-color:var(--accent);background:var(--accent-soft);
+    }
+    .drop-icon{
+      width:44px;height:44px;border-radius:12px;
+      background:var(--accent-soft);color:var(--accent);
+      display:flex;align-items:center;justify-content:center;
+    }
+    .drop-title{font-size:15px;font-weight:650;color:var(--text)}
+    .drop-sub{font-size:12.5px;color:var(--secondary);max-width:480px}
+
+    /* Toolbar */
+    .toolbar{
+      display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+    }
+    .tool-group{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+    .btn{
+      height:36px;padding:0 13px;border-radius:9px;font-size:12.5px;font-weight:600;
+      display:inline-flex;align-items:center;justify-content:center;gap:6px;
+      border:1px solid var(--border);background:var(--bg);color:var(--text);
+      transition:all 130ms ease;white-space:nowrap;
+    }
+    .btn:hover:not(:disabled){background:var(--surface-2);border-color:var(--border-strong)}
+    .btn.active{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+    .btn-primary{
+      background:var(--accent) !important;color:var(--accent-ink) !important;
+      border-color:var(--accent) !important;font-weight:700;
+    }
+    .btn-primary:hover:not(:disabled){background:var(--accent-hover) !important}
+    .btn-good{
+      background:var(--good) !important;color:#ffffff !important;
+      border-color:var(--good) !important;font-weight:700;
+    }
+    html[data-theme="dark"] .btn-good{color:#052e16 !important}
+    .btn-sm{height:30px;padding:0 10px;font-size:12px;border-radius:8px}
+
+    .slider-inline{
+      display:inline-flex;align-items:center;gap:8px;
+      padding:0 10px;height:36px;border-radius:9px;
+      border:1px solid var(--border);background:var(--bg);font-size:12px;color:var(--secondary);
+    }
+    .slider-inline input[type="range"]{width:84px;accent-color:var(--accent)}
+    .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+
+    /* Preset corner chips */
+    .preset-bar{
+      display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+      padding-top:8px;border-top:1px solid var(--border);font-size:12px;color:var(--secondary);
+    }
+
+    /* Workspace Stage */
+    .stage-wrap{
+      position:relative;
+      border-radius:12px;
+      background:var(--canvas-bg);
+      border:1px solid var(--border);
+      overflow:hidden;
+      display:flex;align-items:center;justify-content:center;
+      min-height:300px;max-height:560px;
+      user-select:none;-webkit-user-select:none;
+    }
+    .canvas-stack{
+      position:relative;display:inline-block;line-height:0;
+      max-width:100%;max-height:540px;
+    }
+    #workCanvas{
+      display:block;max-width:100%;max-height:540px;
+      width:auto;height:auto;border-radius:4px;
+    }
+    #maskCanvas{
+      position:absolute;inset:0;width:100%;height:100%;
+      cursor:crosshair;touch-action:none;
+    }
+    #hiddenVideo{display:none}
+
+    /* Video Scrubber Bar */
+    .video-controls{
+      display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+      padding:10px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--border);
+    }
+    .video-controls input[type="range"]{flex:1;min-width:140px;accent-color:var(--accent)}
+
+    /* Progress & Status Bar */
+    .status-box{
+      padding:10px 13px;border-radius:10px;
+      background:var(--bg);border:1px solid var(--border);
+      display:flex;flex-direction:column;gap:7px;
+    }
+    .status-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px}
+    .status-msg{font-weight:600;color:var(--text)}
+    .progress-track{
+      width:100%;height:7px;border-radius:99px;background:var(--surface-2);overflow:hidden;
+    }
+    .progress-fill{
+      height:100%;width:0%;background:var(--accent);transition:width 120ms linear;
+    }
+
+    .privacy-line{
+      display:flex;align-items:center;gap:8px;font-size:12px;color:var(--secondary);
+      padding:2px 4px;
+    }
+    .privacy-line svg{color:var(--good);flex-shrink:0}
+
+    .upsell{
+      display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+      padding:12px 16px;border-radius:12px;
+      background:var(--surface);border:1px solid var(--border);
+    }
+    .upsell-text{display:flex;flex-direction:column;gap:2px;min-width:0}
+    .upsell-title{font-size:13.5px;font-weight:600;color:var(--text)}
+    .upsell-sub{font-size:12px;color:var(--secondary)}
+    .upsell-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .btn-gold{background:#f3c462 !important;color:#141008 !important;border-color:#e5b44e !important;font-weight:700}
+
+    @media(max-width:720px){
+      .wrap{padding:12px 12px 18px}
+      .engine-grid{grid-template-columns:1fr}
+      .stage-wrap{min-height:220px}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- Hidden automatically when embedded inside /apps/[slug] -->
+    <header class="standalone-head" id="standaloneHead">
+      <h1>Xóa Logo &amp; Vật Thể Khỏi Ảnh / Video</h1>
+      <p>Xử lý 100% ngay trên trình duyệt của bạn (Mức 1 Nội suy siêu tốc + Mức 2 AI MI-GAN ONNX). Không tải file lên máy chủ.</p>
+    </header>
+
+    <!-- Mode Switcher: Image vs Video -->
+    <div class="top-bar">
+      <div class="mode-tabs" role="tablist" aria-label="Chọn loại tệp">
+        <button type="button" class="mode-tab active" id="tabImage" role="tab" aria-selected="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+          <span>Xóa trên Ảnh</span>
+        </button>
+        <button type="button" class="mode-tab" id="tabVideo" role="tab" aria-selected="false">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect width="15" height="14" x="1" y="5" rx="2"/></svg>
+          <span>Xóa Logo Video (MP4/WebM)</span>
+        </button>
+      </div>
+
+      <div class="badge-row">
+        <span class="pill">100% Xử lý trên máy bạn · 0đ Server</span>
+        <span class="pill ai" id="aiCacheBadge" hidden>AI Model đã sẵn sàng</span>
+      </div>
+    </div>
+
+    <!-- Algorithm Selector (Level 1 + Level 2) -->
+    <section class="panel" aria-label="Chế độ xử lý">
+      <div class="engine-grid" id="engineGrid">
+        <button type="button" class="engine-card active" data-engine="telea">
+          <div class="engine-title">
+            <span>⚡ Mức 1A · Tái tạo viền FMM</span>
+            <span class="engine-tag">Tức thì · Offline</span>
+          </div>
+          <div class="engine-desc">Nội suy hướng biên siêu tốc (&lt;0.1s). Hợp xóa chữ, ngày giờ, logo góc &amp; hỗ trợ cả Video.</div>
+        </button>
+
+        <button type="button" class="engine-card" data-engine="alpha">
+          <div class="engine-title">
+            <span>✨ Mức 1B · Khử Logo Mờ Alpha</span>
+            <span class="engine-tag">Khôi phục nền</span>
+          </div>
+          <div class="engine-desc">Khử watermark bán trong suốt (kiểu logo chìm sáng/trắng góc ảnh &amp; video) rồi hòa biên mượt.</div>
+        </button>
+
+        <button type="button" class="engine-card" data-engine="ai" id="engineAiBtn">
+          <div class="engine-title">
+            <span>🧠 Mức 2 · AI Deep Inpaint</span>
+            <span class="engine-tag">MI-GAN ONNX</span>
+          </div>
+          <div class="engine-desc">Mô hình AI 26.8 MB chạy ngay trên trình duyệt (tải 1 lần, tự lưu cache). Xóa vật thể lớn cực tự nhiên.</div>
+        </button>
+      </div>
+    </section>
+
+    <!-- Upload Dropzone -->
+    <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Chọn hoặc kéo thả tệp vào đây">
+      <div class="drop-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+      </div>
+      <div class="drop-title" id="dropTitle">Kéo thả ảnh vào đây, bấm để chọn hoặc dán (Ctrl+V)</div>
+      <div class="drop-sub" id="dropSub">Hỗ trợ PNG, JPG, WebP độ phân giải gốc. Tô cọ hoặc kéo khung lên logo/vật thể rồi bấm Xóa ngay.</div>
+      <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp" hidden>
+    </div>
+
+    <!-- Editor Workspace -->
+    <section class="panel" id="editorPanel" hidden>
+      <div class="toolbar">
+        <div class="tool-group">
+          <button type="button" class="btn active" id="toolBrush" title="Dùng cọ tô tự do">
+            <span>🖌️ Cọ tô</span>
+          </button>
+          <button type="button" class="btn" id="toolRect" title="Kéo khung chữ nhật chọn nhanh">
+            <span>⬜ Khung chọn</span>
+          </button>
+          <div class="slider-inline" id="brushSizeWrap">
+            <span>Cỡ cọ</span>
+            <input type="range" id="brushSize" min="8" max="120" value="32">
+            <span class="mono" id="brushSizeVal">32px</span>
+          </div>
+          <button type="button" class="btn" id="btnUndo" disabled title="Hoàn tác vùng chọn (Ctrl+Z)">↩ Hoàn tác</button>
+          <button type="button" class="btn" id="btnClearMask" title="Xóa vùng khoanh đỏ">Xóa khung chọn</button>
+        </div>
+
+        <div class="tool-group">
+          <button type="button" class="btn" id="btnCompare" disabled title="Giữ chuột để xem ảnh gốc trước khi xóa">👁 Giữ xem Gốc</button>
+          <button type="button" class="btn" id="btnResetOriginal" title="Khôi phục về ảnh/video ban đầu">Khôi phục gốc</button>
+          <button type="button" class="btn" id="btnChangeFile">Đổi tệp khác</button>
+        </div>
+      </div>
+
+      <!-- Quick Corner Logo Presets -->
+      <div class="preset-bar">
+        <span>Chọn nhanh góc chứa logo:</span>
+        <button type="button" class="btn btn-sm" data-corner="br">↘ Góc dưới phải</button>
+        <button type="button" class="btn btn-sm" data-corner="bl">↙ Góc dưới trái</button>
+        <button type="button" class="btn btn-sm" data-corner="tr">↗ Góc trên phải</button>
+        <button type="button" class="btn btn-sm" data-corner="tl">↖ Góc trên trái</button>
+      </div>
+
+      <!-- Canvas Stage -->
+      <div class="stage-wrap">
+        <div class="canvas-stack" id="canvasStack">
+          <canvas id="workCanvas"></canvas>
+          <canvas id="maskCanvas"></canvas>
+        </div>
+        <video id="hiddenVideo" playsinline crossorigin="anonymous"></video>
+      </div>
+
+      <!-- Video Scrubber (shown only in Video mode) -->
+      <div class="video-controls" id="videoControls" hidden>
+        <button type="button" class="btn btn-sm" id="btnVideoPlay">▶ Phát thử</button>
+        <input type="range" id="videoScrub" min="0" max="100" step="0.05" value="0">
+        <span class="mono" id="videoTimeLabel" style="font-size:12px">0.0s / 0.0s</span>
+        <button type="button" class="btn btn-sm" id="btnPreviewFrame">✨ Xem thử frame này</button>
+      </div>
+
+      <!-- Status / Progress -->
+      <div class="status-box" id="statusBox">
+        <div class="status-top">
+          <span class="status-msg" id="statusMsg">Hãy tô đỏ hoặc kéo khung chữ nhật đè lên logo / chi tiết cần xóa.</span>
+          <span class="mono" id="metaInfo" style="font-size:12px;color:var(--secondary)"></span>
+        </div>
+        <div class="progress-track" id="progressTrack" hidden>
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+
+      <!-- Primary Actions -->
+      <div class="toolbar">
+        <div class="tool-group">
+          <button type="button" class="btn btn-primary" id="btnRunErase">
+            <span>✨ Xóa Vùng Đã Chọn Ngay</span>
+          </button>
+          <button type="button" class="btn" id="btnCancelVideo" hidden>Dừng xuất</button>
+        </div>
+        <div class="tool-group">
+          <select id="exportFormat" class="btn" aria-label="Định dạng tải ảnh">
+            <option value="image/png">Xuất PNG (Giữ nét 100%)</option>
+            <option value="image/jpeg">Xuất JPG (Nhẹ dung lượng)</option>
+            <option value="image/webp">Xuất WebP (Chuẩn Web)</option>
+          </select>
+          <button type="button" class="btn btn-good" id="btnDownload" disabled>
+            <span>⬇ Tải Kết Quả Về Máy</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <div class="privacy-line">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>
+      <span>Ảnh &amp; Video được xử lý trực tiếp bằng CPU/WebAssembly trên thiết bị của bạn. Không gửi dữ liệu lên server.</span>
+    </div>
+
+    <section class="upsell" aria-label="Sản phẩm từ AI Mở Studio">
+      <div class="upsell-text">
+        <div class="upsell-title">Tăng tốc làm video &amp; lồng tiếng AI với Voice Studio</div>
+        <div class="upsell-sub">Chuyển văn bản &amp; phụ đề .SRT thành 11 giọng CapCut tự động khớp từng giây — mua đứt 199k trọn đời.</div>
+      </div>
+      <div class="upsell-actions">
+        <a class="btn btn-gold btn-sm" href="/products/voice-studio?source=logo-remover" target="_top">Xem Voice Studio (199k)</a>
+        <a class="btn btn-sm" href="/apps/xoa-nhan-ai-anh" target="_top">Gỡ Metadata C2PA Ảnh</a>
+      </div>
+    </section>
+  </div>
+
+  <script>
+  (function(){
+    "use strict";
+
+    // Hide standalone title when embedded in /apps/[slug]
+    try {
+      if (window.self !== window.top) {
+        const sh = document.getElementById("standaloneHead");
+        if (sh) sh.hidden = true;
+      }
+    } catch (e) {}
+
+    // Sync Light / Dark theme from parent Next.js shell
+    function syncTheme() {
+      try {
+        if (window.self !== window.top && window.parent && window.parent.document) {
+          const pTheme = window.parent.document.documentElement.getAttribute("data-theme");
+          if (pTheme === "dark" || pTheme === "light") {
+            document.documentElement.setAttribute("data-theme", pTheme);
+            return;
+          }
+        }
+      } catch (e) {}
+      if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    }
+    syncTheme();
+    try {
+      if (window.self !== window.top && window.parent && window.parent.document) {
+        new MutationObserver(syncTheme).observe(window.parent.document.documentElement, {
+          attributes: true,
+          attributeFilter: ["data-theme", "class"],
+        });
+      }
+    } catch (e) {}
+
+    // Auto-fit parent iframe height
+    function syncIframeHeight() {
+      try {
+        if (window.self !== window.top && window.frameElement) {
+          const wrap = document.querySelector(".wrap");
+          const h = Math.ceil((wrap ? wrap.getBoundingClientRect().height : document.body.scrollHeight) + 6);
+          if (h > 120) window.frameElement.style.height = h + "px";
+        }
+      } catch (e) {}
+    }
+    window.addEventListener("resize", syncIframeHeight);
+    if (typeof ResizeObserver !== "undefined") {
+      const wrapEl = document.querySelector(".wrap");
+      if (wrapEl) new ResizeObserver(syncIframeHeight).observe(wrapEl);
+    }
+    syncIframeHeight();
+
+    // ── DOM References ─────────────────────────────────────────────
+    const tabImage = document.getElementById("tabImage");
+    const tabVideo = document.getElementById("tabVideo");
+    const engineCards = Array.from(document.querySelectorAll(".engine-card"));
+    const engineAiBtn = document.getElementById("engineAiBtn");
+    const aiCacheBadge = document.getElementById("aiCacheBadge");
+
+    const dropzone = document.getElementById("dropzone");
+    const dropTitle = document.getElementById("dropTitle");
+    const dropSub = document.getElementById("dropSub");
+    const fileInput = document.getElementById("fileInput");
+
+    const editorPanel = document.getElementById("editorPanel");
+    const workCanvas = document.getElementById("workCanvas");
+    const maskCanvas = document.getElementById("maskCanvas");
+    const wCtx = workCanvas.getContext("2d", { willReadFrequently: true });
+    const mCtx = maskCanvas.getContext("2d", { willReadFrequently: true });
+    const hiddenVideo = document.getElementById("hiddenVideo");
+
+    const toolBrush = document.getElementById("toolBrush");
+    const toolRect = document.getElementById("toolRect");
+    const brushSizeInput = document.getElementById("brushSize");
+    const brushSizeVal = document.getElementById("brushSizeVal");
+    const brushSizeWrap = document.getElementById("brushSizeWrap");
+    const btnUndo = document.getElementById("btnUndo");
+    const btnClearMask = document.getElementById("btnClearMask");
+    const btnCompare = document.getElementById("btnCompare");
+    const btnResetOriginal = document.getElementById("btnResetOriginal");
+    const btnChangeFile = document.getElementById("btnChangeFile");
+
+    const videoControls = document.getElementById("videoControls");
+    const btnVideoPlay = document.getElementById("btnVideoPlay");
+    const videoScrub = document.getElementById("videoScrub");
+    const videoTimeLabel = document.getElementById("videoTimeLabel");
+    const btnPreviewFrame = document.getElementById("btnPreviewFrame");
+
+    const statusMsg = document.getElementById("statusMsg");
+    const metaInfo = document.getElementById("metaInfo");
+    const progressTrack = document.getElementById("progressTrack");
+    const progressFill = document.getElementById("progressFill");
+
+    const btnRunErase = document.getElementById("btnRunErase");
+    const btnCancelVideo = document.getElementById("btnCancelVideo");
+    const exportFormat = document.getElementById("exportFormat");
+    const btnDownload = document.getElementById("btnDownload");
+
+    // ── App State ──────────────────────────────────────────────────
+    let mediaMode = "image"; // "image" | "video"
+    let engine = "telea";    // "telea" | "alpha" | "ai"
+    let drawTool = "brush";  // "brush" | "rect"
+    let brushRadius = 32;
+
+    let origImageData = null;   // Original untouched image pixels
+    let currentImageData = null;// Latest edited image pixels
+    let fileBaseName = "ket-qua";
+    let maskHistory = [];       // Stack of ImageData for mask undo
+
+    let videoUrl = null;
+    let videoResultBlob = null;
+    let videoResultExt = "webm";
+    let videoAbort = false;
+
+    function setStatus(text, pct) {
+      statusMsg.textContent = text;
+      if (typeof pct === "number") {
+        progressTrack.hidden = false;
+        progressFill.style.width = Math.max(0, Math.min(100, pct)) + "%";
+      } else {
+        progressTrack.hidden = true;
+      }
+      syncIframeHeight();
+    }
+
+    // ── Mode & Engine Switching ────────────────────────────────────
+    function switchMode(nextMode) {
+      mediaMode = nextMode;
+      tabImage.classList.toggle("active", nextMode === "image");
+      tabImage.setAttribute("aria-selected", String(nextMode === "image"));
+      tabVideo.classList.toggle("active", nextMode === "video");
+      tabVideo.setAttribute("aria-selected", String(nextMode === "video"));
+
+      if (nextMode === "video") {
+        fileInput.accept = "video/mp4,video/webm,video/quicktime";
+        dropTitle.textContent = "Kéo thả Video (MP4 / WebM) vào đây hoặc bấm để chọn";
+        dropSub.textContent = "Khoanh khung vùng logo cố định trên video → Xuất video mới giữ nguyên âm thanh gốc ngay trên trình duyệt.";
+        engineAiBtn.disabled = true;
+        if (engine === "ai") selectEngine("telea");
+        selectTool("rect");
+        exportFormat.hidden = true;
+        btnRunErase.querySelector("span").textContent = "🎬 Xuất Video Đã Xóa Logo";
+      } else {
+        fileInput.accept = "image/png,image/jpeg,image/webp";
+        dropTitle.textContent = "Kéo thả Ảnh vào đây, bấm để chọn hoặc dán (Ctrl+V)";
+        dropSub.textContent = "Hỗ trợ PNG, JPG, WebP độ phân giải gốc. Tô cọ hoặc kéo khung lên logo/vật thể rồi bấm Xóa ngay.";
+        engineAiBtn.disabled = false;
+        exportFormat.hidden = false;
+        btnRunErase.querySelector("span").textContent = "✨ Xóa Vùng Đã Chọn Ngay";
+      }
+
+      editorPanel.hidden = true;
+      dropzone.hidden = false;
+      syncIframeHeight();
+    }
+
+    tabImage.addEventListener("click", () => switchMode("image"));
+    tabVideo.addEventListener("click", () => switchMode("video"));
+
+    function selectEngine(next) {
+      engine = next;
+      engineCards.forEach((c) => c.classList.toggle("active", c.dataset.engine === next));
+    }
+    engineCards.forEach((card) => {
+      card.addEventListener("click", () => {
+        if (card.disabled) return;
+        selectEngine(card.dataset.engine);
+      });
+    });
+
+    function selectTool(next) {
+      drawTool = next;
+      toolBrush.classList.toggle("active", next === "brush");
+      toolRect.classList.toggle("active", next === "rect");
+      brushSizeWrap.hidden = next !== "brush";
+    }
+    toolBrush.addEventListener("click", () => selectTool("brush"));
+    toolRect.addEventListener("click", () => selectTool("rect"));
+
+    brushSizeInput.addEventListener("input", () => {
+      brushRadius = Number(brushSizeInput.value) || 32;
+      brushSizeVal.textContent = brushRadius + "px";
+    });
+
+    // ── File Loading (Image & Video) ───────────────────────────────
+    dropzone.addEventListener("click", () => fileInput.click());
+    dropzone.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        fileInput.click();
+      }
+    });
+    btnChangeFile.addEventListener("click", () => fileInput.click());
+
+    dropzone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropzone.classList.add("drag");
+    });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("drag"));
+    dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("drag");
+      const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (f) handleFile(f);
+    });
+
+    window.addEventListener("paste", (e) => {
+      const items = e.clipboardData && e.clipboardData.items;
+      if (!items) return;
+      for (let i = 0; i < items.length; i++) {
+        if (items[i].type.startsWith("image/")) {
+          const f = items[i].getAsFile();
+          if (f) {
+            if (mediaMode !== "image") switchMode("image");
+            handleFile(f);
+            break;
+          }
+        }
+      }
+    });
+
+    fileInput.addEventListener("change", () => {
+      const f = fileInput.files && fileInput.files[0];
+      if (f) handleFile(f);
+      fileInput.value = "";
+    });
+
+    function handleFile(file) {
+      fileBaseName = (file.name || "ket-qua").replace(/\.[^.]+$/, "");
+      if (file.type.startsWith("video/")) {
+        if (mediaMode !== "video") switchMode("video");
+        loadVideoFile(file);
+      } else if (file.type.startsWith("image/")) {
+        if (mediaMode !== "image") switchMode("image");
+        loadImageFile(file);
+      } else {
+        alert("Định dạng tệp chưa hỗ trợ. Vui lòng chọn Ảnh (PNG/JPG/WebP) hoặc Video (MP4/WebM).");
+      }
+    }
+
+    function initCanvases(w, h) {
+      workCanvas.width = w;
+      workCanvas.height = h;
+      maskCanvas.width = w;
+      maskCanvas.height = h;
+      mCtx.clearRect(0, 0, w, h);
+      maskHistory = [];
+      btnUndo.disabled = true;
+    }
+
+    function loadImageFile(file) {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        const w = img.naturalWidth;
+        const h = img.naturalHeight;
+        initCanvases(w, h);
+        wCtx.drawImage(img, 0, 0, w, h);
+        origImageData = wCtx.getImageData(0, 0, w, h);
+        currentImageData = wCtx.getImageData(0, 0, w, h);
+
+        dropzone.hidden = true;
+        editorPanel.hidden = false;
+        videoControls.hidden = true;
+        btnDownload.disabled = true;
+        btnCompare.disabled = true;
+        metaInfo.textContent = w + "×" + h + " px · " + (file.size / 1024).toFixed(0) + " KB";
+        setStatus("Tô cọ đỏ hoặc kéo khung chữ nhật lên vùng logo / vật thể rồi bấm Xóa Vùng Đã Chọn Ngay.");
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        alert("Không đọc được tệp ảnh này.");
+      };
+      img.src = url;
+    }
+
+    function loadVideoFile(file) {
+      if (videoUrl) URL.revokeObjectURL(videoUrl);
+      videoUrl = URL.createObjectURL(file);
+      videoResultBlob = null;
+      hiddenVideo.src = videoUrl;
+      hiddenVideo.muted = true;
+      hiddenVideo.load();
+
+      hiddenVideo.onloadedmetadata = () => {
+        const w = hiddenVideo.videoWidth || 1280;
+        const h = hiddenVideo.videoHeight || 720;
+        initCanvases(w, h);
+        videoScrub.max = String(hiddenVideo.duration || 0);
+        videoScrub.value = "0";
+        hiddenVideo.currentTime = 0;
+
+        dropzone.hidden = true;
+        editorPanel.hidden = false;
+        videoControls.hidden = false;
+        btnDownload.disabled = true;
+        btnCompare.disabled = true;
+        metaInfo.textContent =
+          w + "×" + h + " · " + (hiddenVideo.duration || 0).toFixed(1) + "s · " + (file.size / 1048576).toFixed(1) + " MB";
+        setStatus("Kéo khung chữ nhật (hoặc chọn nhanh 4 góc) đè lên logo trên video → bấm Xem thử frame này hoặc Xuất Video.");
+      };
+
+      hiddenVideo.onseeked = () => {
+        if (!videoAbort && hiddenVideo.paused) {
+          wCtx.drawImage(hiddenVideo, 0, 0, workCanvas.width, workCanvas.height);
+        }
+        updateVideoTimeLabel();
+      };
+    }
+
+    function updateVideoTimeLabel() {
+      const cur = hiddenVideo.currentTime || 0;
+      const dur = hiddenVideo.duration || 0;
+      videoTimeLabel.textContent = cur.toFixed(1) + "s / " + dur.toFixed(1) + "s";
+    }
+
+    videoScrub.addEventListener("input", () => {
+      hiddenVideo.pause();
+      btnVideoPlay.textContent = "▶ Phát thử";
+      hiddenVideo.currentTime = Number(videoScrub.value) || 0;
+    });
+
+    let previewRaf = 0;
+    btnVideoPlay.addEventListener("click", () => {
+      if (hiddenVideo.paused) {
+        hiddenVideo.muted = false;
+        hiddenVideo.play();
+        btnVideoPlay.textContent = "⏸ Tạm dừng";
+        const tick = () => {
+          if (hiddenVideo.paused) return;
+          wCtx.drawImage(hiddenVideo, 0, 0, workCanvas.width, workCanvas.height);
+          videoScrub.value = String(hiddenVideo.currentTime);
+          updateVideoTimeLabel();
+          previewRaf = requestAnimationFrame(tick);
+        };
+        previewRaf = requestAnimationFrame(tick);
+      } else {
+        hiddenVideo.pause();
+        cancelAnimationFrame(previewRaf);
+        btnVideoPlay.textContent = "▶ Phát thử";
+      }
+    });
+    hiddenVideo.addEventListener("ended", () => {
+      cancelAnimationFrame(previewRaf);
+      btnVideoPlay.textContent = "▶ Phát thử";
+    });
+
+    // ── Mask Drawing (Brush & Rectangle + Presets) ─────────────────
+    let isDrawing = false;
+    let startPt = null;
+    let rectSnapshot = null;
+
+    function saveMaskUndo() {
+      if (!maskCanvas.width || !maskCanvas.height) return;
+      maskHistory.push(mCtx.getImageData(0, 0, maskCanvas.width, maskCanvas.height));
+      if (maskHistory.length > 15) maskHistory.shift();
+      btnUndo.disabled = false;
+    }
+
+    function getCanvasPos(evt) {
+      const rect = maskCanvas.getBoundingClientRect();
+      const scaleX = maskCanvas.width / Math.max(1, rect.width);
+      const scaleY = maskCanvas.height / Math.max(1, rect.height);
+      return {
+        x: (evt.clientX - rect.left) * scaleX,
+        y: (evt.clientY - rect.top) * scaleY,
+        scale: (scaleX + scaleY) * 0.5,
+      };
+    }
+
+    maskCanvas.addEventListener("pointerdown", (evt) => {
+      if (!maskCanvas.width) return;
+      evt.preventDefault();
+      maskCanvas.setPointerCapture(evt.pointerId);
+      saveMaskUndo();
+      isDrawing = true;
+      const p = getCanvasPos(evt);
+      startPt = p;
+
+      if (drawTool === "brush") {
+        mCtx.strokeStyle = "rgba(239, 68, 68, 0.62)";
+        mCtx.fillStyle = "rgba(239, 68, 68, 0.62)";
+        mCtx.lineCap = "round";
+        mCtx.lineJoin = "round";
+        const r = brushRadius * p.scale;
+        mCtx.lineWidth = r;
+        mCtx.beginPath();
+        mCtx.arc(p.x, p.y, r * 0.5, 0, Math.PI * 2);
+        mCtx.fill();
+        mCtx.beginPath();
+        mCtx.moveTo(p.x, p.y);
+      } else {
+        rectSnapshot = mCtx.getImageData(0, 0, maskCanvas.width, maskCanvas.height);
+      }
+    });
+
+    maskCanvas.addEventListener("pointermove", (evt) => {
+      if (!isDrawing) return;
+      const p = getCanvasPos(evt);
+      if (drawTool === "brush") {
+        mCtx.lineTo(p.x, p.y);
+        mCtx.stroke();
+        mCtx.beginPath();
+        mCtx.moveTo(p.x, p.y);
+      } else if (rectSnapshot && startPt) {
+        mCtx.putImageData(rectSnapshot, 0, 0);
+        mCtx.fillStyle = "rgba(239, 68, 68, 0.58)";
+        const x = Math.min(startPt.x, p.x);
+        const y = Math.min(startPt.y, p.y);
+        const w = Math.abs(p.x - startPt.x);
+        const h = Math.abs(p.y - startPt.y);
+        mCtx.fillRect(x, y, w, h);
+      }
+    });
+
+    function endDrawing() {
+      isDrawing = false;
+      rectSnapshot = null;
+      startPt = null;
+    }
+    maskCanvas.addEventListener("pointerup", endDrawing);
+    maskCanvas.addEventListener("pointercancel", endDrawing);
+
+    btnUndo.addEventListener("click", () => {
+      if (!maskHistory.length) return;
+      const prev = maskHistory.pop();
+      mCtx.putImageData(prev, 0, 0);
+      btnUndo.disabled = maskHistory.length === 0;
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && !editorPanel.hidden) {
+        if (maskHistory.length) {
+          e.preventDefault();
+          btnUndo.click();
+        }
+      }
+    });
+
+    btnClearMask.addEventListener("click", () => {
+      if (!maskCanvas.width) return;
+      saveMaskUndo();
+      mCtx.clearRect(0, 0, maskCanvas.width, maskCanvas.height);
+    });
+
+    // Quick 4-corner presets
+    document.querySelectorAll("[data-corner]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const w = maskCanvas.width;
+        const h = maskCanvas.height;
+        if (!w || !h) return;
+        saveMaskUndo();
+        const boxW = Math.round(Math.max(70, w * 0.16));
+        const boxH = Math.round(Math.max(44, h * 0.10));
+        const padX = Math.round(w * 0.012);
+        const padY = Math.round(h * 0.012);
+        const c = btn.getAttribute("data-corner");
+        let x = padX;
+        let y = padY;
+        if (c === "br") { x = w - boxW - padX; y = h - boxH - padY; }
+        else if (c === "bl") { x = padX; y = h - boxH - padY; }
+        else if (c === "tr") { x = w - boxW - padX; y = padY; }
+        mCtx.fillStyle = "rgba(239, 68, 68, 0.58)";
+        mCtx.fillRect(x, y, boxW, boxH);
+      });
+    });
+
+    // Hold to Compare Original
+    function showOriginalPreview(show) {
+      if (mediaMode !== "image" || !origImageData || !currentImageData) return;
+      wCtx.putImageData(show ? origImageData : currentImageData, 0, 0);
+    }
+    btnCompare.addEventListener("pointerdown", () => showOriginalPreview(true));
+    btnCompare.addEventListener("pointerup", () => showOriginalPreview(false));
+    btnCompare.addEventListener("pointerleave", () => showOriginalPreview(false));
+
+    btnResetOriginal.addEventListener("click", () => {
+      mCtx.clearRect(0, 0, maskCanvas.width, maskCanvas.height);
+      if (mediaMode === "image" && origImageData) {
+        wCtx.putImageData(origImageData, 0, 0);
+        currentImageData = new ImageData(
+          new Uint8ClampedArray(origImageData.data),
+          origImageData.width,
+          origImageData.height
+        );
+        btnCompare.disabled = true;
+        btnDownload.disabled = true;
+        setStatus("Đã khôi phục về ảnh gốc ban đầu.");
+      } else if (mediaMode === "video") {
+        wCtx.drawImage(hiddenVideo, 0, 0, workCanvas.width, workCanvas.height);
+        setStatus("Đã khôi phục khung hình gốc.");
+      }
+    });
+
+    // Extract binary mask & tight bounding box
+    function extractMaskBounds() {
+      const w = maskCanvas.width;
+      const h = maskCanvas.height;
+      const mData = mCtx.getImageData(0, 0, w, h).data;
+      const mask = new Uint8Array(w * h);
+      let minX = w, minY = h, maxX = -1, maxY = -1, count = 0;
+
+      for (let y = 0; y < h; y++) {
+        const rowOff = y * w;
+        for (let x = 0; x < w; x++) {
+          if (mData[(rowOff + x) * 4 + 3] > 20) {
+            mask[rowOff + x] = 1;
+            count++;
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+          }
+        }
+      }
+
+      if (count === 0) return null;
+
+      // Dilate mask by 2px so halo/anti-aliased watermark edges are cleanly removed
+      const dilated = new Uint8Array(mask);
+      const rad = 2;
+      for (let y = Math.max(0, minY - rad); y <= Math.min(h - 1, maxY + rad); y++) {
+        for (let x = Math.max(0, minX - rad); x <= Math.min(w - 1, maxX + rad); x++) {
+          if (mask[y * w + x]) continue;
+          let hit = false;
+          for (let dy = -rad; dy <= rad && !hit; dy++) {
+            const ny = y + dy;
+            if (ny < 0 || ny >= h) continue;
+            for (let dx = -rad; dx <= rad; dx++) {
+              const nx = x + dx;
+              if (nx >= 0 && nx < w && mask[ny * w + nx]) { hit = true; break; }
+            }
+          }
+          if (hit) dilated[y * w + x] = 1;
+        }
+      }
+
+      return {
+        mask: dilated,
+        minX: Math.max(0, minX - rad),
+        minY: Math.max(0, minY - rad),
+        maxX: Math.min(w - 1, maxX + rad),
+        maxY: Math.min(h - 1, maxY + rad),
+      };
+    }
+
+    // ── LEVEL 1A: Fast Marching Boundary Inpainting (Telea-style) ──
+    function inpaintTeleaROI(imgData, maskInfo) {
+      const W = imgData.width;
+      const H = imgData.height;
+      const data = imgData.data;
+      const pad = 18;
+      const x0 = Math.max(0, maskInfo.minX - pad);
+      const y0 = Math.max(0, maskInfo.minY - pad);
+      const x1 = Math.min(W - 1, maskInfo.maxX + pad);
+      const y1 = Math.min(H - 1, maskInfo.maxY + pad);
+      const rw = x1 - x0 + 1;
+      const rh = y1 - y0 + 1;
+      const N = rw * rh;
+
+      // State: 0 = KNOWN, 1 = BAND, 2 = INSIDE
+      const state = new Uint8Array(N);
+      const dist = new Float32Array(N);
+      const heap = []; // min-heap of indices sorted by dist
+
+      function heapPush(idx) {
+        heap.push(idx);
+        let i = heap.length - 1;
+        while (i > 0) {
+          const p = (i - 1) >> 1;
+          if (dist[heap[p]] <= dist[heap[i]]) break;
+          const tmp = heap[p]; heap[p] = heap[i]; heap[i] = tmp;
+          i = p;
+        }
+      }
+      function heapPop() {
+        const top = heap[0];
+        const last = heap.pop();
+        if (heap.length > 0) {
+          heap[0] = last;
+          let i = 0;
+          while (true) {
+            let l = i * 2 + 1, r = l + 1, s = i;
+            if (l < heap.length && dist[heap[l]] < dist[heap[s]]) s = l;
+            if (r < heap.length && dist[heap[r]] < dist[heap[s]]) s = r;
+            if (s === i) break;
+            const tmp = heap[s]; heap[s] = heap[i]; heap[i] = tmp;
+            i = s;
+          }
+        }
+        return top;
+      }
+
+      for (let ry = 0; ry < rh; ry++) {
+        for (let rx = 0; rx < rw; rx++) {
+          const idx = ry * rw + rx;
+          if (maskInfo.mask[(y0 + ry) * W + (x0 + rx)]) {
+            state[idx] = 2;
+            dist[idx] = 1e9;
+          } else {
+            state[idx] = 0;
+            dist[idx] = 0;
+          }
+        }
+      }
+
+      const dirs4 = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+      for (let ry = 0; ry < rh; ry++) {
+        for (let rx = 0; rx < rw; rx++) {
+          const idx = ry * rw + rx;
+          if (state[idx] !== 2) continue;
+          for (let d = 0; d < 4; d++) {
+            const nx = rx + dirs4[d][0], ny = ry + dirs4[d][1];
+            if (nx >= 0 && nx < rw && ny >= 0 && ny < rh && state[ny * rw + nx] === 0) {
+              state[idx] = 1;
+              dist[idx] = 1;
+              heapPush(idx);
+              break;
+            }
+          }
+        }
+      }
+
+      const rad = 5;
+      while (heap.length > 0) {
+        const cur = heapPop();
+        if (state[cur] === 0) continue;
+        state[cur] = 0;
+        const cx = cur % rw;
+        const cy = (cur / rw) | 0;
+
+        // Weighted interpolation from known neighbors within radius
+        let sumR = 0, sumG = 0, sumB = 0, sumW = 0;
+        for (let dy = -rad; dy <= rad; dy++) {
+          const ny = cy + dy;
+          if (ny < 0 || ny >= rh) continue;
+          for (let dx = -rad; dx <= rad; dx++) {
+            const nx = cx + dx;
+            if (nx < 0 || nx >= rw) continue;
+            const d2 = dx * dx + dy * dy;
+            if (d2 === 0 || d2 > rad * rad) continue;
+            const nIdx = ny * rw + nx;
+            if (state[nIdx] !== 0) continue;
+
+            const w = 1 / (d2 * (1 + Math.abs(dist[cur] - dist[nIdx])));
+            const pOff = ((y0 + ny) * W + (x0 + nx)) * 4;
+            sumR += data[pOff] * w;
+            sumG += data[pOff + 1] * w;
+            sumB += data[pOff + 2] * w;
+            sumW += w;
+          }
+        }
+
+        if (sumW > 0) {
+          const cOff = ((y0 + cy) * W + (x0 + cx)) * 4;
+          data[cOff] = Math.round(sumR / sumW);
+          data[cOff + 1] = Math.round(sumG / sumW);
+          data[cOff + 2] = Math.round(sumB / sumW);
+        }
+
+        for (let d = 0; d < 4; d++) {
+          const nx = cx + dirs4[d][0], ny = cy + dirs4[d][1];
+          if (nx < 0 || nx >= rw || ny < 0 || ny >= rh) continue;
+          const nIdx = ny * rw + nx;
+          if (state[nIdx] === 2) {
+            state[nIdx] = 1;
+            dist[nIdx] = dist[cur] + 1;
+            heapPush(nIdx);
+          }
+        }
+      }
+    }
+
+    // ── LEVEL 1B: Smart Semi-Transparent Alpha Unblend + Feather ───
+    function inpaintReverseAlphaROI(imgData, maskInfo) {
+      const W = imgData.width;
+      const H = imgData.height;
+      const data = imgData.data;
+
+      // Estimate local background vs bright watermark blend around boundary ring
+      const pad = 10;
+      const x0 = Math.max(0, maskInfo.minX - pad);
+      const y0 = Math.max(0, maskInfo.minY - pad);
+      const x1 = Math.min(W - 1, maskInfo.maxX + pad);
+      const y1 = Math.min(H - 1, maskInfo.maxY + pad);
+
+      let bgLumaSum = 0, bgCnt = 0;
+      let fgLumaSum = 0, fgCnt = 0;
+
+      for (let y = y0; y <= y1; y++) {
+        for (let x = x0; x <= x1; x++) {
+          const off = (y * W + x) * 4;
+          const luma = 0.299 * data[off] + 0.587 * data[off + 1] + 0.114 * data[off + 2];
+          if (maskInfo.mask[y * W + x]) {
+            fgLumaSum += luma; fgCnt++;
+          } else {
+            bgLumaSum += luma; bgCnt++;
+          }
+        }
+      }
+
+      const bgMean = bgCnt ? bgLumaSum / bgCnt : 128;
+      const fgMean = fgCnt ? fgLumaSum / fgCnt : bgMean;
+
+      // If watermark is semi-transparent white overlay (fgMean > bgMean + 6),
+      // estimate alpha = (fgMean - bgMean) / (255 - bgMean) and reverse blend first,
+      // then run light boundary polish for crisp texture recovery!
+      if (fgMean > bgMean + 6 && bgMean < 242) {
+        const estAlpha = Math.min(0.72, Math.max(0.08, (fgMean - bgMean) / (255 - bgMean)));
+        const inv = 1 / (1 - estAlpha);
+        for (let y = maskInfo.minY; y <= maskInfo.maxY; y++) {
+          for (let x = maskInfo.minX; x <= maskInfo.maxX; x++) {
+            if (!maskInfo.mask[y * W + x]) continue;
+            const off = (y * W + x) * 4;
+            const luma = 0.299 * data[off] + 0.587 * data[off + 1] + 0.114 * data[off + 2];
+            // Pixel-adaptive local alpha based on brightness excess over local background
+            const localA = luma > bgMean
+              ? Math.min(0.82, estAlpha * Math.min(1.6, (luma - bgMean) / Math.max(8, fgMean - bgMean)))
+              : 0;
+            if (localA > 0.02) {
+              const k = 1 / (1 - localA);
+              data[off] = Math.max(0, Math.min(255, Math.round((data[off] - 255 * localA) * k)));
+              data[off + 1] = Math.max(0, Math.min(255, Math.round((data[off + 1] - 255 * localA) * k)));
+              data[off + 2] = Math.max(0, Math.min(255, Math.round((data[off + 2] - 255 * localA) * k)));
+            }
+          }
+        }
+        // Blend residual high-contrast specular remnants smoothly
+        const copy = new Uint8ClampedArray(data);
+        inpaintTeleaROI(imgData, maskInfo);
+        for (let y = maskInfo.minY; y <= maskInfo.maxY; y++) {
+          for (let x = maskInfo.minX; x <= maskInfo.maxX; x++) {
+            if (!maskInfo.mask[y * W + x]) continue;
+            const off = (y * W + x) * 4;
+            data[off] = Math.round(copy[off] * 0.55 + data[off] * 0.45);
+            data[off + 1] = Math.round(copy[off + 1] * 0.55 + data[off + 1] * 0.45);
+            data[off + 2] = Math.round(copy[off + 2] * 0.55 + data[off + 2] * 0.45);
+          }
+        }
+      } else {
+        inpaintTeleaROI(imgData, maskInfo);
+      }
+    }
+
+    // ── LEVEL 2: MI-GAN Neural AI Inpainting (ONNX Runtime Web + IndexedDB) ──
+    const ORT_SCRIPT_URL = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.wasm.min.js";
+    const ORT_WASM_DIR = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/";
+    const MIGAN_MODEL_URL = "https://huggingface.co/techycoder/migan-inpainting/resolve/main/migan_pipeline_v2.onnx";
+    const IDB_NAME = "aimo_ai_inpaint_db";
+    const IDB_STORE = "models";
+    const IDB_KEY = "migan_pipeline_v2";
+
+    let ortSession = null;
+
+    function openModelDb() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = () => req.result.createObjectStore(IDB_STORE);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function getCachedModelBuffer() {
+      try {
+        const db = await openModelDb();
+        return await new Promise((resolve) => {
+          const tx = db.transaction(IDB_STORE, "readonly");
+          const getReq = tx.objectStore(IDB_STORE).get(IDB_KEY);
+          getReq.onsuccess = () => resolve(getReq.result || null);
+          getReq.onerror = () => resolve(null);
+        });
+      } catch {
+        return null;
+      }
+    }
+
+    async function saveCachedModelBuffer(buf) {
+      try {
+        const db = await openModelDb();
+        await new Promise((resolve) => {
+          const tx = db.transaction(IDB_STORE, "readwrite");
+          tx.objectStore(IDB_STORE).put(buf, IDB_KEY);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        });
+      } catch {}
+    }
+
+    // Check on startup if AI model is already cached
+    getCachedModelBuffer().then((buf) => {
+      if (buf && buf.byteLength > 1000000) {
+        aiCacheBadge.hidden = false;
+      }
+    });
+
+    function loadOrtScript() {
+      if (window.ort) return Promise.resolve(window.ort);
+      return new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = ORT_SCRIPT_URL;
+        s.async = true;
+        s.onload = () => resolve(window.ort);
+        s.onerror = () => reject(new Error("Không tải được thư viện ONNX Runtime Web. Hãy kiểm tra kết nối mạng."));
+        document.head.appendChild(s);
+      });
+    }
+
+    async function ensureMiganSession() {
+      if (ortSession) return ortSession;
+      setStatus("Đang khởi tạo ONNX Runtime Web...", 8);
+      const ort = await loadOrtScript();
+      ort.env.wasm.wasmPaths = ORT_WASM_DIR;
+      ort.env.wasm.numThreads = 1; // Safe without COOP/COEP headers
+
+      let modelBuf = await getCachedModelBuffer();
+      if (!modelBuf || modelBuf.byteLength < 1000000) {
+        setStatus("Đang tải mô hình AI MI-GAN (26.8 MB — chỉ tải 1 lần duy nhất)...", 12);
+        const resp = await fetch(MIGAN_MODEL_URL);
+        if (!resp.ok) throw new Error("Tải mô hình AI thất bại (HTTP " + resp.status + ").");
+        const total = Number(resp.headers.get("content-length") || 28080000);
+        const reader = resp.body && resp.body.getReader ? resp.body.getReader() : null;
+        if (reader) {
+          const chunks = [];
+          let received = 0;
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            chunks.push(value);
+            received += value.byteLength;
+            const pct = Math.min(88, 12 + Math.round((received / total) * 76));
+            setStatus(
+              "Đang tải mô hình AI MI-GAN: " + (received / 1048576).toFixed(1) + " / " + (total / 1048576).toFixed(1) + " MB...",
+              pct
+            );
+          }
+          const merged = new Uint8Array(received);
+          let off = 0;
+          for (const c of chunks) { merged.set(c, off); off += c.byteLength; }
+          modelBuf = merged.buffer;
+        } else {
+          modelBuf = await resp.arrayBuffer();
+        }
+        await saveCachedModelBuffer(modelBuf);
+        aiCacheBadge.hidden = false;
+      }
+
+      setStatus("Đang nạp mạng nơ-ron AI vào bộ nhớ trình duyệt...", 92);
+      await new Promise((r) => setTimeout(r, 20));
+      ortSession = await ort.InferenceSession.create(modelBuf, {
+        executionProviders: ["wasm"],
+      });
+      return ortSession;
+    }
+
+    async function inpaintMiganAI(imgData, maskInfo) {
+      const session = await ensureMiganSession();
+      const ort = window.ort;
+      const W = imgData.width;
+      const H = imgData.height;
+
+      // Crop a generous context square around the masked region (up to full image,
+      // capped at 1280px work window so WASM runs in ~1s even on 4K photos, while
+      // outside pixels remain 100% untouched original!)
+      const maskW = maskInfo.maxX - maskInfo.minX + 1;
+      const maskH = maskInfo.maxY - maskInfo.minY + 1;
+      const contextPad = Math.max(128, Math.round(Math.max(maskW, maskH) * 0.85));
+      const cx0 = Math.max(0, maskInfo.minX - contextPad);
+      const cy0 = Math.max(0, maskInfo.minY - contextPad);
+      const cx1 = Math.min(W - 1, maskInfo.maxX + contextPad);
+      const cy1 = Math.min(H - 1, maskInfo.maxY + contextPad);
+      const cropW = cx1 - cx0 + 1;
+      const cropH = cy1 - cy0 + 1;
+
+      const MAX_AI_DIM = 1024;
+      const scale = Math.min(1, MAX_AI_DIM / Math.max(cropW, cropH));
+      const runW = Math.max(64, Math.round(cropW * scale));
+      const runH = Math.max(64, Math.round(cropH * scale));
+
+      // Draw cropped region to offscreen canvas
+      const srcCrop = document.createElement("canvas");
+      srcCrop.width = cropW;
+      srcCrop.height = cropH;
+      srcCrop.getContext("2d").putImageData(imgData, -cx0, -cy0);
+
+      const runCanvas = document.createElement("canvas");
+      runCanvas.width = runW;
+      runCanvas.height = runH;
+      const rCtx = runCanvas.getContext("2d");
+      rCtx.drawImage(srcCrop, 0, 0, runW, runH);
+      const runPixels = rCtx.getImageData(0, 0, runW, runH).data;
+
+      // Build planar uint8 image [1, 3, runH, runW] & mask [1, 1, runH, runW] (255 = keep, 0 = fill)
+      const hw = runW * runH;
+      const imgTensorData = new Uint8Array(3 * hw);
+      const maskTensorData = new Uint8Array(hw);
+
+      for (let ry = 0; ry < runH; ry++) {
+        const origY = Math.min(H - 1, cy0 + Math.floor(ry / scale));
+        for (let rx = 0; rx < runW; rx++) {
+          const origX = Math.min(W - 1, cx0 + Math.floor(rx / scale));
+          const idx = ry * runW + rx;
+          const pOff = idx * 4;
+          imgTensorData[idx] = runPixels[pOff];
+          imgTensorData[hw + idx] = runPixels[pOff + 1];
+          imgTensorData[2 * hw + idx] = runPixels[pOff + 2];
+          maskTensorData[idx] = maskInfo.mask[origY * W + origX] ? 0 : 255;
+        }
+      }
+
+      setStatus("AI đang tái tạo nền & kết cấu vùng đã chọn...", 96);
+      await new Promise((r) => setTimeout(r, 25));
+
+      const feeds = {
+        image: new ort.Tensor("uint8", imgTensorData, [1, 3, runH, runW]),
+        mask: new ort.Tensor("uint8", maskTensorData, [1, 1, runH, runW]),
+      };
+      const outMap = await session.run(feeds);
+      const outTensor = outMap.result || outMap[Object.keys(outMap)[0]];
+      const outData = outTensor.data;
+
+      // Reconstruct runCanvas RGBA
+      const outImageData = rCtx.createImageData(runW, runH);
+      const outRgba = outImageData.data;
+      for (let i = 0; i < hw; i++) {
+        const p = i * 4;
+        outRgba[p] = outData[i];
+        outRgba[p + 1] = outData[hw + i];
+        outRgba[p + 2] = outData[2 * hw + i];
+        outRgba[p + 3] = 255;
+      }
+      rCtx.putImageData(outImageData, 0, 0);
+
+      // Upscale back to cropW x cropH if scaled, and composite ONLY masked pixels onto imgData
+      const upCanvas = document.createElement("canvas");
+      upCanvas.width = cropW;
+      upCanvas.height = cropH;
+      const uCtx = upCanvas.getContext("2d");
+      uCtx.imageSmoothingEnabled = true;
+      uCtx.imageSmoothingQuality = "high";
+      uCtx.drawImage(runCanvas, 0, 0, cropW, cropH);
+      const upPixels = uCtx.getImageData(0, 0, cropW, cropH).data;
+
+      const dst = imgData.data;
+      for (let y = maskInfo.minY; y <= maskInfo.maxY; y++) {
+        for (let x = maskInfo.minX; x <= maskInfo.maxX; x++) {
+          if (!maskInfo.mask[y * W + x]) continue;
+          const sOff = ((y - cy0) * cropW + (x - cx0)) * 4;
+          const dOff = (y * W + x) * 4;
+          dst[dOff] = upPixels[sOff];
+          dst[dOff + 1] = upPixels[sOff + 1];
+          dst[dOff + 2] = upPixels[sOff + 2];
+        }
+      }
+    }
+
+    // ── Run Erase on Image or Video ────────────────────────────────
+    function applyLevel1OnFrame(imgData, maskInfo) {
+      if (engine === "alpha") {
+        inpaintReverseAlphaROI(imgData, maskInfo);
+      } else {
+        inpaintTeleaROI(imgData, maskInfo);
+      }
+    }
+
+    btnPreviewFrame.addEventListener("click", () => {
+      if (mediaMode !== "video") return;
+      const maskInfo = extractMaskBounds();
+      if (!maskInfo) {
+        setStatus("⚠️ Hãy kéo khung chữ nhật lên vùng logo trên video trước khi xem thử.");
+        return;
+      }
+      wCtx.drawImage(hiddenVideo, 0, 0, workCanvas.width, workCanvas.height);
+      const frame = wCtx.getImageData(0, 0, workCanvas.width, workCanvas.height);
+      applyLevel1OnFrame(frame, maskInfo);
+      wCtx.putImageData(frame, 0, 0);
+      setStatus("Đã xem thử kết quả xóa logo trên khung hình hiện tại. Bấm Xuất Video Đã Xóa Logo để xử lý toàn bộ video.");
+    });
+
+    btnRunErase.addEventListener("click", async () => {
+      const maskInfo = extractMaskBounds();
+      if (!maskInfo) {
+        setStatus("⚠️ Vui lòng tô cọ hoặc kéo khung chữ nhật lên vùng logo / vật thể cần xóa trước.");
+        return;
+      }
+
+      if (mediaMode === "image") {
+        if (!currentImageData) return;
+        btnRunErase.disabled = true;
+        const t0 = performance.now();
+        try {
+          const working = new ImageData(
+            new Uint8ClampedArray(currentImageData.data),
+            currentImageData.width,
+            currentImageData.height
+          );
+          if (engine === "ai") {
+            await inpaintMiganAI(working, maskInfo);
+          } else {
+            setStatus("Đang xóa vùng chọn...", 40);
+            await new Promise((r) => setTimeout(r, 15));
+            applyLevel1OnFrame(working, maskInfo);
+          }
+          currentImageData = working;
+          wCtx.putImageData(currentImageData, 0, 0);
+          mCtx.clearRect(0, 0, maskCanvas.width, maskCanvas.height);
+          btnDownload.disabled = false;
+          btnCompare.disabled = false;
+          const ms = Math.round(performance.now() - t0);
+          setStatus("✅ Đã xóa sạch trong " + ms + " ms! Bạn có thể tô tiếp vùng khác, giữ nút 'Giữ xem Gốc' để so sánh, hoặc Tải Kết Quả Về Máy.");
+        } catch (err) {
+          setStatus("❌ Lỗi xử lý: " + (err && err.message ? err.message : String(err)));
+        } finally {
+          btnRunErase.disabled = false;
+        }
+      } else {
+        await processFullVideo(maskInfo);
+      }
+    });
+
+    // ── Client-Side Video Logo Removal (Canvas Stream + Original Audio) ──
+    let audioCtx = null;
+    let mediaElemSource = null;
+    let audioDest = null;
+
+    async function processFullVideo(maskInfo) {
+      if (!hiddenVideo.duration || !isFinite(hiddenVideo.duration)) {
+        setStatus("⚠️ Video chưa sẵn sàng.");
+        return;
+      }
+
+      videoAbort = false;
+      btnRunErase.disabled = true;
+      btnCancelVideo.hidden = false;
+      btnDownload.disabled = true;
+      hiddenVideo.pause();
+
+      try {
+        const fps = 30;
+        const canvasStream = workCanvas.captureStream(fps);
+
+        // Route original audio track into output stream without losing quality
+        try {
+          if (!audioCtx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) {
+              audioCtx = new AC();
+              mediaElemSource = audioCtx.createMediaElementSource(hiddenVideo);
+              audioDest = audioCtx.createMediaStreamDestination();
+              mediaElemSource.connect(audioDest);
+            }
+          }
+          if (audioCtx && audioCtx.state === "suspended") await audioCtx.resume();
+          if (audioDest) {
+            audioDest.stream.getAudioTracks().forEach((t) => canvasStream.addTrack(t));
+          }
+        } catch (audioErr) {
+          // Video may have no audio track — continue cleanly
+        }
+
+        const candidates = [
+          { mime: "video/mp4;codecs=avc1", ext: "mp4" },
+          { mime: "video/mp4", ext: "mp4" },
+          { mime: "video/webm;codecs=vp9,opus", ext: "webm" },
+          { mime: "video/webm;codecs=vp8,opus", ext: "webm" },
+          { mime: "video/webm", ext: "webm" },
+        ];
+        let chosen = candidates.find((c) => window.MediaRecorder && MediaRecorder.isTypeSupported(c.mime)) || { mime: "", ext: "webm" };
+
+        const chunks = [];
+        const recorder = new MediaRecorder(
+          canvasStream,
+          chosen.mime
+            ? { mimeType: chosen.mime, videoBitsPerSecond: 8_000_000 }
+            : { videoBitsPerSecond: 8_000_000 }
+        );
+        recorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) chunks.push(e.data);
+        };
+
+        const donePromise = new Promise((resolve, reject) => {
+          recorder.onstop = () => resolve();
+          recorder.onerror = (ev) => reject(ev.error || new Error("Lỗi ghi luồng video"));
+        });
+
+        // Hide red mask overlay visually while rendering clean frames
+        maskCanvas.style.opacity = "0";
+        hiddenVideo.currentTime = 0;
+        await new Promise((res) => {
+          const onS = () => { hiddenVideo.removeEventListener("seeked", onS); res(); };
+          hiddenVideo.addEventListener("seeked", onS);
+        });
+
+        hiddenVideo.muted = false;
+        recorder.start(200);
+        await hiddenVideo.play();
+
+        const dur = hiddenVideo.duration;
+        await new Promise((resolve) => {
+          const renderLoop = () => {
+            if (videoAbort || hiddenVideo.ended || hiddenVideo.paused) {
+              resolve();
+              return;
+            }
+            wCtx.drawImage(hiddenVideo, 0, 0, workCanvas.width, workCanvas.height);
+            // Patch only the masked region on each frame
+            const pad = 20;
+            const sx = Math.max(0, maskInfo.minX - pad);
+            const sy = Math.max(0, maskInfo.minY - pad);
+            const sw = Math.min(workCanvas.width - sx, maskInfo.maxX - maskInfo.minX + 1 + pad * 2);
+            const sh = Math.min(workCanvas.height - sy, maskInfo.maxY - maskInfo.minY + 1 + pad * 2);
+            const subImg = wCtx.getImageData(sx, sy, sw, sh);
+
+            // Build local maskInfo for the sub-rectangle (10x faster than full-frame getImageData!)
+            const subMask = new Uint8Array(sw * sh);
+            for (let y = 0; y < sh; y++) {
+              const gy = sy + y;
+              for (let x = 0; x < sw; x++) {
+                if (maskInfo.mask[gy * workCanvas.width + (sx + x)]) {
+                  subMask[y * sw + x] = 1;
+                }
+              }
+            }
+            applyLevel1OnFrame(subImg, {
+              mask: subMask,
+              minX: maskInfo.minX - sx,
+              minY: maskInfo.minY - sy,
+              maxX: maskInfo.maxX - sx,
+              maxY: maskInfo.maxY - sy,
+            });
+            wCtx.putImageData(subImg, sx, sy);
+
+            const pct = Math.min(99, Math.round((hiddenVideo.currentTime / dur) * 100));
+            setStatus("Đang xử lý & xuất video: " + pct + "% (" + hiddenVideo.currentTime.toFixed(1) + "s / " + dur.toFixed(1) + "s)...", pct);
+            requestAnimationFrame(renderLoop);
+          };
+          requestAnimationFrame(renderLoop);
+        });
+
+        hiddenVideo.pause();
+        if (recorder.state !== "inactive") recorder.stop();
+        await donePromise;
+        maskCanvas.style.opacity = "1";
+
+        if (videoAbort) {
+          setStatus("Đã dừng xuất video.");
+        } else {
+          videoResultExt = chosen.ext;
+          videoResultBlob = new Blob(chunks, { type: chosen.mime || "video/webm" });
+          mCtx.clearRect(0, 0, maskCanvas.width, maskCanvas.height);
+          btnDownload.disabled = false;
+          setStatus(
+            "✅ Đã xử lý xong video (" + (videoResultBlob.size / 1048576).toFixed(2) + " MB, định dạng ." + videoResultExt.toUpperCase() + ")! Bấm Tải Kết Quả Về Máy."
+          );
+        }
+      } catch (err) {
+        maskCanvas.style.opacity = "1";
+        setStatus("❌ Lỗi xử lý video: " + (err && err.message ? err.message : String(err)));
+      } finally {
+        btnRunErase.disabled = false;
+        btnCancelVideo.hidden = true;
+      }
+    }
+
+    btnCancelVideo.addEventListener("click", () => {
+      videoAbort = true;
+      hiddenVideo.pause();
+    });
+
+    // ── Download Result ────────────────────────────────────────────
+    btnDownload.addEventListener("click", () => {
+      if (mediaMode === "image" && currentImageData) {
+        wCtx.putImageData(currentImageData, 0, 0);
+        const mime = exportFormat.value || "image/png";
+        const ext = mime === "image/jpeg" ? "jpg" : mime === "image/webp" ? "webp" : "png";
+        workCanvas.toBlob(
+          (blob) => {
+            if (!blob) return;
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = fileBaseName + "-da-xoa-logo." + ext;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+          },
+          mime,
+          0.94
+        );
+      } else if (mediaMode === "video" && videoResultBlob) {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(videoResultBlob);
+        a.download = fileBaseName + "-da-xoa-logo." + videoResultExt;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 8000);
+      }
+    });
+  })();
+  </script>
+</body>
+</html>

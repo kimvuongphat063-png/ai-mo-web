@@ -107,6 +107,29 @@ export const SUITE_DEFINITIONS: Record<
 
 export const HTML_APPS: HtmlAppItem[] = [
   {
+    "slug": "xoa-logo-anh-video",
+    "title": "Xóa Logo & Vật Thể Ảnh / Video (AI Offline)",
+    "category": "marketing",
+    "categoryLabel": "Tiếp thị & Tăng trưởng",
+    "suite": "marketing",
+    "suiteLabel": "Tiếp thị & Tăng trưởng",
+    "summary": "Xóa logo góc, chữ thừa, ngày giờ và vật thể trên cả Ảnh lẫn Video MP4/WebM ngay trong trình duyệt: Mức 1 nội suy siêu tốc (<0.1s) + Mức 2 AI MI-GAN ONNX chạy cục bộ 0đ Server.",
+    "description": "Bộ công cụ dọn sạch logo thừa, watermark bán trong suốt và chi tiết rác trên Ảnh (PNG/JPG/WebP) và Video (MP4/WebM) chạy 100% trên thiết bị người dùng. Tích hợp 3 động cơ: Nội suy viền FMM tức thì, Khử logo mờ Reverse-Alpha và mạng nơ-ron AI MI-GAN (ONNX WebAssembly tự lưu cache trình duyệt), kèm xuất video giữ nguyên âm thanh gốc không cần tải tệp lên máy chủ.",
+    "suitableFor": "Creator làm video TikTok/Reels/Shorts, chủ shop dọn ảnh sản phẩm, designer và đội marketing.",
+    "highlights": [
+      "Hỗ trợ cả Ảnh (PNG/JPG/WebP) & Video (MP4/WebM giữ nguyên âm thanh)",
+      "Mức 1: Nội suy viền FMM & khử logo mờ Alpha tức thì (<0.1 giây)",
+      "Mức 2: AI Deep Inpaint (MI-GAN ONNX) chạy ngay trên trình duyệt, tự lưu cache",
+      "100% xử lý trên máy khách · 0đ phí Server · Không upload dữ liệu riêng tư"
+    ],
+    "fileName": "xoa-logo-anh-video.html",
+    "status": "ready",
+    "badge": "Mới · Ảnh & Video AI",
+    "isFeatured": true,
+    "featuredRank": 1,
+    "engineSpec": "Telea FMM + Reverse-Alpha + MI-GAN ONNX WebAssembly"
+  },
+  {
     "slug": "lai-that-tung-don",
     "title": "Tính lãi thật từng đơn hàng",
     "category": "kinh-doanh",

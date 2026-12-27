@@ -6,6 +6,7 @@ import {
   CalendarCheck,
   CheckCircle2,
   Cpu,
+  Eraser,
   FileCode2,
   HardDrive,
   HelpCircle,
@@ -29,6 +30,12 @@ const LEGACY_APP_REDIRECTS: Record<string, string> = {
 
 const QUICK_SWITCHER_APPS = [
   {
+    slug: "xoa-logo-anh-video",
+    shortTitle: "Xóa Logo Ảnh/Video",
+    sub: "AI Inpaint & MP4",
+    icon: Eraser,
+  },
+  {
     slug: "xoa-nhan-ai-anh",
     shortTitle: "Xóa nhãn AI",
     sub: "Gỡ C2PA, nén ảnh",
@@ -51,12 +58,6 @@ const QUICK_SWITCHER_APPS = [
     shortTitle: "Kỷ luật 21 ngày",
     sub: "Kế hoạch & Streak",
     icon: CalendarCheck,
-  },
-  {
-    slug: "nhip-marketing-2027",
-    shortTitle: "Nhịp Marketing",
-    sub: "35 mốc lễ & Sale",
-    icon: Calendar,
   },
   {
     slug: "bac-si-camp-fmp",
@@ -110,7 +111,8 @@ export default async function AppDetailPage({
   const manifest = getAppManifest(app);
   const otherApps = HTML_APPS.filter((a) => a.slug !== slug).slice(0, 3);
   const playUrl = `/html-apps/${app.fileName}${isEn ? "?lang=en" : ""}`;
-  const isCompactTool = app.slug === "xoa-nhan-ai-anh";
+  const isCompactTool =
+    app.slug === "xoa-nhan-ai-anh" || app.slug === "xoa-logo-anh-video";
 
   const jsonLd = {
     "@context": "https://schema.org",

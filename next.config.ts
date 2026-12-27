@@ -37,6 +37,25 @@ const HTML_APP_CSP = [
   "object-src 'none'",
 ].join("; ");
 
+/**
+ * Client-side ONNX AI Inpainting + Video Logo Remover app: needs local blob:
+ * media/workers, WASM execution, and one-time cached download of onnxruntime-web
+ * + MIT-licensed MI-GAN ONNX weights (all media processing stays 100% local).
+ */
+const AI_INPAINT_HTML_APP_CSP = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "media-src 'self' data: blob:",
+  "font-src 'self' data:",
+  "worker-src 'self' blob:",
+  "connect-src 'self' blob: data: https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://*.cdn.hf.co https://*.aws.cdn.hf.co https://*.xethub.hf.co",
+  "form-action 'none'",
+  "frame-ancestors 'self'",
+  "object-src 'none'",
+].join("; ");
+
 const nextConfig: NextConfig = {
   allowedDevOrigins: ["127.0.0.1", "localhost"],
   poweredByHeader: false,
@@ -98,6 +117,14 @@ const nextConfig: NextConfig = {
         source: "/html-apps/:path*",
         headers: [
           { key: "Content-Security-Policy", value: HTML_APP_CSP },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+        ],
+      },
+      {
+        source: "/html-apps/xoa-logo-anh-video.html",
+        headers: [
+          { key: "Content-Security-Policy", value: AI_INPAINT_HTML_APP_CSP },
           { key: "X-Frame-Options", value: "SAMEORIGIN" },
           { key: "X-Content-Type-Options", value: "nosniff" },
         ],
