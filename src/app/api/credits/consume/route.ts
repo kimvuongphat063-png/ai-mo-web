@@ -15,7 +15,7 @@ export async function POST(request: Request) {
       {
         ok: false,
         code: "unauthenticated",
-        message: "Vui lòng đăng nhập để nhận 7 Credit miễn phí và sử dụng công cụ.",
+        message: "Vui lòng đăng nhập để nhận 5 ảnh + 1 video miễn phí mỗi ngày & 7 Credit tặng lần đầu.",
       },
       { status: 401 },
     );
@@ -52,8 +52,10 @@ export async function POST(request: Request) {
           ok: false,
           code: "insufficient_credits",
           balance: result.balance,
+          dailyImageLeft: result.dailyImageLeft,
+          dailyVideoLeft: result.dailyVideoLeft,
           required: result.required,
-          message: `Bạn cần ${result.required} credit (hiện còn ${result.balance}). Hãy nạp thêm Credit để tiếp tục.`,
+          message: `Bạn đã dùng hết lượt miễn phí hôm nay và cần ${result.required} credit (Ví còn ${result.balance}). Nạp Credit từ 29k hoặc quay lại sau 00:00 để nhận 5 ảnh + 1 video miễn phí!`,
         },
         { status: 402 },
       );
@@ -61,13 +63,16 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       ok: true,
+      usedSource: result.usedSource,
       balance: result.balance,
+      dailyImageLeft: result.dailyImageLeft,
+      dailyVideoLeft: result.dailyVideoLeft,
       cost: result.cost,
     });
   } catch (err) {
     console.error("[api/credits/consume] POST error:", err);
     return NextResponse.json(
-      { ok: false, code: "server_error", message: "Lỗi máy chủ khi trừ Credit." },
+      { ok: false, code: "server_error", message: "Lỗi máy chủ khi kiểm tra hạn mức." },
       { status: 500 },
     );
   }

@@ -18,6 +18,7 @@ import {
 import {
   CREDIT_COSTS,
   CREDIT_PACKS,
+  DAILY_FREE_QUOTA,
   WELCOME_FREE_CREDITS,
   type CreditPack,
   type CreditPackId,
@@ -40,6 +41,8 @@ export function CreditWalletBar({ returnPath }: { returnPath: string }) {
   const [authenticated, setAuthenticated] = useState(false);
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [balance, setBalance] = useState<number>(0);
+  const [dailyImageLeft, setDailyImageLeft] = useState<number>(0);
+  const [dailyVideoLeft, setDailyVideoLeft] = useState<number>(0);
   const [modalOpen, setModalOpen] = useState(false);
 
   const fetchWallet = useCallback(async () => {
@@ -50,6 +53,8 @@ export function CreditWalletBar({ returnPath }: { returnPath: string }) {
       setAuthenticated(Boolean(data.authenticated));
       setUserEmail(data.userEmail ?? null);
       setBalance(typeof data.balance === "number" ? data.balance : 0);
+      setDailyImageLeft(typeof data.dailyImageLeft === "number" ? data.dailyImageLeft : 0);
+      setDailyVideoLeft(typeof data.dailyVideoLeft === "number" ? data.dailyVideoLeft : 0);
     } catch {
       // ignore transient network errors
     } finally {
@@ -67,8 +72,10 @@ export function CreditWalletBar({ returnPath }: { returnPath: string }) {
       if (evt.origin !== window.location.origin) return;
       const msg = evt.data;
       if (!msg || typeof msg !== "object") return;
-      if (msg.type === "aimo-credit-updated" && typeof msg.balance === "number") {
-        setBalance(msg.balance);
+      if (msg.type === "aimo-credit-updated") {
+        if (typeof msg.balance === "number") setBalance(msg.balance);
+        if (typeof msg.dailyImageLeft === "number") setDailyImageLeft(msg.dailyImageLeft);
+        if (typeof msg.dailyVideoLeft === "number") setDailyVideoLeft(msg.dailyVideoLeft);
       } else if (msg.type === "aimo-open-topup") {
         setModalOpen(true);
       } else if (msg.type === "aimo-require-login") {
@@ -98,19 +105,28 @@ export function CreditWalletBar({ returnPath }: { returnPath: string }) {
                 </span>
                 <div>
                   <div className="text-[11px] text-slate-400 leading-none">
-                    Số dư Ví Credit {userEmail ? `· ${userEmail}` : ""}
+                    Miễn phí hôm nay (hồi 00:00) · Ví Credit {userEmail ? `(${userEmail})` : ""}
                   </div>
-                  <div className="text-base font-black text-white mt-0.5">
-                    <span className="voicestudio-cyan-text">{balance}</span>{" "}
-                    <span className="text-xs font-semibold text-slate-300">
-                      credits
+                  <div className="text-sm sm:text-base font-black text-white mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5">
+                    <span>
+                      <span className="text-emerald-400">{dailyImageLeft}/{DAILY_FREE_QUOTA.image}</span>{" "}
+                      <span className="text-xs font-semibold text-slate-300">ảnh</span>
+                    </span>
+                    <span className="text-slate-600">·</span>
+                    <span>
+                      <span className="text-emerald-400">{dailyVideoLeft}/{DAILY_FREE_QUOTA.video}</span>{" "}
+                      <span className="text-xs font-semibold text-slate-300">video</span>
+                    </span>
+                    <span className="text-slate-600">·</span>
+                    <span>
+                      <span className="voicestudio-cyan-text">{balance}</span>{" "}
+                      <span className="text-xs font-semibold text-slate-300">credits</span>
                     </span>
                   </div>
                 </div>
               </div>
-              <span className="text-xs text-slate-300">
-                Ảnh: <strong className="text-white">{CREDIT_COSTS.image} credit</strong> · Video:{" "}
-                <strong className="text-white">{CREDIT_COSTS.video} credits</strong>
+              <span className="text-xs text-slate-400 hidden lg:inline">
+                Hết lượt ngày: Ảnh {CREDIT_COSTS.image} credit · Video {CREDIT_COSTS.video} credits
               </span>
             </div>
 
@@ -133,13 +149,17 @@ export function CreditWalletBar({ returnPath }: { returnPath: string }) {
               </span>
               <div>
                 <div className="text-sm font-bold text-white">
-                  Đăng nhập nhận ngay{" "}
+                  Miễn phí mỗi ngày{" "}
+                  <span className="text-emerald-400">
+                    {DAILY_FREE_QUOTA.image} ảnh + {DAILY_FREE_QUOTA.video} video
+                  </span>{" "}
+                  &amp; tặng ngay{" "}
                   <span className="voicestudio-cyan-text">
-                    {WELCOME_FREE_CREDITS} Credit miễn phí
+                    {WELCOME_FREE_CREDITS} Credit
                   </span>
                 </div>
                 <div className="text-xs text-slate-300">
-                  Dùng thử miễn phí {WELCOME_FREE_CREDITS} ảnh (1 credit/ảnh · 3 credit/video) — hết lượt mới cần nạp từ 29k.
+                  Tự động hồi lại 5 ảnh + 1 video lúc 00:00 mỗi ngày. Hết lượt mới trừ Ví Credit (nạp từ 29k).
                 </div>
               </div>
             </div>

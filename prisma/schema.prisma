@@ -744,10 +744,13 @@ model LicenseActivation {
   @@index([licenseId, revoked])
 }
 
-// Universal Credit Wallet for Web AI Tools (7 free credits on signup + SePay top-up)
+// Universal Credit Wallet for Web AI Tools (7 free credits on signup + 5 images & 1 video/day + SePay top-up)
 model UserCreditWallet {
   userId         String   @id
   balance        Int      @default(7)
+  dailyImageLeft Int      @default(5)
+  dailyVideoLeft Int      @default(1)
+  dailyResetDate String   @default("")
   totalPurchased Int      @default(0)
   totalSpent     Int      @default(0)
   createdAt      DateTime @default(now())

@@ -681,6 +681,9 @@ export type LicenseActivationScalarFieldEnum = (typeof LicenseActivationScalarFi
 export const UserCreditWalletScalarFieldEnum = {
   userId: 'userId',
   balance: 'balance',
+  dailyImageLeft: 'dailyImageLeft',
+  dailyVideoLeft: 'dailyVideoLeft',
+  dailyResetDate: 'dailyResetDate',
   totalPurchased: 'totalPurchased',
   totalSpent: 'totalSpent',
   createdAt: 'createdAt',

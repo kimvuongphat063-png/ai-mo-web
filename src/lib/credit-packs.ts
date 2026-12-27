@@ -1,5 +1,10 @@
 export const WELCOME_FREE_CREDITS = 7;
 
+export const DAILY_FREE_QUOTA = {
+  image: 5,
+  video: 1,
+} as const;
+
 export const CREDIT_COSTS = {
   image: 1,
   video: 3,

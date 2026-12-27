@@ -259,7 +259,7 @@ export default async function AppDetailPage({
           <div className="flex flex-wrap items-center gap-2 pt-0.5 text-xs">
             <span className="px-2.5 py-0.5 rounded-md bg-white/[0.06] border border-white/10 text-slate-200 font-medium">
               {isCreditWebTool
-                ? "Tặng 7 Credit miễn phí · Nạp từ 29k"
+                ? "Free 5 ảnh + 1 video/ngày · Tặng 7 Credit"
                 : app.coffeePrice
                   ? `Dùng thử Free · Tải ${app.coffeePrice.toLocaleString("vi-VN")}đ`
                   : "Miễn phí"}

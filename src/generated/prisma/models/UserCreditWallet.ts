@@ -28,12 +28,16 @@ export type AggregateUserCreditWallet = {
 
 export type UserCreditWalletAvgAggregateOutputType = {
   balance: number | null
+  dailyImageLeft: number | null
+  dailyVideoLeft: number | null
   totalPurchased: number | null
   totalSpent: number | null
 }
 
 export type UserCreditWalletSumAggregateOutputType = {
   balance: number | null
+  dailyImageLeft: number | null
+  dailyVideoLeft: number | null
   totalPurchased: number | null
   totalSpent: number | null
 }
@@ -41,6 +45,9 @@ export type UserCreditWalletSumAggregateOutputType = {
 export type UserCreditWalletMinAggregateOutputType = {
   userId: string | null
   balance: number | null
+  dailyImageLeft: number | null
+  dailyVideoLeft: number | null
+  dailyResetDate: string | null
   totalPurchased: number | null
   totalSpent: number | null
   createdAt: Date | null
@@ -50,6 +57,9 @@ export type UserCreditWalletMinAggregateOutputType = {
 export type UserCreditWalletMaxAggregateOutputType = {
   userId: string | null
   balance: number | null
+  dailyImageLeft: number | null
+  dailyVideoLeft: number | null
+  dailyResetDate: string | null
   totalPurchased: number | null
   totalSpent: number | null
   createdAt: Date | null
@@ -59,6 +69,9 @@ export type UserCreditWalletMaxAggregateOutputType = {
 export type UserCreditWalletCountAggregateOutputType = {
   userId: number
   balance: number
+  dailyImageLeft: number
+  dailyVideoLeft: number
+  dailyResetDate: number
   totalPurchased: number
   totalSpent: number
   createdAt: number
@@ -69,12 +82,16 @@ export type UserCreditWalletCountAggregateOutputType = {
 
 export type UserCreditWalletAvgAggregateInputType = {
   balance?: true
+  dailyImageLeft?: true
+  dailyVideoLeft?: true
   totalPurchased?: true
   totalSpent?: true
 }
 
 export type UserCreditWalletSumAggregateInputType = {
   balance?: true
+  dailyImageLeft?: true
+  dailyVideoLeft?: true
   totalPurchased?: true
   totalSpent?: true
 }
@@ -82,6 +99,9 @@ export type UserCreditWalletSumAggregateInputType = {
 export type UserCreditWalletMinAggregateInputType = {
   userId?: true
   balance?: true
+  dailyImageLeft?: true
+  dailyVideoLeft?: true
+  dailyResetDate?: true
   totalPurchased?: true
   totalSpent?: true
   createdAt?: true
@@ -91,6 +111,9 @@ export type UserCreditWalletMinAggregateInputType = {
 export type UserCreditWalletMaxAggregateInputType = {
   userId?: true
   balance?: true
+  dailyImageLeft?: true
+  dailyVideoLeft?: true
+  dailyResetDate?: true
   totalPurchased?: true
   totalSpent?: true
   createdAt?: true
@@ -100,6 +123,9 @@ export type UserCreditWalletMaxAggregateInputType = {
 export type UserCreditWalletCountAggregateInputType = {
   userId?: true
   balance?: true
+  dailyImageLeft?: true
+  dailyVideoLeft?: true
+  dailyResetDate?: true
   totalPurchased?: true
   totalSpent?: true
   createdAt?: true
@@ -196,6 +222,9 @@ export type UserCreditWalletGroupByArgs<ExtArgs extends runtime.Types.Extensions
 export type UserCreditWalletGroupByOutputType = {
   userId: string
   balance: number
+  dailyImageLeft: number
+  dailyVideoLeft: number
+  dailyResetDate: string
   totalPurchased: number
   totalSpent: number
   createdAt: Date
@@ -228,6 +257,9 @@ export type UserCreditWalletWhereInput = {
   NOT?: Prisma.UserCreditWalletWhereInput | Prisma.UserCreditWalletWhereInput[]
   userId?: Prisma.StringFilter<"UserCreditWallet"> | string
   balance?: Prisma.IntFilter<"UserCreditWallet"> | number
+  dailyImageLeft?: Prisma.IntFilter<"UserCreditWallet"> | number
+  dailyVideoLeft?: Prisma.IntFilter<"UserCreditWallet"> | number
+  dailyResetDate?: Prisma.StringFilter<"UserCreditWallet"> | string
   totalPurchased?: Prisma.IntFilter<"UserCreditWallet"> | number
   totalSpent?: Prisma.IntFilter<"UserCreditWallet"> | number
   createdAt?: Prisma.DateTimeFilter<"UserCreditWallet"> | Date | string
@@ -237,6 +269,9 @@ export type UserCreditWalletWhereInput = {
 export type UserCreditWalletOrderByWithRelationInput = {
   userId?: Prisma.SortOrder
   balance?: Prisma.SortOrder
+  dailyImageLeft?: Prisma.SortOrder
+  dailyVideoLeft?: Prisma.SortOrder
+  dailyResetDate?: Prisma.SortOrder
   totalPurchased?: Prisma.SortOrder
   totalSpent?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -249,6 +284,9 @@ export type UserCreditWalletWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.UserCreditWalletWhereInput[]
   NOT?: Prisma.UserCreditWalletWhereInput | Prisma.UserCreditWalletWhereInput[]
   balance?: Prisma.IntFilter<"UserCreditWallet"> | number
+  dailyImageLeft?: Prisma.IntFilter<"UserCreditWallet"> | number
+  dailyVideoLeft?: Prisma.IntFilter<"UserCreditWallet"> | number
+  dailyResetDate?: Prisma.StringFilter<"UserCreditWallet"> | string
   totalPurchased?: Prisma.IntFilter<"UserCreditWallet"> | number
   totalSpent?: Prisma.IntFilter<"UserCreditWallet"> | number
   createdAt?: Prisma.DateTimeFilter<"UserCreditWallet"> | Date | string
@@ -258,6 +296,9 @@ export type UserCreditWalletWhereUniqueInput = Prisma.AtLeast<{
 export type UserCreditWalletOrderByWithAggregationInput = {
   userId?: Prisma.SortOrder
   balance?: Prisma.SortOrder
+  dailyImageLeft?: Prisma.SortOrder
+  dailyVideoLeft?: Prisma.SortOrder
+  dailyResetDate?: Prisma.SortOrder
   totalPurchased?: Prisma.SortOrder
   totalSpent?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -275,6 +316,9 @@ export type UserCreditWalletScalarWhereWithAggregatesInput = {
   NOT?: Prisma.UserCreditWalletScalarWhereWithAggregatesInput | Prisma.UserCreditWalletScalarWhereWithAggregatesInput[]
   userId?: Prisma.StringWithAggregatesFilter<"UserCreditWallet"> | string
   balance?: Prisma.IntWithAggregatesFilter<"UserCreditWallet"> | number
+  dailyImageLeft?: Prisma.IntWithAggregatesFilter<"UserCreditWallet"> | number
+  dailyVideoLeft?: Prisma.IntWithAggregatesFilter<"UserCreditWallet"> | number
+  dailyResetDate?: Prisma.StringWithAggregatesFilter<"UserCreditWallet"> | string
   totalPurchased?: Prisma.IntWithAggregatesFilter<"UserCreditWallet"> | number
   totalSpent?: Prisma.IntWithAggregatesFilter<"UserCreditWallet"> | number
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"UserCreditWallet"> | Date | string
@@ -284,6 +328,9 @@ export type UserCreditWalletScalarWhereWithAggregatesInput = {
 export type UserCreditWalletCreateInput = {
   userId: string
   balance?: number
+  dailyImageLeft?: number
+  dailyVideoLeft?: number
+  dailyResetDate?: string
   totalPurchased?: number
   totalSpent?: number
   createdAt?: Date | string
@@ -293,6 +340,9 @@ export type UserCreditWalletCreateInput = {
 export type UserCreditWalletUncheckedCreateInput = {
   userId: string
   balance?: number
+  dailyImageLeft?: number
+  dailyVideoLeft?: number
+  dailyResetDate?: string
   totalPurchased?: number
   totalSpent?: number
   createdAt?: Date | string
@@ -302,6 +352,9 @@ export type UserCreditWalletUncheckedCreateInput = {
 export type UserCreditWalletUpdateInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   balance?: Prisma.IntFieldUpdateOperationsInput | number
+  dailyImageLeft?: Prisma.IntFieldUpdateOperationsInput | number
+  dailyVideoLeft?: Prisma.IntFieldUpdateOperationsInput | number
+  dailyResetDate?: Prisma.StringFieldUpdateOperationsInput | string
   totalPurchased?: Prisma.IntFieldUpdateOperationsInput | number
   totalSpent?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -311,6 +364,9 @@ export type UserCreditWalletUpdateInput = {
 export type UserCreditWalletUncheckedUpdateInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   balance?: Prisma.IntFieldUpdateOperationsInput | number
+  dailyImageLeft?: Prisma.IntFieldUpdateOperationsInput | number
+  dailyVideoLeft?: Prisma.IntFieldUpdateOperationsInput | number
+  dailyResetDate?: Prisma.StringFieldUpdateOperationsInput | string
   totalPurchased?: Prisma.IntFieldUpdateOperationsInput | number
   totalSpent?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -320,6 +376,9 @@ export type UserCreditWalletUncheckedUpdateInput = {
 export type UserCreditWalletCreateManyInput = {
   userId: string
   balance?: number
+  dailyImageLeft?: number
+  dailyVideoLeft?: number
+  dailyResetDate?: string
   totalPurchased?: number
   totalSpent?: number
   createdAt?: Date | string
@@ -329,6 +388,9 @@ export type UserCreditWalletCreateManyInput = {
 export type UserCreditWalletUpdateManyMutationInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   balance?: Prisma.IntFieldUpdateOperationsInput | number
+  dailyImageLeft?: Prisma.IntFieldUpdateOperationsInput | number
+  dailyVideoLeft?: Prisma.IntFieldUpdateOperationsInput | number
+  dailyResetDate?: Prisma.StringFieldUpdateOperationsInput | string
   totalPurchased?: Prisma.IntFieldUpdateOperationsInput | number
   totalSpent?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -338,6 +400,9 @@ export type UserCreditWalletUpdateManyMutationInput = {
 export type UserCreditWalletUncheckedUpdateManyInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   balance?: Prisma.IntFieldUpdateOperationsInput | number
+  dailyImageLeft?: Prisma.IntFieldUpdateOperationsInput | number
+  dailyVideoLeft?: Prisma.IntFieldUpdateOperationsInput | number
+  dailyResetDate?: Prisma.StringFieldUpdateOperationsInput | string
   totalPurchased?: Prisma.IntFieldUpdateOperationsInput | number
   totalSpent?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -347,6 +412,9 @@ export type UserCreditWalletUncheckedUpdateManyInput = {
 export type UserCreditWalletCountOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   balance?: Prisma.SortOrder
+  dailyImageLeft?: Prisma.SortOrder
+  dailyVideoLeft?: Prisma.SortOrder
+  dailyResetDate?: Prisma.SortOrder
   totalPurchased?: Prisma.SortOrder
   totalSpent?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -355,6 +423,8 @@ export type UserCreditWalletCountOrderByAggregateInput = {
 
 export type UserCreditWalletAvgOrderByAggregateInput = {
   balance?: Prisma.SortOrder
+  dailyImageLeft?: Prisma.SortOrder
+  dailyVideoLeft?: Prisma.SortOrder
   totalPurchased?: Prisma.SortOrder
   totalSpent?: Prisma.SortOrder
 }
@@ -362,6 +432,9 @@ export type UserCreditWalletAvgOrderByAggregateInput = {
 export type UserCreditWalletMaxOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   balance?: Prisma.SortOrder
+  dailyImageLeft?: Prisma.SortOrder
+  dailyVideoLeft?: Prisma.SortOrder
+  dailyResetDate?: Prisma.SortOrder
   totalPurchased?: Prisma.SortOrder
   totalSpent?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -371,6 +444,9 @@ export type UserCreditWalletMaxOrderByAggregateInput = {
 export type UserCreditWalletMinOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   balance?: Prisma.SortOrder
+  dailyImageLeft?: Prisma.SortOrder
+  dailyVideoLeft?: Prisma.SortOrder
+  dailyResetDate?: Prisma.SortOrder
   totalPurchased?: Prisma.SortOrder
   totalSpent?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -379,6 +455,8 @@ export type UserCreditWalletMinOrderByAggregateInput = {
 
 export type UserCreditWalletSumOrderByAggregateInput = {
   balance?: Prisma.SortOrder
+  dailyImageLeft?: Prisma.SortOrder
+  dailyVideoLeft?: Prisma.SortOrder
   totalPurchased?: Prisma.SortOrder
   totalSpent?: Prisma.SortOrder
 }
@@ -388,6 +466,9 @@ export type UserCreditWalletSumOrderByAggregateInput = {
 export type UserCreditWalletSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   userId?: boolean
   balance?: boolean
+  dailyImageLeft?: boolean
+  dailyVideoLeft?: boolean
+  dailyResetDate?: boolean
   totalPurchased?: boolean
   totalSpent?: boolean
   createdAt?: boolean
@@ -397,6 +478,9 @@ export type UserCreditWalletSelect<ExtArgs extends runtime.Types.Extensions.Inte
 export type UserCreditWalletSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   userId?: boolean
   balance?: boolean
+  dailyImageLeft?: boolean
+  dailyVideoLeft?: boolean
+  dailyResetDate?: boolean
   totalPurchased?: boolean
   totalSpent?: boolean
   createdAt?: boolean
@@ -406,6 +490,9 @@ export type UserCreditWalletSelectCreateManyAndReturn<ExtArgs extends runtime.Ty
 export type UserCreditWalletSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   userId?: boolean
   balance?: boolean
+  dailyImageLeft?: boolean
+  dailyVideoLeft?: boolean
+  dailyResetDate?: boolean
   totalPurchased?: boolean
   totalSpent?: boolean
   createdAt?: boolean
@@ -415,13 +502,16 @@ export type UserCreditWalletSelectUpdateManyAndReturn<ExtArgs extends runtime.Ty
 export type UserCreditWalletSelectScalar = {
   userId?: boolean
   balance?: boolean
+  dailyImageLeft?: boolean
+  dailyVideoLeft?: boolean
+  dailyResetDate?: boolean
   totalPurchased?: boolean
   totalSpent?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type UserCreditWalletOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"userId" | "balance" | "totalPurchased" | "totalSpent" | "createdAt" | "updatedAt", ExtArgs["result"]["userCreditWallet"]>
+export type UserCreditWalletOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"userId" | "balance" | "dailyImageLeft" | "dailyVideoLeft" | "dailyResetDate" | "totalPurchased" | "totalSpent" | "createdAt" | "updatedAt", ExtArgs["result"]["userCreditWallet"]>
 
 export type $UserCreditWalletPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "UserCreditWallet"
@@ -429,6 +519,9 @@ export type $UserCreditWalletPayload<ExtArgs extends runtime.Types.Extensions.In
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     userId: string
     balance: number
+    dailyImageLeft: number
+    dailyVideoLeft: number
+    dailyResetDate: string
     totalPurchased: number
     totalSpent: number
     createdAt: Date
@@ -858,6 +951,9 @@ export interface Prisma__UserCreditWalletClient<T, Null = never, ExtArgs extends
 export interface UserCreditWalletFieldRefs {
   readonly userId: Prisma.FieldRef<"UserCreditWallet", 'String'>
   readonly balance: Prisma.FieldRef<"UserCreditWallet", 'Int'>
+  readonly dailyImageLeft: Prisma.FieldRef<"UserCreditWallet", 'Int'>
+  readonly dailyVideoLeft: Prisma.FieldRef<"UserCreditWallet", 'Int'>
+  readonly dailyResetDate: Prisma.FieldRef<"UserCreditWallet", 'String'>
   readonly totalPurchased: Prisma.FieldRef<"UserCreditWallet", 'Int'>
   readonly totalSpent: Prisma.FieldRef<"UserCreditWallet", 'Int'>
   readonly createdAt: Prisma.FieldRef<"UserCreditWallet", 'DateTime'>

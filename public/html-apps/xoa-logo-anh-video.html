@@ -397,7 +397,7 @@
       <div class="toolbar">
         <div class="tool-group">
           <button type="button" class="btn btn-primary" id="btnRunErase">
-            <span>✨ Xóa Vùng Đã Chọn (1 credit)</span>
+            <span>✨ Xóa Vùng Đã Chọn Ngay</span>
           </button>
           <button type="button" class="btn" id="btnCancelVideo" hidden>Dừng xuất</button>
         </div>
@@ -574,14 +574,14 @@
         if (engine === "ai") selectEngine("telea");
         selectTool("rect");
         exportFormat.hidden = true;
-        btnRunErase.querySelector("span").textContent = "🎬 Xuất Video Đã Xóa Logo (3 credits)";
+        btnRunErase.querySelector("span").textContent = "🎬 Xuất Video Đã Xóa Logo";
       } else {
         fileInput.accept = "image/png,image/jpeg,image/webp";
         dropTitle.textContent = "Kéo thả Ảnh vào đây, bấm để chọn hoặc dán (Ctrl+V)";
         dropSub.textContent = "Hỗ trợ PNG, JPG, WebP độ phân giải gốc. Tô cọ hoặc kéo khung lên logo/vật thể rồi bấm Xóa ngay.";
         engineAiBtn.disabled = false;
         exportFormat.hidden = false;
-        btnRunErase.querySelector("span").textContent = "✨ Xóa Vùng Đã Chọn (1 credit)";
+        btnRunErase.querySelector("span").textContent = "✨ Xóa Vùng Đã Chọn Ngay";
       }
 
       editorPanel.hidden = true;
@@ -1443,9 +1443,14 @@
           setStatus("❌ " + (data.message || "Không thể xác thực Credit lúc này."));
           return null;
         }
-        if (window.self !== window.top && typeof data.balance === "number") {
+        if (window.self !== window.top) {
           window.parent.postMessage(
-            { type: "aimo-credit-updated", balance: data.balance },
+            {
+              type: "aimo-credit-updated",
+              balance: data.balance,
+              dailyImageLeft: data.dailyImageLeft,
+              dailyVideoLeft: data.dailyVideoLeft,
+            },
             window.location.origin
           );
         }
@@ -1495,8 +1500,12 @@
           btnDownload.disabled = false;
           btnCompare.disabled = false;
           const ms = Math.round(performance.now() - t0);
+          const quotaText =
+            creditOk.usedSource === "daily_free"
+              ? "dùng lượt miễn phí hôm nay · còn " + creditOk.dailyImageLeft + "/5 ảnh"
+              : "trừ 1 credit · Ví còn " + creditOk.balance + " credits";
           setStatus(
-            "✅ Đã xóa sạch trong " + ms + " ms (còn " + creditOk.balance + " credits)! Giữ nút 'Giữ xem Gốc' để so sánh hoặc Tải Kết Quả Về Máy."
+            "✅ Đã xóa sạch trong " + ms + " ms (" + quotaText + ")! Giữ nút 'Giữ xem Gốc' để so sánh hoặc Tải Kết Quả Về Máy."
           );
         } catch (err) {
           setStatus("❌ Lỗi xử lý: " + (err && err.message ? err.message : String(err)));
