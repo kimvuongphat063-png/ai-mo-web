@@ -304,18 +304,18 @@
 
         <button type="button" class="engine-card" data-engine="alpha">
           <div class="engine-title">
-            <span>✨ Mức 1B · Khử Logo Mờ Alpha</span>
-            <span class="engine-tag">Khôi phục nền</span>
+            <span>✨ Mức 1B · Khử Logo Mờ (Không Blur)</span>
+            <span class="engine-tag">Chuẩn Video</span>
           </div>
-          <div class="engine-desc">Khử watermark bán trong suốt (kiểu logo chìm sáng/trắng góc ảnh &amp; video) rồi hòa biên mượt.</div>
+          <div class="engine-desc">Quét đa khung hình tách chính xác alpha logo mờ rồi đảo ngược từng pixel — giữ nét 100%, không tạo mảng mờ.</div>
         </button>
 
         <button type="button" class="engine-card" data-engine="ai" id="engineAiBtn">
           <div class="engine-title">
             <span>🧠 Mức 2 · AI Deep Inpaint</span>
-            <span class="engine-tag">MI-GAN ONNX</span>
+            <span class="engine-tag">Ảnh &amp; Video</span>
           </div>
-          <div class="engine-desc">Mô hình AI 26.8 MB chạy ngay trên trình duyệt (tải 1 lần, tự lưu cache). Xóa vật thể lớn cực tự nhiên.</div>
+          <div class="engine-desc">Mạng AI MI-GAN (26.8 MB, lưu cache trình duyệt) vẽ lại nền sắc nét cho logo đặc &amp; vật thể lớn (cả Ảnh và Video).</div>
         </button>
       </div>
     </section>
@@ -543,9 +543,11 @@
     let maskHistory = [];       // Stack of ImageData for mask undo
 
     let videoUrl = null;
+    let currentVideoFile = null;
     let videoResultBlob = null;
-    let videoResultExt = "webm";
+    let videoResultExt = "mp4";
     let videoAbort = false;
+    let cachedTemporalModel = null; // { maskSig, sx, sy, sw, sh, alphaMap, logoR, logoG, logoB, resR, resG, resB, isLight }
 
     function setStatus(text, pct) {
       statusMsg.textContent = text;
@@ -569,9 +571,9 @@
       if (nextMode === "video") {
         fileInput.accept = "video/mp4,video/webm,video/quicktime";
         dropTitle.textContent = "Kéo thả Video (MP4 / WebM) vào đây hoặc bấm để chọn";
-        dropSub.textContent = "Khoanh khung vùng logo cố định trên video → Xuất video mới giữ nguyên âm thanh gốc ngay trên trình duyệt.";
-        engineAiBtn.disabled = true;
-        if (engine === "ai") selectEngine("telea");
+        dropSub.textContent = "Khoanh khung vùng logo → Chọn Mức 1B (logo mờ, không blur) hoặc Mức 2 AI (logo đặc) → Xuất video giữ nguyên âm thanh gốc.";
+        engineAiBtn.disabled = false;
+        if (engine === "telea") selectEngine("alpha");
         selectTool("rect");
         exportFormat.hidden = true;
         btnRunErase.querySelector("span").textContent = "🎬 Xuất Video Đã Xóa Logo";
@@ -712,6 +714,8 @@
 
     function loadVideoFile(file) {
       if (videoUrl) URL.revokeObjectURL(videoUrl);
+      currentVideoFile = file;
+      cachedTemporalModel = null;
       videoUrl = URL.createObjectURL(file);
       videoResultBlob = null;
       hiddenVideo.src = videoUrl;
@@ -1390,6 +1394,198 @@
       }
     }
 
+    // ── Multi-Frame Temporal Alpha Recovery (ZERO BLUR for semi-transparent video logos) ──
+    function seekVideoTo(timeSec) {
+      return new Promise((resolve) => {
+        const target = Math.max(0, Math.min(hiddenVideo.duration || 0, timeSec));
+        if (Math.abs(hiddenVideo.currentTime - target) < 0.015) {
+          resolve();
+          return;
+        }
+        const onSeeked = () => {
+          hiddenVideo.removeEventListener("seeked", onSeeked);
+          resolve();
+        };
+        hiddenVideo.addEventListener("seeked", onSeeked);
+        hiddenVideo.currentTime = target;
+      });
+    }
+
+    async function buildTemporalAlphaModel(maskInfo) {
+      const W = workCanvas.width;
+      const H = workCanvas.height;
+      const pad = 16;
+      const sx = Math.max(0, maskInfo.minX - pad);
+      const sy = Math.max(0, maskInfo.minY - pad);
+      const sw = Math.min(W - sx, maskInfo.maxX - maskInfo.minX + 1 + pad * 2);
+      const sh = Math.min(H - sy, maskInfo.maxY - maskInfo.minY + 1 + pad * 2);
+      const maskSig = `${sx},${sy},${sw},${sh},${maskInfo.minX},${maskInfo.minY},${maskInfo.maxX},${maskInfo.maxY}`;
+      if (cachedTemporalModel && cachedTemporalModel.maskSig === maskSig) {
+        return cachedTemporalModel;
+      }
+
+      const prevTime = hiddenVideo.currentTime || 0;
+      const dur = hiddenVideo.duration || 1;
+      const K = Math.min(24, Math.max(8, Math.round(dur * 2)));
+      const N = sw * sh;
+      const samplesR = new Uint8Array(K * N);
+      const samplesG = new Uint8Array(K * N);
+      const samplesB = new Uint8Array(K * N);
+
+      const tmpCanvas = document.createElement("canvas");
+      tmpCanvas.width = sw;
+      tmpCanvas.height = sh;
+      const tCtx = tmpCanvas.getContext("2d", { willReadFrequently: true });
+
+      hiddenVideo.pause();
+      for (let k = 0; k < K; k++) {
+        const t = K === 1 ? 0 : (dur * (0.04 + (0.92 * k) / (K - 1)));
+        await seekVideoTo(t);
+        tCtx.drawImage(hiddenVideo, sx, sy, sw, sh, 0, 0, sw, sh);
+        const px = tCtx.getImageData(0, 0, sw, sh).data;
+        const base = k * N;
+        for (let i = 0; i < N; i++) {
+          const p = i * 4;
+          samplesR[base + i] = px[p];
+          samplesG[base + i] = px[p + 1];
+          samplesB[base + i] = px[p + 2];
+        }
+        setStatus(
+          "Đang phân tích mẫu logo đa khung hình (" + (k + 1) + "/" + K + ") để khôi phục nét gốc...",
+          Math.round(((k + 1) / K) * 20)
+        );
+      }
+      await seekVideoTo(prevTime);
+
+      // Compute per-pixel temporal median (isolates static logo from moving background)
+      const medImg = new ImageData(sw, sh);
+      const medData = medImg.data;
+      const colR = new Uint8Array(K);
+      const colG = new Uint8Array(K);
+      const colB = new Uint8Array(K);
+      const mid = K >> 1;
+
+      for (let i = 0; i < N; i++) {
+        for (let k = 0; k < K; k++) {
+          colR[k] = samplesR[k * N + i];
+          colG[k] = samplesG[k * N + i];
+          colB[k] = samplesB[k * N + i];
+        }
+        colR.sort();
+        colG.sort();
+        colB.sort();
+        const p = i * 4;
+        medData[p] = colR[mid];
+        medData[p + 1] = colG[mid];
+        medData[p + 2] = colB[mid];
+        medData[p + 3] = 255;
+      }
+
+      // Smooth background reference on the single median ROI
+      const subMask = new Uint8Array(N);
+      for (let y = 0; y < sh; y++) {
+        const gy = sy + y;
+        for (let x = 0; x < sw; x++) {
+          if (maskInfo.mask[gy * W + (sx + x)]) subMask[y * sw + x] = 1;
+        }
+      }
+      const bgRef = new ImageData(new Uint8ClampedArray(medData), sw, sh);
+      inpaintTeleaROI(bgRef, {
+        mask: subMask,
+        minX: maskInfo.minX - sx,
+        minY: maskInfo.minY - sy,
+        maxX: maskInfo.maxX - sx,
+        maxY: maskInfo.maxY - sy,
+      });
+
+      // Extract exact per-pixel watermark alpha & residual (only where logo glyph actually exists!)
+      const alphaMap = new Float32Array(N);
+      const resR = new Float32Array(N);
+      const resG = new Float32Array(N);
+      const resB = new Float32Array(N);
+      const bgData = bgRef.data;
+
+      for (let i = 0; i < N; i++) {
+        if (!subMask[i]) continue;
+        const p = i * 4;
+        const dR = medData[p] - bgData[p];
+        const dG = medData[p + 1] - bgData[p + 1];
+        const dB = medData[p + 2] - bgData[p + 2];
+        const mag = Math.max(Math.abs(dR), Math.abs(dG), Math.abs(dB));
+
+        // Deadzone: untouched background pixels inside loose rectangle stay 100% original!
+        if (mag < 7) continue;
+
+        const dLuma = 0.299 * dR + 0.587 * dG + 0.114 * dB;
+        const bgLuma = 0.299 * bgData[p] + 0.587 * bgData[p + 1] + 0.114 * bgData[p + 2];
+
+        if (dLuma > 6 && bgLuma < 245) {
+          // Bright / white semi-transparent watermark: estimate exact pixel alpha
+          const a = Math.min(0.84, Math.max(0.03, dLuma / Math.max(24, 255 - bgLuma)));
+          alphaMap[i] = a;
+        } else {
+          // Dark or colored semi-transparent watermark: store exact residual
+          resR[i] = dR;
+          resG[i] = dG;
+          resB[i] = dB;
+        }
+      }
+
+      cachedTemporalModel = {
+        maskSig,
+        sx,
+        sy,
+        sw,
+        sh,
+        subMask,
+        alphaMap,
+        resR,
+        resG,
+        resB,
+        localMinX: maskInfo.minX - sx,
+        localMinY: maskInfo.minY - sy,
+        localMaxX: maskInfo.maxX - sx,
+        localMaxY: maskInfo.maxY - sy,
+      };
+      return cachedTemporalModel;
+    }
+
+    function applyTemporalAlphaOnSubImg(subImg, model) {
+      const data = subImg.data;
+      const N = model.sw * model.sh;
+      const { alphaMap, resR, resG, resB } = model;
+
+      for (let i = 0; i < N; i++) {
+        const a = alphaMap[i];
+        const p = i * 4;
+        if (a > 0.02) {
+          const inv = 1 / (1 - a);
+          const w255 = 255 * a;
+          data[p] = Math.max(0, Math.min(255, Math.round((data[p] - w255) * inv)));
+          data[p + 1] = Math.max(0, Math.min(255, Math.round((data[p + 1] - w255) * inv)));
+          data[p + 2] = Math.max(0, Math.min(255, Math.round((data[p + 2] - w255) * inv)));
+        } else if (resR[i] !== 0 || resG[i] !== 0 || resB[i] !== 0) {
+          data[p] = Math.max(0, Math.min(255, Math.round(data[p] - resR[i])));
+          data[p + 1] = Math.max(0, Math.min(255, Math.round(data[p + 1] - resG[i])));
+          data[p + 2] = Math.max(0, Math.min(255, Math.round(data[p + 2] - resB[i])));
+        }
+      }
+    }
+
+    // ── Load mp4-muxer on demand for Frame-Accurate WebCodecs AI MP4 Export ──
+    const MP4_MUXER_URL = "https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.min.js";
+    function loadMp4Muxer() {
+      if (window.Mp4Muxer) return Promise.resolve(window.Mp4Muxer);
+      return new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = MP4_MUXER_URL;
+        s.async = true;
+        s.onload = () => resolve(window.Mp4Muxer);
+        s.onerror = () => reject(new Error("Không tải được bộ đóng gói MP4 (mp4-muxer)."));
+        document.head.appendChild(s);
+      });
+    }
+
     // ── Run Erase on Image or Video ────────────────────────────────
     function applyLevel1OnFrame(imgData, maskInfo) {
       if (engine === "alpha") {
@@ -1399,18 +1595,40 @@
       }
     }
 
-    btnPreviewFrame.addEventListener("click", () => {
+    btnPreviewFrame.addEventListener("click", async () => {
       if (mediaMode !== "video") return;
       const maskInfo = extractMaskBounds();
       if (!maskInfo) {
         setStatus("⚠️ Hãy kéo khung chữ nhật lên vùng logo trên video trước khi xem thử.");
         return;
       }
-      wCtx.drawImage(hiddenVideo, 0, 0, workCanvas.width, workCanvas.height);
-      const frame = wCtx.getImageData(0, 0, workCanvas.width, workCanvas.height);
-      applyLevel1OnFrame(frame, maskInfo);
-      wCtx.putImageData(frame, 0, 0);
-      setStatus("Đã xem thử kết quả xóa logo trên khung hình hiện tại. Bấm Xuất Video Đã Xóa Logo để xử lý toàn bộ video.");
+      btnPreviewFrame.disabled = true;
+      try {
+        if (engine === "alpha") {
+          const model = await buildTemporalAlphaModel(maskInfo);
+          wCtx.drawImage(hiddenVideo, 0, 0, workCanvas.width, workCanvas.height);
+          const subImg = wCtx.getImageData(model.sx, model.sy, model.sw, model.sh);
+          applyTemporalAlphaOnSubImg(subImg, model);
+          wCtx.putImageData(subImg, model.sx, model.sy);
+          setStatus("✅ Xem thử Mức 1B (Khử Logo Mờ Đa Khung Hình — KHÔNG BLUR) xong! Nếu đẹp, bấm Xuất Video Đã Xóa Logo.");
+        } else if (engine === "ai") {
+          wCtx.drawImage(hiddenVideo, 0, 0, workCanvas.width, workCanvas.height);
+          const frame = wCtx.getImageData(0, 0, workCanvas.width, workCanvas.height);
+          await inpaintMiganAI(frame, maskInfo);
+          wCtx.putImageData(frame, 0, 0);
+          setStatus("✅ Xem thử Mức 2 (AI MI-GAN vẽ lại nền sắc nét) xong! Bấm Xuất Video Đã Xóa Logo để xử lý toàn bộ video.");
+        } else {
+          wCtx.drawImage(hiddenVideo, 0, 0, workCanvas.width, workCanvas.height);
+          const frame = wCtx.getImageData(0, 0, workCanvas.width, workCanvas.height);
+          inpaintTeleaROI(frame, maskInfo);
+          wCtx.putImageData(frame, 0, 0);
+          setStatus("Đã xem thử Mức 1A trên khung hình hiện tại. Mẹo: hãy chọn Mức 1B (logo mờ) hoặc Mức 2 AI (logo đặc) để nét nhất!");
+        }
+      } catch (err) {
+        setStatus("❌ Lỗi xem thử: " + (err && err.message ? err.message : String(err)));
+      } finally {
+        btnPreviewFrame.disabled = false;
+      }
     });
 
     // ── Server Credit Gate (7 free credits on login + SePay top-up) ──
@@ -1522,6 +1740,161 @@
     let mediaElemSource = null;
     let audioDest = null;
 
+    // ── WebCodecs + mp4-muxer Frame-Accurate AI MI-GAN Video Export ──
+    async function exportVideoWithMiganAI(maskInfo) {
+      if (typeof VideoEncoder === "undefined" || typeof VideoFrame === "undefined") {
+        throw new Error("Trình duyệt của bạn chưa hỗ trợ WebCodecs VideoEncoder (hãy dùng Chrome/Edge mới nhất cho Mức 2 AI Video, hoặc dùng Mức 1B).");
+      }
+
+      const Mp4Muxer = await loadMp4Muxer();
+      await ensureMiganSession();
+
+      // H.264 requires even width & height
+      const encW = workCanvas.width & ~1;
+      const encH = workCanvas.height & ~1;
+      const fps = 24;
+      const dur = hiddenVideo.duration;
+      const totalFrames = Math.max(1, Math.floor(dur * fps));
+
+      // Try decoding original audio track for AAC muxing
+      let decodedAudio = null;
+      let hasAudio = false;
+      if (currentVideoFile && typeof AudioEncoder !== "undefined") {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          const tmpAc = new AC();
+          decodedAudio = await tmpAc.decodeAudioData(await currentVideoFile.arrayBuffer());
+          await tmpAc.close();
+          if (decodedAudio && decodedAudio.numberOfChannels > 0) hasAudio = true;
+        } catch {
+          hasAudio = false;
+        }
+      }
+
+      const target = new Mp4Muxer.ArrayBufferTarget();
+      const muxer = new Mp4Muxer.Muxer({
+        target,
+        video: { codec: "avc", width: encW, height: encH },
+        ...(hasAudio
+          ? {
+              audio: {
+                codec: "aac",
+                numberOfChannels: Math.min(2, decodedAudio.numberOfChannels),
+                sampleRate: decodedAudio.sampleRate,
+              },
+            }
+          : {}),
+        fastStart: "in-memory",
+      });
+
+      const videoEncoder = new VideoEncoder({
+        output: (chunk, meta) => muxer.addVideoChunk(chunk, meta),
+        error: (e) => { throw e; },
+      });
+      videoEncoder.configure({
+        codec: "avc1.420028",
+        width: encW,
+        height: encH,
+        bitrate: 8_000_000,
+        framerate: fps,
+      });
+
+      // Encode original audio track if available
+      if (hasAudio && decodedAudio) {
+        try {
+          const chCount = Math.min(2, decodedAudio.numberOfChannels);
+          const audioEncoder = new AudioEncoder({
+            output: (chunk, meta) => muxer.addAudioChunk(chunk, meta),
+            error: () => {},
+          });
+          audioEncoder.configure({
+            codec: "mp4a.40.2",
+            numberOfChannels: chCount,
+            sampleRate: decodedAudio.sampleRate,
+            bitrate: 128_000,
+          });
+          const frameSize = 1024;
+          const totalSamples = decodedAudio.length;
+          for (let offset = 0; offset < totalSamples; offset += frameSize) {
+            const len = Math.min(frameSize, totalSamples - offset);
+            const planar = new Float32Array(len * chCount);
+            for (let c = 0; c < chCount; c++) {
+              planar.set(decodedAudio.getChannelData(c).subarray(offset, offset + len), c * len);
+            }
+            const ad = new AudioData({
+              format: "f32-planar",
+              sampleRate: decodedAudio.sampleRate,
+              numberOfFrames: len,
+              numberOfChannels: chCount,
+              timestamp: Math.round((offset / decodedAudio.sampleRate) * 1_000_000),
+              data: planar,
+            });
+            audioEncoder.encode(ad);
+            ad.close();
+          }
+          await audioEncoder.flush();
+          audioEncoder.close();
+        } catch {}
+      }
+
+      let prevMaskedRgba = null;
+      maskCanvas.style.opacity = "0";
+
+      for (let i = 0; i < totalFrames; i++) {
+        if (videoAbort) break;
+        const t = i / fps;
+        await seekVideoTo(t);
+        wCtx.drawImage(hiddenVideo, 0, 0, workCanvas.width, workCanvas.height);
+
+        const frameData = wCtx.getImageData(0, 0, workCanvas.width, workCanvas.height);
+        await inpaintMiganAI(frameData, maskInfo);
+
+        // Subtle 20% temporal blend on masked pixels to eliminate frame-to-frame AI flicker
+        if (prevMaskedRgba) {
+          const d = frameData.data;
+          const W = workCanvas.width;
+          for (let y = maskInfo.minY; y <= maskInfo.maxY; y++) {
+            for (let x = maskInfo.minX; x <= maskInfo.maxX; x++) {
+              if (!maskInfo.mask[y * W + x]) continue;
+              const p = (y * W + x) * 4;
+              d[p] = Math.round(d[p] * 0.8 + prevMaskedRgba[p] * 0.2);
+              d[p + 1] = Math.round(d[p + 1] * 0.8 + prevMaskedRgba[p + 1] * 0.2);
+              d[p + 2] = Math.round(d[p + 2] * 0.8 + prevMaskedRgba[p + 2] * 0.2);
+            }
+          }
+        }
+        prevMaskedRgba = new Uint8ClampedArray(frameData.data);
+        wCtx.putImageData(frameData, 0, 0);
+
+        const vf = new VideoFrame(workCanvas, {
+          timestamp: Math.round((i * 1_000_000) / fps),
+          duration: Math.round(1_000_000 / fps),
+        });
+        videoEncoder.encode(vf, { keyFrame: i % (fps * 2) === 0 });
+        vf.close();
+
+        const pct = Math.min(99, Math.round(((i + 1) / totalFrames) * 100));
+        setStatus("AI MI-GAN đang vẽ lại từng khung hình: " + (i + 1) + "/" + totalFrames + " (" + pct + "%)...", pct);
+      }
+
+      maskCanvas.style.opacity = "1";
+      await videoEncoder.flush();
+      videoEncoder.close();
+      muxer.finalize();
+
+      if (!videoAbort) {
+        videoResultExt = "mp4";
+        videoResultBlob = new Blob([target.buffer], { type: "video/mp4" });
+        mCtx.clearRect(0, 0, maskCanvas.width, maskCanvas.height);
+        btnDownload.disabled = false;
+        setStatus(
+          "✅ AI MI-GAN đã xử lý xong video MP4 (" + (videoResultBlob.size / 1048576).toFixed(2) + " MB)! Bấm Tải Kết Quả Về Máy."
+        );
+      } else {
+        setStatus("Đã dừng xuất video AI.");
+      }
+    }
+
     async function processFullVideo(maskInfo) {
       if (!hiddenVideo.duration || !isFinite(hiddenVideo.duration)) {
         setStatus("⚠️ Video chưa sẵn sàng.");
@@ -1535,6 +1908,18 @@
       hiddenVideo.pause();
 
       try {
+        // Route Mức 2 AI directly to frame-accurate WebCodecs MP4 pipeline
+        if (engine === "ai") {
+          await exportVideoWithMiganAI(maskInfo);
+          return;
+        }
+
+        // Pre-calibrate exact per-pixel Temporal Alpha model for Mức 1B (ZERO BLUR!)
+        let temporalModel = null;
+        if (engine === "alpha") {
+          temporalModel = await buildTemporalAlphaModel(maskInfo);
+        }
+
         const fps = 30;
         const canvasStream = workCanvas.captureStream(fps);
 
@@ -1582,13 +1967,8 @@
           recorder.onerror = (ev) => reject(ev.error || new Error("Lỗi ghi luồng video"));
         });
 
-        // Hide red mask overlay visually while rendering clean frames
         maskCanvas.style.opacity = "0";
-        hiddenVideo.currentTime = 0;
-        await new Promise((res) => {
-          const onS = () => { hiddenVideo.removeEventListener("seeked", onS); res(); };
-          hiddenVideo.addEventListener("seeked", onS);
-        });
+        await seekVideoTo(0);
 
         hiddenVideo.muted = false;
         recorder.start(200);
@@ -1602,35 +1982,42 @@
               return;
             }
             wCtx.drawImage(hiddenVideo, 0, 0, workCanvas.width, workCanvas.height);
-            // Patch only the masked region on each frame
-            const pad = 20;
-            const sx = Math.max(0, maskInfo.minX - pad);
-            const sy = Math.max(0, maskInfo.minY - pad);
-            const sw = Math.min(workCanvas.width - sx, maskInfo.maxX - maskInfo.minX + 1 + pad * 2);
-            const sh = Math.min(workCanvas.height - sy, maskInfo.maxY - maskInfo.minY + 1 + pad * 2);
-            const subImg = wCtx.getImageData(sx, sy, sw, sh);
 
-            // Build local maskInfo for the sub-rectangle (10x faster than full-frame getImageData!)
-            const subMask = new Uint8Array(sw * sh);
-            for (let y = 0; y < sh; y++) {
-              const gy = sy + y;
-              for (let x = 0; x < sw; x++) {
-                if (maskInfo.mask[gy * workCanvas.width + (sx + x)]) {
-                  subMask[y * sw + x] = 1;
+            if (temporalModel) {
+              const subImg = wCtx.getImageData(
+                temporalModel.sx,
+                temporalModel.sy,
+                temporalModel.sw,
+                temporalModel.sh
+              );
+              applyTemporalAlphaOnSubImg(subImg, temporalModel);
+              wCtx.putImageData(subImg, temporalModel.sx, temporalModel.sy);
+            } else {
+              const pad = 20;
+              const sx = Math.max(0, maskInfo.minX - pad);
+              const sy = Math.max(0, maskInfo.minY - pad);
+              const sw = Math.min(workCanvas.width - sx, maskInfo.maxX - maskInfo.minX + 1 + pad * 2);
+              const sh = Math.min(workCanvas.height - sy, maskInfo.maxY - maskInfo.minY + 1 + pad * 2);
+              const subImg = wCtx.getImageData(sx, sy, sw, sh);
+              const subMask = new Uint8Array(sw * sh);
+              for (let y = 0; y < sh; y++) {
+                const gy = sy + y;
+                for (let x = 0; x < sw; x++) {
+                  if (maskInfo.mask[gy * workCanvas.width + (sx + x)]) subMask[y * sw + x] = 1;
                 }
               }
+              inpaintTeleaROI(subImg, {
+                mask: subMask,
+                minX: maskInfo.minX - sx,
+                minY: maskInfo.minY - sy,
+                maxX: maskInfo.maxX - sx,
+                maxY: maskInfo.maxY - sy,
+              });
+              wCtx.putImageData(subImg, sx, sy);
             }
-            applyLevel1OnFrame(subImg, {
-              mask: subMask,
-              minX: maskInfo.minX - sx,
-              minY: maskInfo.minY - sy,
-              maxX: maskInfo.maxX - sx,
-              maxY: maskInfo.maxY - sy,
-            });
-            wCtx.putImageData(subImg, sx, sy);
 
-            const pct = Math.min(99, Math.round((hiddenVideo.currentTime / dur) * 100));
-            setStatus("Đang xử lý & xuất video: " + pct + "% (" + hiddenVideo.currentTime.toFixed(1) + "s / " + dur.toFixed(1) + "s)...", pct);
+            const pct = Math.min(99, Math.round(20 + (hiddenVideo.currentTime / dur) * 79));
+            setStatus("Đang xuất video sạch (" + pct + "% · " + hiddenVideo.currentTime.toFixed(1) + "s / " + dur.toFixed(1) + "s)...", pct);
             requestAnimationFrame(renderLoop);
           };
           requestAnimationFrame(renderLoop);
