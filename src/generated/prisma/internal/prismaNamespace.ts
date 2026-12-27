@@ -416,7 +416,9 @@ export const ModelName = {
   PromptKichBanDocument: 'PromptKichBanDocument',
   CoffeeOrder: 'CoffeeOrder',
   License: 'License',
-  LicenseActivation: 'LicenseActivation'
+  LicenseActivation: 'LicenseActivation',
+  UserCreditWallet: 'UserCreditWallet',
+  CreditTransaction: 'CreditTransaction'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -432,7 +434,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "passwordResetToken" | "account" | "session" | "verificationToken" | "category" | "product" | "productVariant" | "productAsset" | "productAssetVariant" | "order" | "orderItem" | "downloadToken" | "coupon" | "couponUsage" | "review" | "referral" | "payout" | "payoutItem" | "legalPage" | "auditLog" | "studioBrandProfile" | "studioProduct" | "studioScript" | "studioCampaign" | "studioCampaignItem" | "studioPerformanceMetric" | "studioAiUsage" | "studioGenerationJob" | "promptKichBanDocument" | "coffeeOrder" | "license" | "licenseActivation"
+    modelProps: "user" | "passwordResetToken" | "account" | "session" | "verificationToken" | "category" | "product" | "productVariant" | "productAsset" | "productAssetVariant" | "order" | "orderItem" | "downloadToken" | "coupon" | "couponUsage" | "review" | "referral" | "payout" | "payoutItem" | "legalPage" | "auditLog" | "studioBrandProfile" | "studioProduct" | "studioScript" | "studioCampaign" | "studioCampaignItem" | "studioPerformanceMetric" | "studioAiUsage" | "studioGenerationJob" | "promptKichBanDocument" | "coffeeOrder" | "license" | "licenseActivation" | "userCreditWallet" | "creditTransaction"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2878,6 +2880,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    UserCreditWallet: {
+      payload: Prisma.$UserCreditWalletPayload<ExtArgs>
+      fields: Prisma.UserCreditWalletFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.UserCreditWalletFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserCreditWalletPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.UserCreditWalletFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserCreditWalletPayload>
+        }
+        findFirst: {
+          args: Prisma.UserCreditWalletFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserCreditWalletPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.UserCreditWalletFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserCreditWalletPayload>
+        }
+        findMany: {
+          args: Prisma.UserCreditWalletFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserCreditWalletPayload>[]
+        }
+        create: {
+          args: Prisma.UserCreditWalletCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserCreditWalletPayload>
+        }
+        createMany: {
+          args: Prisma.UserCreditWalletCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.UserCreditWalletCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserCreditWalletPayload>[]
+        }
+        delete: {
+          args: Prisma.UserCreditWalletDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserCreditWalletPayload>
+        }
+        update: {
+          args: Prisma.UserCreditWalletUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserCreditWalletPayload>
+        }
+        deleteMany: {
+          args: Prisma.UserCreditWalletDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.UserCreditWalletUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.UserCreditWalletUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserCreditWalletPayload>[]
+        }
+        upsert: {
+          args: Prisma.UserCreditWalletUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserCreditWalletPayload>
+        }
+        aggregate: {
+          args: Prisma.UserCreditWalletAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateUserCreditWallet>
+        }
+        groupBy: {
+          args: Prisma.UserCreditWalletGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.UserCreditWalletGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.UserCreditWalletCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.UserCreditWalletCountAggregateOutputType> | number
+        }
+      }
+    }
+    CreditTransaction: {
+      payload: Prisma.$CreditTransactionPayload<ExtArgs>
+      fields: Prisma.CreditTransactionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.CreditTransactionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CreditTransactionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.CreditTransactionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CreditTransactionPayload>
+        }
+        findFirst: {
+          args: Prisma.CreditTransactionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CreditTransactionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.CreditTransactionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CreditTransactionPayload>
+        }
+        findMany: {
+          args: Prisma.CreditTransactionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CreditTransactionPayload>[]
+        }
+        create: {
+          args: Prisma.CreditTransactionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CreditTransactionPayload>
+        }
+        createMany: {
+          args: Prisma.CreditTransactionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.CreditTransactionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CreditTransactionPayload>[]
+        }
+        delete: {
+          args: Prisma.CreditTransactionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CreditTransactionPayload>
+        }
+        update: {
+          args: Prisma.CreditTransactionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CreditTransactionPayload>
+        }
+        deleteMany: {
+          args: Prisma.CreditTransactionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.CreditTransactionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.CreditTransactionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CreditTransactionPayload>[]
+        }
+        upsert: {
+          args: Prisma.CreditTransactionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CreditTransactionPayload>
+        }
+        aggregate: {
+          args: Prisma.CreditTransactionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateCreditTransaction>
+        }
+        groupBy: {
+          args: Prisma.CreditTransactionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CreditTransactionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.CreditTransactionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CreditTransactionCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -3491,6 +3641,31 @@ export const LicenseActivationScalarFieldEnum = {
 export type LicenseActivationScalarFieldEnum = (typeof LicenseActivationScalarFieldEnum)[keyof typeof LicenseActivationScalarFieldEnum]
 
 
+export const UserCreditWalletScalarFieldEnum = {
+  userId: 'userId',
+  balance: 'balance',
+  totalPurchased: 'totalPurchased',
+  totalSpent: 'totalSpent',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type UserCreditWalletScalarFieldEnum = (typeof UserCreditWalletScalarFieldEnum)[keyof typeof UserCreditWalletScalarFieldEnum]
+
+
+export const CreditTransactionScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  delta: 'delta',
+  reason: 'reason',
+  refId: 'refId',
+  balanceAfter: 'balanceAfter',
+  createdAt: 'createdAt'
+} as const
+
+export type CreditTransactionScalarFieldEnum = (typeof CreditTransactionScalarFieldEnum)[keyof typeof CreditTransactionScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -3918,6 +4093,8 @@ export type GlobalOmitConfig = {
   coffeeOrder?: Prisma.CoffeeOrderOmit
   license?: Prisma.LicenseOmit
   licenseActivation?: Prisma.LicenseActivationOmit
+  userCreditWallet?: Prisma.UserCreditWalletOmit
+  creditTransaction?: Prisma.CreditTransactionOmit
 }
 
 /* Types for Logging */

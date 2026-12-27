@@ -206,3 +206,13 @@ export type License = Prisma.LicenseModel
  * 
  */
 export type LicenseActivation = Prisma.LicenseActivationModel
+/**
+ * Model UserCreditWallet
+ * 
+ */
+export type UserCreditWallet = Prisma.UserCreditWalletModel
+/**
+ * Model CreditTransaction
+ * 
+ */
+export type CreditTransaction = Prisma.CreditTransactionModel

@@ -18,6 +18,13 @@ export async function GET(
     return NextResponse.json({ error: "Ứng dụng không tồn tại" }, { status: 404 });
   }
 
+  if (slug === "xoa-logo-anh-video") {
+    return NextResponse.json(
+      { error: "Công cụ này chạy trực tiếp trên web theo hệ thống Credit, không hỗ trợ tải file HTML offline." },
+      { status: 403 },
+    );
+  }
+
   const isCoffeeApp = Boolean(app.coffeePrice && app.coffeePrice > 0);
 
   if (isCoffeeApp) {

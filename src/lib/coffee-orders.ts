@@ -10,6 +10,12 @@ import {
   type VoiceStudioPlanId,
 } from "@/lib/voice-studio-plans";
 import { generateLicenseKey } from "@/lib/licenses";
+import {
+  buildCreditOrderAppSlug,
+  getCreditPack,
+  type CreditPackId,
+} from "@/lib/credit-packs";
+import { ensureCreditsForPaidOrder } from "@/lib/credits";
 
 const ORDER_TTL_MS = 30 * 60 * 1000; // 30 minutes
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -253,7 +259,61 @@ export async function processSepayWebhook(payload: SepayWebhookPayload): Promise
     });
   }
 
+  // Auto-credit user wallet for Credit Pack orders immediately on payment
+  if (order.appSlug.startsWith("credits:")) {
+    await ensureCreditsForPaidOrder({
+      orderId: order.orderId,
+      appSlug: order.appSlug,
+    }).catch((err) => {
+      console.error("[SePay Webhook] Auto-credit wallet failed:", err);
+    });
+  }
+
   return { matched: true, orderId: order.orderId };
+}
+
+export async function createCreditTopupOrder(
+  packId: CreditPackId,
+  userId: string
+): Promise<CreatedCoffeeOrder> {
+  const pack = getCreditPack(packId);
+  if (!pack) {
+    throw new Error("Gói nạp Credit không hợp lệ");
+  }
+
+  const db = getPrisma();
+  const expiresAt = new Date(Date.now() + ORDER_TTL_MS);
+  const appSlug = buildCreditOrderAppSlug(packId, userId);
+
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const orderId = generateOrderId();
+    const transferCode = generateTransferCode();
+    try {
+      const created = await db.coffeeOrder.create({
+        data: {
+          orderId,
+          transferCode,
+          appSlug,
+          amount: pack.price,
+          status: "pending",
+          expiresAt,
+        },
+      });
+      return {
+        orderId: created.orderId,
+        transferCode: created.transferCode,
+        appSlug: created.appSlug,
+        amount: created.amount,
+        status: created.status,
+        expiresAt: created.expiresAt.toISOString(),
+        qrUrl: buildVietQrUrl(created.amount, created.transferCode),
+      };
+    } catch (err: any) {
+      if (attempt === 2) throw err;
+    }
+  }
+
+  throw new Error("Không thể khởi tạo mã QR nạp Credit");
 }
 
 export async function createVoiceStudioOrder(

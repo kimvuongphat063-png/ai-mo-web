@@ -21,6 +21,7 @@ import { getAppManifest } from "@/lib/apps-manifest";
 import { getSession } from "@/lib/auth";
 import { getServerLocale } from "@/lib/i18n-server";
 import { AppDownloadButton } from "@/components/app-download-button";
+import { CreditWalletBar } from "@/components/credit-wallet-bar";
 import type { Metadata } from "next";
 
 const LEGACY_APP_REDIRECTS: Record<string, string> = {
@@ -113,6 +114,7 @@ export default async function AppDetailPage({
   const playUrl = `/html-apps/${app.fileName}${isEn ? "?lang=en" : ""}`;
   const isCompactTool =
     app.slug === "xoa-nhan-ai-anh" || app.slug === "xoa-logo-anh-video";
+  const isCreditWebTool = app.slug === "xoa-logo-anh-video";
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -256,28 +258,34 @@ export default async function AppDetailPage({
           </p>
           <div className="flex flex-wrap items-center gap-2 pt-0.5 text-xs">
             <span className="px-2.5 py-0.5 rounded-md bg-white/[0.06] border border-white/10 text-slate-200 font-medium">
-              {app.coffeePrice
-                ? `Dùng thử Free · Tải ${app.coffeePrice.toLocaleString("vi-VN")}đ`
-                : "Miễn phí"}
+              {isCreditWebTool
+                ? "Tặng 7 Credit miễn phí · Nạp từ 29k"
+                : app.coffeePrice
+                  ? `Dùng thử Free · Tải ${app.coffeePrice.toLocaleString("vi-VN")}đ`
+                  : "Miễn phí"}
             </span>
             <span className="px-2.5 py-0.5 rounded-md bg-white/[0.06] border border-white/10 text-slate-200 font-medium">
               Không quảng cáo
             </span>
             <span className="px-2.5 py-0.5 rounded-md bg-white/[0.06] border border-white/10 text-slate-300 font-mono">
-              {manifest.fileSizeFormatted} · 100% Offline
+              {isCreditWebTool
+                ? "Web Tool · Xử lý trên máy bạn"
+                : `${manifest.fileSizeFormatted} · 100% Offline`}
             </span>
           </div>
         </div>
 
         <div className="flex items-center gap-2.5 shrink-0">
-          <AppDownloadButton
-            slug={app.slug}
-            title={app.title}
-            fileName={app.fileName}
-            fileSizeFormatted={manifest.fileSizeFormatted}
-            coffeePrice={app.coffeePrice}
-            isLoggedIn={Boolean(session)}
-          />
+          {!isCreditWebTool && (
+            <AppDownloadButton
+              slug={app.slug}
+              title={app.title}
+              fileName={app.fileName}
+              fileSizeFormatted={manifest.fileSizeFormatted}
+              coffeePrice={app.coffeePrice}
+              isLoggedIn={Boolean(session)}
+            />
+          )}
           <a
             href={playUrl}
             target="_blank"
@@ -290,6 +298,8 @@ export default async function AppDetailPage({
           </a>
         </div>
       </section>
+
+      {isCreditWebTool && <CreditWalletBar returnPath={`/apps/${app.slug}`} />}
 
       {/* ── LIVE INTERACTIVE APP (PRIMARY FOCUS) ───────────────────────── */}
       <section className="rounded-2xl bg-[#121826] border border-white/10 overflow-hidden shadow-sm">

@@ -83,7 +83,9 @@ export const ModelName = {
   PromptKichBanDocument: 'PromptKichBanDocument',
   CoffeeOrder: 'CoffeeOrder',
   License: 'License',
-  LicenseActivation: 'LicenseActivation'
+  LicenseActivation: 'LicenseActivation',
+  UserCreditWallet: 'UserCreditWallet',
+  CreditTransaction: 'CreditTransaction'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -674,6 +676,31 @@ export const LicenseActivationScalarFieldEnum = {
 } as const
 
 export type LicenseActivationScalarFieldEnum = (typeof LicenseActivationScalarFieldEnum)[keyof typeof LicenseActivationScalarFieldEnum]
+
+
+export const UserCreditWalletScalarFieldEnum = {
+  userId: 'userId',
+  balance: 'balance',
+  totalPurchased: 'totalPurchased',
+  totalSpent: 'totalSpent',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type UserCreditWalletScalarFieldEnum = (typeof UserCreditWalletScalarFieldEnum)[keyof typeof UserCreditWalletScalarFieldEnum]
+
+
+export const CreditTransactionScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  delta: 'delta',
+  reason: 'reason',
+  refId: 'refId',
+  balanceAfter: 'balanceAfter',
+  createdAt: 'createdAt'
+} as const
+
+export type CreditTransactionScalarFieldEnum = (typeof CreditTransactionScalarFieldEnum)[keyof typeof CreditTransactionScalarFieldEnum]
 
 
 export const SortOrder = {

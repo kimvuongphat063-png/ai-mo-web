@@ -397,7 +397,7 @@
       <div class="toolbar">
         <div class="tool-group">
           <button type="button" class="btn btn-primary" id="btnRunErase">
-            <span>✨ Xóa Vùng Đã Chọn Ngay</span>
+            <span>✨ Xóa Vùng Đã Chọn (1 credit)</span>
           </button>
           <button type="button" class="btn" id="btnCancelVideo" hidden>Dừng xuất</button>
         </div>
@@ -574,14 +574,14 @@
         if (engine === "ai") selectEngine("telea");
         selectTool("rect");
         exportFormat.hidden = true;
-        btnRunErase.querySelector("span").textContent = "🎬 Xuất Video Đã Xóa Logo";
+        btnRunErase.querySelector("span").textContent = "🎬 Xuất Video Đã Xóa Logo (3 credits)";
       } else {
         fileInput.accept = "image/png,image/jpeg,image/webp";
         dropTitle.textContent = "Kéo thả Ảnh vào đây, bấm để chọn hoặc dán (Ctrl+V)";
         dropSub.textContent = "Hỗ trợ PNG, JPG, WebP độ phân giải gốc. Tô cọ hoặc kéo khung lên logo/vật thể rồi bấm Xóa ngay.";
         engineAiBtn.disabled = false;
         exportFormat.hidden = false;
-        btnRunErase.querySelector("span").textContent = "✨ Xóa Vùng Đã Chọn Ngay";
+        btnRunErase.querySelector("span").textContent = "✨ Xóa Vùng Đã Chọn (1 credit)";
       }
 
       editorPanel.hidden = true;
@@ -1413,6 +1413,49 @@
       setStatus("Đã xem thử kết quả xóa logo trên khung hình hiện tại. Bấm Xuất Video Đã Xóa Logo để xử lý toàn bộ video.");
     });
 
+    // ── Server Credit Gate (7 free credits on login + SePay top-up) ──
+    async function consumeServerCredit(action) {
+      try {
+        const res = await fetch("/api/credits/consume", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action, toolSlug: "xoa-logo-anh-video" }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.status === 401) {
+          setStatus("🔒 Vui lòng đăng nhập tài khoản miễn phí để nhận ngay 7 Credit dùng thử!");
+          if (window.self !== window.top) {
+            window.parent.postMessage({ type: "aimo-require-login" }, window.location.origin);
+          } else {
+            window.location.href = "/login?next=" + encodeURIComponent("/apps/xoa-logo-anh-video");
+          }
+          return null;
+        }
+        if (res.status === 402) {
+          setStatus("🪙 " + (data.message || "Bạn đã hết Credit. Hãy nạp thêm gói từ 29k để tiếp tục!"));
+          if (window.self !== window.top) {
+            window.parent.postMessage({ type: "aimo-open-topup" }, window.location.origin);
+          }
+          return null;
+        }
+        if (!res.ok || !data.ok) {
+          setStatus("❌ " + (data.message || "Không thể xác thực Credit lúc này."));
+          return null;
+        }
+        if (window.self !== window.top && typeof data.balance === "number") {
+          window.parent.postMessage(
+            { type: "aimo-credit-updated", balance: data.balance },
+            window.location.origin
+          );
+        }
+        return data;
+      } catch (err) {
+        setStatus("❌ Lỗi kết nối máy chủ kiểm tra Credit. Vui lòng thử lại.");
+        return null;
+      }
+    }
+
     btnRunErase.addEventListener("click", async () => {
       const maskInfo = extractMaskBounds();
       if (!maskInfo) {
@@ -1420,9 +1463,18 @@
         return;
       }
 
+      btnRunErase.disabled = true;
+      const creditOk = await consumeServerCredit(mediaMode === "video" ? "video" : "image");
+      if (!creditOk) {
+        btnRunErase.disabled = false;
+        return;
+      }
+
       if (mediaMode === "image") {
-        if (!currentImageData) return;
-        btnRunErase.disabled = true;
+        if (!currentImageData) {
+          btnRunErase.disabled = false;
+          return;
+        }
         const t0 = performance.now();
         try {
           const working = new ImageData(
@@ -1443,7 +1495,9 @@
           btnDownload.disabled = false;
           btnCompare.disabled = false;
           const ms = Math.round(performance.now() - t0);
-          setStatus("✅ Đã xóa sạch trong " + ms + " ms! Bạn có thể tô tiếp vùng khác, giữ nút 'Giữ xem Gốc' để so sánh, hoặc Tải Kết Quả Về Máy.");
+          setStatus(
+            "✅ Đã xóa sạch trong " + ms + " ms (còn " + creditOk.balance + " credits)! Giữ nút 'Giữ xem Gốc' để so sánh hoặc Tải Kết Quả Về Máy."
+          );
         } catch (err) {
           setStatus("❌ Lỗi xử lý: " + (err && err.message ? err.message : String(err)));
         } finally {
