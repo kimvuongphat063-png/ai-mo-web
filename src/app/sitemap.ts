@@ -8,6 +8,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes = [
     "",
     "/products",
+    "/products/voice-studio",
+    "/products/studio-downloader",
+    "/studio-downloader",
+    "/tai-video-douyin-khong-logo",
+    "/tai-video-rednote-xiaohongshu",
+    "/quet-bai-dang-fanpage-doi-thu",
+    "/tai-toan-bo-video-kenh-tiktok",
     "/courses",
     "/tools",
     "/apps",

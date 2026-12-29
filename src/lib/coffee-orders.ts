@@ -9,6 +9,11 @@ import {
   getVoiceStudioPlanByAppSlug,
   type VoiceStudioPlanId,
 } from "@/lib/voice-studio-plans";
+import {
+  getStudioDownloaderPlan,
+  getStudioDownloaderPlanByAppSlug,
+  type StudioDownloaderPlanId,
+} from "@/lib/studio-downloader-plans";
 import { generateLicenseKey } from "@/lib/licenses";
 import {
   buildCreditOrderAppSlug,
@@ -259,6 +264,16 @@ export async function processSepayWebhook(payload: SepayWebhookPayload): Promise
     });
   }
 
+  // Auto-issue License Key for Studio Downloader orders immediately on payment
+  if (order.appSlug.startsWith("studio-downloader:")) {
+    await ensureLicenseForStudioDownloaderOrder({
+      orderId: order.orderId,
+      appSlug: order.appSlug,
+    }).catch((err) => {
+      console.error("[SePay Webhook] Auto-issue Studio Downloader license failed:", err);
+    });
+  }
+
   // Auto-credit user wallet for Credit Pack orders immediately on payment
   if (order.appSlug.startsWith("credits:")) {
     await ensureCreditsForPaidOrder({
@@ -424,6 +439,133 @@ export async function ensureLicenseForVoiceStudioOrder(input: {
     data: {
       key,
       productSlug: "voice-studio",
+      planName: plan.shortName,
+      maxDevices: plan.maxDevices,
+      expiresAt,
+      status: "active",
+      buyerEmail: input.buyerEmail?.trim() || null,
+      buyerName: input.buyerName?.trim() || null,
+      orderId: input.orderId,
+      offlineHours: 168,
+      note: `Tự động cấp qua SePay (${input.orderId})`,
+    },
+  });
+
+  return {
+    key: created.key,
+    planName: created.planName,
+    maxDevices: created.maxDevices,
+    expiresAt: created.expiresAt ? created.expiresAt.toISOString() : null,
+  };
+}
+
+export async function createStudioDownloaderOrder(
+  planId: StudioDownloaderPlanId
+): Promise<CreatedCoffeeOrder> {
+  const plan = getStudioDownloaderPlan(planId);
+  if (!plan) {
+    throw new Error("Gói AI Mở Studio không hợp lệ");
+  }
+
+  const db = getPrisma();
+  const expiresAt = new Date(Date.now() + ORDER_TTL_MS);
+
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const orderId = generateOrderId();
+    const transferCode = generateTransferCode();
+    try {
+      const created = await db.coffeeOrder.create({
+        data: {
+          orderId,
+          transferCode,
+          appSlug: plan.appSlug,
+          amount: plan.price,
+          status: "pending",
+          expiresAt,
+        },
+      });
+      return {
+        orderId: created.orderId,
+        transferCode: created.transferCode,
+        appSlug: created.appSlug,
+        amount: created.amount,
+        status: created.status,
+        expiresAt: created.expiresAt.toISOString(),
+        qrUrl: buildVietQrUrl(created.amount, created.transferCode),
+      };
+    } catch (err: any) {
+      if (attempt === 2) throw err;
+    }
+  }
+
+  throw new Error("Không thể khởi tạo mã thanh toán");
+}
+
+export async function ensureLicenseForStudioDownloaderOrder(input: {
+  orderId: string;
+  appSlug: string;
+  buyerEmail?: string | null;
+  buyerName?: string | null;
+}): Promise<{
+  key: string;
+  planName: string | null;
+  maxDevices: number;
+  expiresAt: string | null;
+} | null> {
+  const plan = getStudioDownloaderPlanByAppSlug(input.appSlug);
+  if (!plan) return null;
+
+  const db = getPrisma();
+  const existing = await db.license.findFirst({
+    where: { orderId: input.orderId, deletedAt: null },
+  });
+
+  if (existing) {
+    if (
+      (!existing.buyerEmail && input.buyerEmail) ||
+      (!existing.buyerName && input.buyerName)
+    ) {
+      await db.license
+        .update({
+          where: { id: existing.id },
+          data: {
+            ...(input.buyerEmail && !existing.buyerEmail
+              ? { buyerEmail: input.buyerEmail.trim() }
+              : {}),
+            ...(input.buyerName && !existing.buyerName
+              ? { buyerName: input.buyerName.trim() }
+              : {}),
+          },
+        })
+        .catch(() => {});
+    }
+    return {
+      key: existing.key,
+      planName: existing.planName,
+      maxDevices: existing.maxDevices,
+      expiresAt: existing.expiresAt ? existing.expiresAt.toISOString() : null,
+    };
+  }
+
+  let key = generateLicenseKey("SD");
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const dup = await db.license.findUnique({
+      where: { key },
+      select: { id: true },
+    });
+    if (!dup) break;
+    key = generateLicenseKey("SD");
+  }
+
+  const expiresAt =
+    plan.durationDays !== null
+      ? new Date(Date.now() + plan.durationDays * 24 * 60 * 60 * 1000)
+      : null;
+
+  const created = await db.license.create({
+    data: {
+      key,
+      productSlug: "studio-downloader",
       planName: plan.shortName,
       maxDevices: plan.maxDevices,
       expiresAt,

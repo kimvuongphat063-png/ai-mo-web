@@ -4,7 +4,7 @@ import { getSession } from "@/lib/auth";
 import { consumeCredits } from "@/lib/credits";
 
 const ConsumeSchema = z.object({
-  action: z.enum(["image", "video", "video_pro"]),
+  action: z.enum(["image", "video", "video_pro", "channel_unlock"]),
   toolSlug: z.string().trim().min(1).max(80).default("xoa-logo-anh-video"),
 });
 
