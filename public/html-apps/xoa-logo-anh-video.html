@@ -291,31 +291,31 @@
       </div>
     </div>
 
-    <!-- Algorithm Selector (Level 1 + Level 2) -->
-    <section class="panel" aria-label="Chế độ xử lý">
+    <!-- 2-Tier Engine Selector -->
+    <section class="panel" aria-label="Chọn Cấp Độ Xóa Logo">
       <div class="engine-grid" id="engineGrid">
-        <button type="button" class="engine-card active" data-engine="telea">
+        <button type="button" class="engine-card active" data-engine="gemini_veo">
           <div class="engine-title">
-            <span>⚡ Mức 1A · Tái tạo viền FMM</span>
-            <span class="engine-tag">Tức thì · Offline</span>
+            <span>✨ Cấp 1 · Gemini / Veo / Flow</span>
+            <span class="engine-tag">Free · Không Blur</span>
           </div>
-          <div class="engine-desc">Nội suy hướng biên siêu tốc (&lt;0.1s). Hợp xóa chữ, ngày giờ, logo góc &amp; hỗ trợ cả Video.</div>
-        </button>
-
-        <button type="button" class="engine-card" data-engine="alpha">
-          <div class="engine-title">
-            <span>✨ Mức 1B · Khử Logo Mờ (Không Blur)</span>
-            <span class="engine-tag">Chuẩn Video</span>
-          </div>
-          <div class="engine-desc">Quét đa khung hình tách chính xác alpha logo mờ rồi đảo ngược từng pixel — giữ nét 100%, không tạo mảng mờ.</div>
+          <div class="engine-desc">Chuyên xóa ngôi sao Gemini (Ảnh) &amp; chữ Veo/Flow (Video) bằng mặt nạ Reverse-Alpha chuẩn — giữ nguyên nét gốc 100%.</div>
         </button>
 
         <button type="button" class="engine-card" data-engine="ai" id="engineAiBtn">
           <div class="engine-title">
-            <span>🧠 Mức 2 · AI Deep Inpaint</span>
-            <span class="engine-tag">Ảnh &amp; Video</span>
+            <span>🧠 Cấp 2A · AI MI-GAN (Ảnh/Video)</span>
+            <span class="engine-tag">1–3 Credits</span>
           </div>
-          <div class="engine-desc">Mạng AI MI-GAN (26.8 MB, lưu cache trình duyệt) vẽ lại nền sắc nét cho logo đặc &amp; vật thể lớn (cả Ảnh và Video).</div>
+          <div class="engine-desc">Xóa mọi logo, chữ đặc &amp; vật thể bất kỳ (TikTok, CapCut, kênh) ngay trên trình duyệt bằng mạng AI 26.8 MB.</div>
+        </button>
+
+        <button type="button" class="engine-card" data-engine="propainter" id="engineProPainterBtn" disabled>
+          <div class="engine-title">
+            <span>🎬 Cấp 2B · ProPainter GPU (Video)</span>
+            <span class="engine-tag">5 Credits · Chuẩn Pro</span>
+          </div>
+          <div class="engine-desc">Chuyên xóa logo đặc TikTok/CapCut/kênh trên Video ≤30s bằng GPU Optical Flow chuẩn điện ảnh (tự hoàn credit nếu lỗi).</div>
         </button>
       </div>
     </section>
@@ -356,9 +356,10 @@
         </div>
       </div>
 
-      <!-- Quick Corner Logo Presets -->
+      <!-- Quick Auto-Locate & Corner Logo Presets -->
       <div class="preset-bar">
-        <span>Chọn nhanh góc chứa logo:</span>
+        <span>Định vị nhanh 1 chạm:</span>
+        <button type="button" class="btn btn-sm active" id="btnAutoGeminiVeo">✨ Tự định vị Gemini / Veo</button>
         <button type="button" class="btn btn-sm" data-corner="br">↘ Góc dưới phải</button>
         <button type="button" class="btn btn-sm" data-corner="bl">↙ Góc dưới trái</button>
         <button type="button" class="btn btn-sm" data-corner="tr">↗ Góc trên phải</button>
@@ -490,6 +491,8 @@
     const tabVideo = document.getElementById("tabVideo");
     const engineCards = Array.from(document.querySelectorAll(".engine-card"));
     const engineAiBtn = document.getElementById("engineAiBtn");
+    const engineProPainterBtn = document.getElementById("engineProPainterBtn");
+    const btnAutoGeminiVeo = document.getElementById("btnAutoGeminiVeo");
     const aiCacheBadge = document.getElementById("aiCacheBadge");
 
     const dropzone = document.getElementById("dropzone");
@@ -532,10 +535,11 @@
     const btnDownload = document.getElementById("btnDownload");
 
     // ── App State ──────────────────────────────────────────────────
-    let mediaMode = "image"; // "image" | "video"
-    let engine = "telea";    // "telea" | "alpha" | "ai"
-    let drawTool = "brush";  // "brush" | "rect"
+    let mediaMode = "image";     // "image" | "video"
+    let engine = "gemini_veo";   // "gemini_veo" | "ai" | "propainter"
+    let drawTool = "brush";      // "brush" | "rect"
     let brushRadius = 32;
+    let propainterDownloadUrl = null;
 
     let origImageData = null;   // Original untouched image pixels
     let currentImageData = null;// Latest edited image pixels
@@ -571,17 +575,19 @@
       if (nextMode === "video") {
         fileInput.accept = "video/mp4,video/webm,video/quicktime";
         dropTitle.textContent = "Kéo thả Video (MP4 / WebM) vào đây hoặc bấm để chọn";
-        dropSub.textContent = "Khoanh khung vùng logo → Chọn Mức 1B (logo mờ, không blur) hoặc Mức 2 AI (logo đặc) → Xuất video giữ nguyên âm thanh gốc.";
+        dropSub.textContent = "Cấp 1 (Miễn phí): tự định vị & xóa chữ Veo/Flow · Cấp 2 (Credit): xóa mọi logo TikTok/CapCut/chữ đặc bằng AI.";
         engineAiBtn.disabled = false;
-        if (engine === "telea") selectEngine("alpha");
+        engineProPainterBtn.disabled = false;
         selectTool("rect");
         exportFormat.hidden = true;
         btnRunErase.querySelector("span").textContent = "🎬 Xuất Video Đã Xóa Logo";
       } else {
         fileInput.accept = "image/png,image/jpeg,image/webp";
         dropTitle.textContent = "Kéo thả Ảnh vào đây, bấm để chọn hoặc dán (Ctrl+V)";
-        dropSub.textContent = "Hỗ trợ PNG, JPG, WebP độ phân giải gốc. Tô cọ hoặc kéo khung lên logo/vật thể rồi bấm Xóa ngay.";
+        dropSub.textContent = "Cấp 1 (Miễn phí): tự định vị xóa ngôi sao Gemini · Cấp 2 (1 credit): tô cọ xóa mọi logo & vật thể bằng AI MI-GAN.";
         engineAiBtn.disabled = false;
+        engineProPainterBtn.disabled = true;
+        if (engine === "propainter") selectEngine("ai");
         exportFormat.hidden = false;
         btnRunErase.querySelector("span").textContent = "✨ Xóa Vùng Đã Chọn Ngay";
       }
@@ -882,6 +888,104 @@
       saveMaskUndo();
       mCtx.clearRect(0, 0, maskCanvas.width, maskCanvas.height);
     });
+
+    // Auto-locate exact Google Gemini Sparkle (Image) or Google Veo/Flow wordmark (Video)
+    function autoLocateGeminiVeo() {
+      const w = maskCanvas.width;
+      const h = maskCanvas.height;
+      if (!w || !h) return;
+      saveMaskUndo();
+      mCtx.clearRect(0, 0, w, h);
+      mCtx.fillStyle = "rgba(239, 68, 68, 0.58)";
+
+      if (mediaMode === "image") {
+        // Google Gemini/Imagen standard 4-point sparkle placement:
+        // Large images (>=1024 on both sides): 96x96 box, 64px margin; smaller: 48x48 box, 32px margin.
+        const isLarge = w >= 1024 && h >= 1024;
+        const size = isLarge ? 96 : 48;
+        const margin = isLarge ? 64 : 32;
+        const x = Math.max(0, w - margin - size);
+        const y = Math.max(0, h - margin - size);
+        mCtx.fillRect(x, y, size, size);
+        setStatus("✨ Đã tự động định vị ngôi sao Gemini (" + size + "×" + size + " px góc dưới phải). Bấm Xóa Vùng Đã Chọn Ngay!");
+      } else {
+        // Google Veo / Flow standard bottom-right watermark box
+        const boxW = Math.round(Math.max(88, w * 0.11));
+        const boxH = Math.round(Math.max(40, h * 0.08));
+        const padX = Math.round(w * 0.015);
+        const padY = Math.round(h * 0.02);
+        mCtx.fillRect(Math.max(0, w - boxW - padX), Math.max(0, h - boxH - padY), boxW, boxH);
+        setStatus("🎬 Đã tự động định vị góc chữ Veo/Flow. Bạn có thể bấm 'Xem thử frame này' hoặc kéo chỉnh thêm khung nếu cần.");
+      }
+    }
+    btnAutoGeminiVeo.addEventListener("click", autoLocateGeminiVeo);
+
+    // Exact 4-point Gemini Sparkle analytical alpha-map reverse-blending (ZERO BLUR!)
+    function removeGeminiSparkleExact(imgData, maskInfo) {
+      const W = imgData.width;
+      const H = imgData.height;
+      const data = imgData.data;
+      const bw = maskInfo.maxX - maskInfo.minX + 1;
+      const bh = maskInfo.maxY - maskInfo.minY + 1;
+      const cx = maskInfo.minX + bw * 0.5;
+      const cy = maskInfo.minY + bh * 0.5;
+      const rx = Math.max(12, bw * 0.46);
+      const ry = Math.max(12, bh * 0.46);
+
+      // Estimate local clean background luminance from 6px outer ring
+      let bgSum = 0, bgCnt = 0;
+      const ring = 6;
+      for (let y = Math.max(0, maskInfo.minY - ring); y <= Math.min(H - 1, maskInfo.maxY + ring); y++) {
+        for (let x = Math.max(0, maskInfo.minX - ring); x <= Math.min(W - 1, maskInfo.maxX + ring); x++) {
+          if (x >= maskInfo.minX && x <= maskInfo.maxX && y >= maskInfo.minY && y <= maskInfo.maxY) continue;
+          const p = (y * W + x) * 4;
+          bgSum += 0.299 * data[p] + 0.587 * data[p + 1] + 0.114 * data[p + 2];
+          bgCnt++;
+        }
+      }
+      const bgLuma = bgCnt ? bgSum / bgCnt : 120;
+
+      // Measure peak alpha inside the 4-point astroid star (|dx/rx|^0.55 + |dy/ry|^0.55 <= 1)
+      let num = 0, den = 0;
+      const shapeMask = new Float32Array(bw * bh);
+      for (let ly = 0; ly < bh; ly++) {
+        const y = maskInfo.minY + ly;
+        const ny = Math.abs((y - cy) / ry);
+        for (let lx = 0; lx < bw; lx++) {
+          const x = maskInfo.minX + lx;
+          const nx = Math.abs((x - cx) / rx);
+          // Smooth 4-pointed Gemini sparkle superellipse (p ≈ 0.55)
+          const d = Math.pow(nx, 0.55) + Math.pow(ny, 0.55);
+          if (d >= 1.08) continue;
+          const edge = d <= 0.88 ? 1 : Math.max(0, (1.08 - d) / 0.20);
+          shapeMask[ly * bw + lx] = edge;
+          const p = (y * W + x) * 4;
+          const luma = 0.299 * data[p] + 0.587 * data[p + 1] + 0.114 * data[p + 2];
+          const excess = Math.max(0, luma - bgLuma);
+          num += edge * excess;
+          den += edge * edge * Math.max(20, 255 - bgLuma);
+        }
+      }
+
+      const peakAlpha = den > 0 ? Math.min(0.86, Math.max(0.12, num / den)) : 0.42;
+
+      // Apply exact inverse alpha blending ONLY on the star pixels (surrounding pixels untouched!)
+      for (let ly = 0; ly < bh; ly++) {
+        const y = maskInfo.minY + ly;
+        for (let lx = 0; lx < bw; lx++) {
+          const shape = shapeMask[ly * bw + lx];
+          if (shape <= 0.01) continue;
+          const x = maskInfo.minX + lx;
+          const a = Math.min(0.86, peakAlpha * shape);
+          const inv = 1 / (1 - a);
+          const w255 = 255 * a;
+          const p = (y * W + x) * 4;
+          data[p] = Math.max(0, Math.min(255, Math.round((data[p] - w255) * inv)));
+          data[p + 1] = Math.max(0, Math.min(255, Math.round((data[p + 1] - w255) * inv)));
+          data[p + 2] = Math.max(0, Math.min(255, Math.round((data[p + 2] - w255) * inv)));
+        }
+      }
+    }
 
     // Quick 4-corner presets
     document.querySelectorAll("[data-corner]").forEach((btn) => {
@@ -1599,30 +1703,24 @@
       if (mediaMode !== "video") return;
       const maskInfo = extractMaskBounds();
       if (!maskInfo) {
-        setStatus("⚠️ Hãy kéo khung chữ nhật lên vùng logo trên video trước khi xem thử.");
+        setStatus("⚠️ Hãy bấm 'Tự định vị Gemini / Veo' hoặc kéo khung chữ nhật lên vùng logo trước khi xem thử.");
         return;
       }
       btnPreviewFrame.disabled = true;
       try {
-        if (engine === "alpha") {
+        if (engine === "gemini_veo") {
           const model = await buildTemporalAlphaModel(maskInfo);
           wCtx.drawImage(hiddenVideo, 0, 0, workCanvas.width, workCanvas.height);
           const subImg = wCtx.getImageData(model.sx, model.sy, model.sw, model.sh);
           applyTemporalAlphaOnSubImg(subImg, model);
           wCtx.putImageData(subImg, model.sx, model.sy);
-          setStatus("✅ Xem thử Mức 1B (Khử Logo Mờ Đa Khung Hình — KHÔNG BLUR) xong! Nếu đẹp, bấm Xuất Video Đã Xóa Logo.");
-        } else if (engine === "ai") {
+          setStatus("✅ Xem thử Cấp 1 (Khử chữ Veo/Flow Reverse-Alpha — KHÔNG BLUR) xong! Bấm Xuất Video Đã Xóa Logo.");
+        } else {
           wCtx.drawImage(hiddenVideo, 0, 0, workCanvas.width, workCanvas.height);
           const frame = wCtx.getImageData(0, 0, workCanvas.width, workCanvas.height);
           await inpaintMiganAI(frame, maskInfo);
           wCtx.putImageData(frame, 0, 0);
-          setStatus("✅ Xem thử Mức 2 (AI MI-GAN vẽ lại nền sắc nét) xong! Bấm Xuất Video Đã Xóa Logo để xử lý toàn bộ video.");
-        } else {
-          wCtx.drawImage(hiddenVideo, 0, 0, workCanvas.width, workCanvas.height);
-          const frame = wCtx.getImageData(0, 0, workCanvas.width, workCanvas.height);
-          inpaintTeleaROI(frame, maskInfo);
-          wCtx.putImageData(frame, 0, 0);
-          setStatus("Đã xem thử Mức 1A trên khung hình hiện tại. Mẹo: hãy chọn Mức 1B (logo mờ) hoặc Mức 2 AI (logo đặc) để nét nhất!");
+          setStatus("✅ Xem thử Cấp 2 (AI vẽ lại nền sắc nét) xong! Bấm Xuất Video Đã Xóa Logo để xử lý toàn bộ video.");
         }
       } catch (err) {
         setStatus("❌ Lỗi xem thử: " + (err && err.message ? err.message : String(err)));
@@ -1679,10 +1777,138 @@
       }
     }
 
+    // ── Tier 2B: Cinema-Grade ProPainter GPU Video Inpainting (Replicate API) ──
+    async function exportVideoWithProPainterGPU(maskInfo) {
+      if (!currentVideoFile) {
+        setStatus("⚠️ Không tìm thấy tệp video gốc.");
+        return;
+      }
+      if ((hiddenVideo.duration || 0) > 32) {
+        setStatus("⚠️ Video GPU ProPainter hỗ trợ tối đa 30 giây. Hãy cắt ngắn video hoặc dùng Cấp 1 / Cấp 2A.");
+        return;
+      }
+
+      btnRunErase.disabled = true;
+      btnCancelVideo.hidden = false;
+      btnDownload.disabled = true;
+      propainterDownloadUrl = null;
+      videoAbort = false;
+
+      try {
+        setStatus("Đang tạo ảnh mặt nạ (mask PNG) và gửi lên máy chủ GPU ProPainter...", 10);
+
+        // Build pure binary PNG mask (white = remove, black = keep)
+        const mOut = document.createElement("canvas");
+        mOut.width = workCanvas.width;
+        mOut.height = workCanvas.height;
+        const moCtx = mOut.getContext("2d");
+        const mImg = moCtx.createImageData(workCanvas.width, workCanvas.height);
+        const md = mImg.data;
+        const totalPx = workCanvas.width * workCanvas.height;
+        for (let i = 0; i < totalPx; i++) {
+          const v = maskInfo.mask[i] ? 255 : 0;
+          const p = i * 4;
+          md[p] = v; md[p + 1] = v; md[p + 2] = v; md[p + 3] = 255;
+        }
+        moCtx.putImageData(mImg, 0, 0);
+        const maskBlob = await new Promise((res) => mOut.toBlob(res, "image/png"));
+
+        const fd = new FormData();
+        fd.append("video", currentVideoFile, currentVideoFile.name || "input.mp4");
+        fd.append("mask", maskBlob, "mask.png");
+
+        const startRes = await fetch("/api/video-inpaint/start", {
+          method: "POST",
+          credentials: "same-origin",
+          body: fd,
+        });
+        const startData = await startRes.json().catch(() => ({}));
+
+        if (startRes.status === 401) {
+          setStatus("🔒 Vui lòng đăng nhập để dùng Video GPU ProPainter.");
+          if (window.self !== window.top) {
+            window.parent.postMessage({ type: "aimo-require-login" }, window.location.origin);
+          }
+          return;
+        }
+        if (startRes.status === 402) {
+          setStatus("🪙 " + (startData.message || "Cần 5 credits để chạy Video GPU ProPainter."));
+          if (window.self !== window.top) {
+            window.parent.postMessage({ type: "aimo-open-topup" }, window.location.origin);
+          }
+          return;
+        }
+        if (startRes.status === 503 && startData.code === "gpu_not_configured") {
+          setStatus("ℹ️ " + startData.message);
+          return;
+        }
+        if (!startRes.ok || !startData.ok) {
+          setStatus("❌ " + (startData.message || "Không thể khởi chạy GPU ProPainter."));
+          return;
+        }
+
+        if (window.self !== window.top && typeof startData.balance === "number") {
+          window.parent.postMessage(
+            {
+              type: "aimo-credit-updated",
+              balance: startData.balance,
+              dailyImageLeft: startData.dailyImageLeft,
+              dailyVideoLeft: startData.dailyVideoLeft,
+            },
+            window.location.origin
+          );
+        }
+
+        const predId = startData.predictionId;
+        let step = 0;
+        while (!videoAbort) {
+          await new Promise((r) => setTimeout(r, 3000));
+          step++;
+          const pollRes = await fetch("/api/video-inpaint/status/" + encodeURIComponent(predId), {
+            credentials: "same-origin",
+            cache: "no-store",
+          });
+          const pollData = await pollRes.json().catch(() => ({}));
+          if (pollData.status === "succeeded" && pollData.outputUrl) {
+            propainterDownloadUrl = pollData.outputUrl;
+            btnDownload.disabled = false;
+            mCtx.clearRect(0, 0, maskCanvas.width, maskCanvas.height);
+            setStatus("✅ GPU ProPainter đã xử lý xong video sạch chuẩn điện ảnh! Bấm 'Tải Kết Quả Về Máy'.", 100);
+            return;
+          }
+          if (pollData.status === "failed" || pollData.status === "canceled") {
+            if (window.self !== window.top && typeof pollData.balance === "number") {
+              window.parent.postMessage({ type: "aimo-credit-updated", balance: pollData.balance }, window.location.origin);
+            }
+            setStatus(
+              "❌ GPU ProPainter gặp lỗi" +
+                (pollData.refunded ? " (đã tự động hoàn lại 5 credits về Ví của bạn)" : "") +
+                ": " +
+                (pollData.error || "")
+            );
+            return;
+          }
+          const pct = Math.min(92, 18 + step * 6);
+          setStatus("🎬 GPU ProPainter đang xóa logo theo luồng quang học (" + (pollData.status || "processing") + ")...", pct);
+        }
+      } catch (err) {
+        setStatus("❌ Lỗi kết nối GPU ProPainter: " + (err && err.message ? err.message : String(err)));
+      } finally {
+        btnRunErase.disabled = false;
+        btnCancelVideo.hidden = true;
+      }
+    }
+
     btnRunErase.addEventListener("click", async () => {
       const maskInfo = extractMaskBounds();
       if (!maskInfo) {
-        setStatus("⚠️ Vui lòng tô cọ hoặc kéo khung chữ nhật lên vùng logo / vật thể cần xóa trước.");
+        setStatus("⚠️ Vui lòng bấm 'Tự định vị Gemini / Veo' hoặc tô cọ/kéo khung lên vùng cần xóa trước.");
+        return;
+      }
+
+      // Tier 2B ProPainter handles its own 5-credit deduction & auto-refund on the server
+      if (mediaMode === "video" && engine === "propainter") {
+        await exportVideoWithProPainterGPU(maskInfo);
         return;
       }
 
@@ -1708,9 +1934,9 @@
           if (engine === "ai") {
             await inpaintMiganAI(working, maskInfo);
           } else {
-            setStatus("Đang xóa vùng chọn...", 40);
+            setStatus("Đang khử ngôi sao Gemini bằng Reverse-Alpha chuẩn...", 45);
             await new Promise((r) => setTimeout(r, 15));
-            applyLevel1OnFrame(working, maskInfo);
+            removeGeminiSparkleExact(working, maskInfo);
           }
           currentImageData = working;
           wCtx.putImageData(currentImageData, 0, 0);
@@ -1914,9 +2140,9 @@
           return;
         }
 
-        // Pre-calibrate exact per-pixel Temporal Alpha model for Mức 1B (ZERO BLUR!)
+        // Pre-calibrate exact per-pixel Temporal Alpha model for Tier 1 Gemini/Veo (ZERO BLUR!)
         let temporalModel = null;
-        if (engine === "alpha") {
+        if (engine === "gemini_veo") {
           temporalModel = await buildTemporalAlphaModel(maskInfo);
         }
 
@@ -2071,6 +2297,13 @@
           mime,
           0.94
         );
+      } else if (mediaMode === "video" && propainterDownloadUrl) {
+        const a = document.createElement("a");
+        a.href = propainterDownloadUrl;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.download = fileBaseName + "-propainter-clean.mp4";
+        a.click();
       } else if (mediaMode === "video" && videoResultBlob) {
         const a = document.createElement("a");
         a.href = URL.createObjectURL(videoResultBlob);

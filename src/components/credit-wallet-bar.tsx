@@ -126,7 +126,7 @@ export function CreditWalletBar({ returnPath }: { returnPath: string }) {
                 </div>
               </div>
               <span className="text-xs text-slate-400 hidden lg:inline">
-                Hết lượt ngày: Ảnh {CREDIT_COSTS.image} credit · Video {CREDIT_COSTS.video} credits
+                Cấp 2: Ảnh {CREDIT_COSTS.image} credit · Video AI {CREDIT_COSTS.video}–{CREDIT_COSTS.video_pro} credits
               </span>
             </div>
 

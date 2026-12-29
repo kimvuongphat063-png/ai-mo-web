@@ -326,3 +326,48 @@ export async function ensureCreditsForPaidOrder(input: {
     };
   });
 }
+
+/**
+ * Idempotently refunds credits if an external GPU job (e.g. ProPainter) fails.
+ */
+export async function refundCredits(
+  userId: string,
+  amount: number,
+  refId: string,
+  reason = "refund_gpu_failed",
+): Promise<{ refunded: boolean; balance: number }> {
+  await getOrCreateWallet(userId);
+  const db = getPrisma();
+  const safeRef = `refund:${refId}`;
+
+  return await db.$transaction(async (tx) => {
+    const existing = await tx.creditTransaction.findUnique({
+      where: { refId: safeRef },
+    });
+    if (existing) {
+      const w = await tx.userCreditWallet.findUnique({ where: { userId } });
+      return { refunded: false, balance: w?.balance ?? existing.balanceAfter };
+    }
+
+    const updated = await tx.userCreditWallet.update({
+      where: { userId },
+      data: {
+        balance: { increment: amount },
+        totalSpent: { decrement: Math.min(amount, 0) }, // keep monotonic or adjust below
+      },
+    });
+
+    await tx.creditTransaction.create({
+      data: {
+        id: makeTxId(),
+        userId,
+        delta: amount,
+        reason,
+        refId: safeRef,
+        balanceAfter: updated.balance,
+      },
+    });
+
+    return { refunded: true, balance: updated.balance };
+  });
+}

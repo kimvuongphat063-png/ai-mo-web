@@ -8,6 +8,7 @@ export const DAILY_FREE_QUOTA = {
 export const CREDIT_COSTS = {
   image: 1,
   video: 3,
+  video_pro: 5,
 } as const;
 
 export type CreditUsageAction = keyof typeof CREDIT_COSTS;
